@@ -7608,8 +7608,11 @@ function renderHomeHadith() {
   const src = (state.language === 'ur' || state.language === 'ar') ? h.srcUr : h.srcEn;
   const text = getTranslatedText(h);
   const note = getHadithNote(h);
+  const narrator = h.narrator ? getLocField(h.narrator) : '';
+  const grade = h.grade ? getLocField(h.grade) : '';
   document.getElementById('homeHadithSource').textContent = src;
   document.getElementById('homeHadithBody').innerHTML = `
+    ${(narrator || grade) ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${narrator ? `<span class="pill-tag muted">${escapeHtml(t('narratorLbl'))}: ${escapeHtml(narrator)}</span>` : ''}${grade ? `<span class="pill-tag">${escapeHtml(grade)}</span>` : ''}</div>` : ''}
     <div class="quote-arabic">${escapeHtml(h.ar)}</div>
     ${text ? `<div class="quote-body">${escapeHtml(text)}</div>` : ''}
     <div class="quote-note">${escapeHtml(note)}</div>
@@ -7627,6 +7630,12 @@ function shareHomeHadith() {
 }
 
 function renderTimelineFilters() {
+  const counts = {
+    all: SEERAH_EVENTS.length,
+    pre: SEERAH_EVENTS.filter(e => e.era === 'pre').length,
+    makkah: SEERAH_EVENTS.filter(e => e.era === 'makkah').length,
+    madinah: SEERAH_EVENTS.filter(e => e.era === 'madinah').length
+  };
   const eras = [
     { id:'all', lbl: t('allFilter') },
     { id:'pre', lbl: t('eraPre') },
@@ -7634,7 +7643,7 @@ function renderTimelineFilters() {
     { id:'madinah', lbl: t('eraMadinah') }
   ];
   document.getElementById('seerahEraFilters').innerHTML = eras.map(e => `
-    <button class="filter-pill${activeSeerahEra === e.id ? ' active' : ''}" onclick="setSeerahEra('${e.id}')">${escapeHtml(e.lbl)}</button>
+    <button class="filter-pill${activeSeerahEra === e.id ? ' active' : ''}" onclick="setSeerahEra('${e.id}')">${escapeHtml(e.lbl)} (${counts[e.id]})</button>
   `).join('');
 }
 
@@ -7649,9 +7658,14 @@ function renderTimeline() {
   const filtered = SEERAH_EVENTS.filter(ev => {
     if (activeSeerahEra !== 'all' && ev.era !== activeSeerahEra) return false;
     if (!q) return true;
-    return [ev.title.ur, ev.title.en, ev.title.ar, ev.title.id, ev.desc.ur, ev.desc.en, ev.desc.ar, ev.desc.id, ev.greg, ev.hijri, ev.loc]
+    const lessonVals = ev.lesson ? [ev.lesson.ur, ev.lesson.en, ev.lesson.ar, ev.lesson.id] : [];
+    return [ev.title.ur, ev.title.en, ev.title.ar, ev.title.id, ev.desc.ur, ev.desc.en, ev.desc.ar, ev.desc.id, ev.greg, ev.hijri, ev.loc, ev.source, ...lessonVals]
       .some(s => (s || '').toLowerCase().includes(q));
   });
+  const countEl = document.getElementById('timelineCountLabel');
+  if (countEl) {
+    countEl.textContent = `${t('showingCount')}: ${filtered.length} / ${SEERAH_EVENTS.length} ${t('eventsCountLbl')}`;
+  }
   const el = document.getElementById('timelineList');
   if (!filtered.length) {
     el.innerHTML = `<div class="empty-state">${escapeHtml(t('noResults'))}</div>`;
@@ -7671,12 +7685,14 @@ function renderTimeline() {
 }
 
 function openEventDetail(id) {
-  const ev = SEERAH_EVENTS.find(e => e.id === id);
-  if (!ev) return;
+  const idx = SEERAH_EVENTS.findIndex(e => e.id === id);
+  if (idx === -1) return;
+  const ev = SEERAH_EVENTS[idx];
   activeEventId = id;
   document.getElementById('eventModalTitle').textContent = getLocField(ev.title);
   document.getElementById('eventModalBody').innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+      <span class="pill-tag accent">#${idx + 1} / ${SEERAH_EVENTS.length}</span>
       <span class="pill-tag">${escapeHtml(ev.hijri)}</span>
       <span class="pill-tag muted">${escapeHtml(ev.greg)}</span>
       <span class="pill-tag muted">${escapeHtml(t('locationLbl'))}: ${escapeHtml(ev.loc)}</span>
@@ -7685,8 +7701,21 @@ function openEventDetail(id) {
     ${ev.lesson ? `<div class="quote-note"><strong>${escapeHtml(t('lessonLbl'))}:</strong> ${escapeHtml(getLocField(ev.lesson))}</div>` : ''}
     <div style="font-size:0.84rem;color:var(--text-muted);margin-top:10px"><strong>${escapeHtml(t('sourceLbl'))}:</strong> ${escapeHtml(ev.source)}</div>
   `;
+  const prevBtn = document.getElementById('eventModalPrevBtn');
+  const nextBtn = document.getElementById('eventModalNextBtn');
+  if (prevBtn) prevBtn.disabled = idx <= 0;
+  if (nextBtn) nextBtn.disabled = idx >= SEERAH_EVENTS.length - 1;
   updateEventModalBookmarkBtn();
   openModal('eventDetailModal');
+}
+
+function stepSeerahEvent(delta) {
+  const idx = SEERAH_EVENTS.findIndex(e => e.id === activeEventId);
+  if (idx === -1) return;
+  const nextIdx = idx + delta;
+  if (nextIdx >= 0 && nextIdx < SEERAH_EVENTS.length) {
+    openEventDetail(SEERAH_EVENTS[nextIdx].id);
+  }
 }
 
 function updateEventModalBookmarkBtn() {
@@ -9177,46 +9206,86 @@ function renderAdhkarFilters() {
     { id:'morning', lbl: t('adhkarMorning') },
     { id:'evening', lbl: t('adhkarEvening') },
     { id:'after_salah', lbl: t('adhkarAfterSalah') },
-    { id:'sleep', lbl: t('adhkarSleep') }
+    { id:'sleep', lbl: t('adhkarSleep') },
+    { id:'waking', lbl: t('adhkarWaking') }
   ];
-  document.getElementById('adhkarCategoryFilters').innerHTML = cats.map(c => `
-    <button class="filter-pill${activeAdhkarCat === c.id ? ' active' : ''}" onclick="setAdhkarCat('${c.id}')">${escapeHtml(c.lbl)}</button>
-  `).join('');
+  document.getElementById('adhkarCategoryFilters').innerHTML = cats.map(c => {
+    const cnt = ADHKAR_LIST.filter(a => a.cat === c.id).length;
+    return `<button class="filter-pill${activeAdhkarCat === c.id ? ' active' : ''}" onclick="setAdhkarCat('${c.id}')">${escapeHtml(c.lbl)} (${cnt})</button>`;
+  }).join('');
 }
 
 function setAdhkarCat(cat) {
   activeAdhkarCat = cat;
+  const searchEl = document.getElementById('adhkarSearch');
+  if (searchEl && searchEl.value) searchEl.value = '';
   renderAdhkarFilters();
   renderAdhkarList();
 }
 
+function getAdhkarCatLabel(cat) {
+  const map = {
+    morning: t('adhkarMorning'),
+    evening: t('adhkarEvening'),
+    after_salah: t('adhkarAfterSalah'),
+    sleep: t('adhkarSleep'),
+    waking: t('adhkarWaking')
+  };
+  return map[cat] || cat;
+}
+
 function renderAdhkarList() {
   ensureAdhkarDate();
-  const list = ADHKAR_LIST.filter(a => a.cat === activeAdhkarCat);
-  const doneCount = list.filter(a => (state.adhkarProgress.counts[a.id] || 0) >= a.repeat).length;
+  const q = (document.getElementById('adhkarSearch')?.value || '').trim().toLowerCase();
+  const catList = ADHKAR_LIST.filter(a => a.cat === activeAdhkarCat);
+  const list = q
+    ? ADHKAR_LIST.filter(a => {
+        const vFields = a.virtue ? [a.virtue.ur, a.virtue.en, a.virtue.ar, a.virtue.id] : [];
+        return [a.title.ur, a.title.en, a.title.ar, a.title.id, a.ar, a.translit, a.ur, a.en, a.ind, a.src, ...vFields]
+          .some(s => (s || '').toLowerCase().includes(q));
+      })
+    : catList;
+
+  const doneCount = catList.filter(a => (state.adhkarProgress.counts[a.id] || 0) >= a.repeat).length;
   const totalAllDone = ADHKAR_LIST.filter(a => (state.adhkarProgress.counts[a.id] || 0) >= a.repeat).length;
   const qtSub = document.getElementById('qtAdhkarSub');
   if (qtSub) qtSub.textContent = `${totalAllDone} / ${ADHKAR_LIST.length}`;
 
-  document.getElementById('adhkarProgressText').textContent = `${t('adhkarCompletedCount')}: ${doneCount} / ${list.length}`;
-  document.getElementById('adhkarProgressBar').style.width = `${list.length ? Math.round((doneCount / list.length) * 100) : 0}%`;
+  document.getElementById('adhkarProgressText').textContent = q
+    ? `${t('showingCount')}: ${list.length} / ${ADHKAR_LIST.length}`
+    : `${t('adhkarCompletedCount')}: ${doneCount} / ${catList.length}`;
+  document.getElementById('adhkarProgressBar').style.width = `${catList.length ? Math.round((doneCount / catList.length) * 100) : 0}%`;
 
-  document.getElementById('adhkarList').innerHTML = list.map(a => {
+  const el = document.getElementById('adhkarList');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state">${escapeHtml(t('noResults'))}</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(a => {
     const cur = state.adhkarProgress.counts[a.id] || 0;
     const isDone = cur >= a.repeat;
     const trans = getTranslatedText(a);
+    const virtue = a.virtue ? getLocField(a.virtue) : '';
     return `
       <article class="dua-card${isDone ? ' completed-dhikr' : ''}">
         <div class="card-header" style="margin-bottom:6px">
           <div class="card-title" style="font-size:0.96rem">${escapeHtml(getLocField(a.title))}</div>
-          <span class="pill-tag muted">${escapeHtml(a.src)}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            ${q ? `<span class="pill-tag">${escapeHtml(getAdhkarCatLabel(a.cat))}</span>` : ''}
+            <span class="pill-tag muted">${escapeHtml(a.src)}</span>
+          </div>
         </div>
         <div class="quote-arabic">${escapeHtml(a.ar)}</div>
+        ${a.translit ? `<div class="quote-translit">${escapeHtml(a.translit)}</div>` : ''}
         ${trans ? `<div class="quote-body">${escapeHtml(trans)}</div>` : ''}
+        ${virtue ? `<div class="quote-note"><strong>${escapeHtml(t('virtueLbl'))}:</strong> ${escapeHtml(virtue)}</div>` : ''}
         <div class="quote-footer">
           <button class="adhkar-tap-btn tabular${isDone ? ' done' : ''}" onclick="tapAdhkarItem('${a.id}')">${isDone ? '✓ ' : ''}${cur} / ${a.repeat}</button>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-soft btn-sm" onclick="speakAdhkar('${a.id}')">🔊 ${escapeHtml(t('pronounceBtn'))}</button>
             <button class="btn btn-outline btn-sm" onclick="copyAdhkar('${a.id}')">${escapeHtml(t('copyBtn'))}</button>
+            <button class="btn btn-outline btn-sm" onclick="shareAdhkar('${a.id}')">${escapeHtml(t('shareBtn'))}</button>
           </div>
         </div>
       </article>
@@ -9255,11 +9324,25 @@ function resetCurrentAdhkarCategory() {
   showToast(t('savedToast'));
 }
 
+function formatAdhkarText(item) {
+  const trans = getTranslatedText(item);
+  const virtue = item.virtue ? getLocField(item.virtue) : '';
+  return `${getLocField(item.title)}\n${item.ar}${item.translit ? '\n' + item.translit : ''}${trans ? '\n' + trans : ''}${virtue ? '\n' + t('virtueLbl') + ': ' + virtue : ''}\n(${item.src})`;
+}
+
 function copyAdhkar(id) {
   const item = ADHKAR_LIST.find(a => a.id === id);
-  if (!item) return;
-  const trans = getTranslatedText(item);
-  copyText(`${getLocField(item.title)}\n${item.ar}${trans ? '\n' + trans : ''}\n(${item.src})`);
+  if (item) copyText(formatAdhkarText(item));
+}
+
+function shareAdhkar(id) {
+  const item = ADHKAR_LIST.find(a => a.id === id);
+  if (item) shareText(formatAdhkarText(item), getLocField(item.title));
+}
+
+function speakAdhkar(id) {
+  const item = ADHKAR_LIST.find(a => a.id === id);
+  if (item) speakArabic(item.ar);
 }
 
 function setKalimaSection(sec) {
@@ -9376,11 +9459,14 @@ function renderHadithFilters() {
     { id:'character', lbl: t('catCharacter') },
     { id:'worship', lbl: t('catWorship') },
     { id:'mercy', lbl: t('catMercy') },
-    { id:'knowledge', lbl: t('catKnowledge') }
+    { id:'knowledge', lbl: t('catKnowledge') },
+    { id:'family', lbl: t('catFamily') },
+    { id:'repentance', lbl: t('catRepentance') }
   ];
-  document.getElementById('hadithCategoryFilters').innerHTML = cats.map(c => `
-    <button class="filter-pill${activeHadithCat === c.id ? ' active' : ''}" onclick="setHadithCat('${c.id}')">${escapeHtml(c.lbl)}</button>
-  `).join('');
+  document.getElementById('hadithCategoryFilters').innerHTML = cats.map(c => {
+    const cnt = c.id === 'all' ? HADITHS.length : HADITHS.filter(h => h.cat === c.id).length;
+    return `<button class="filter-pill${activeHadithCat === c.id ? ' active' : ''}" onclick="setHadithCat('${c.id}')">${escapeHtml(c.lbl)} (${cnt})</button>`;
+  }).join('');
 }
 
 function setHadithCat(cat) {
@@ -9409,8 +9495,14 @@ function renderHadithList(singleId = null) {
     if (singleId) return h.id === singleId;
     if (activeHadithCat !== 'all' && h.cat !== activeHadithCat) return false;
     if (!q) return true;
-    return [h.ar, h.ur, h.en, h.ind, h.srcUr, h.srcEn, h.noteUr, h.noteEn, h.noteAr, h.noteId].some(s => (s || '').toLowerCase().includes(q));
+    const nFields = h.narrator ? [h.narrator.ur, h.narrator.en, h.narrator.ar, h.narrator.id] : [];
+    const gFields = h.grade ? [h.grade.ur, h.grade.en, h.grade.ar, h.grade.id] : [];
+    return [h.ar, h.ur, h.en, h.ind, h.srcUr, h.srcEn, h.noteUr, h.noteEn, h.noteAr, h.noteId, ...nFields, ...gFields].some(s => (s || '').toLowerCase().includes(q));
   });
+  const countEl = document.getElementById('hadithCountLabel');
+  if (countEl) {
+    countEl.textContent = `${t('showingCount')}: ${list.length} / ${HADITHS.length} ${t('hadithsCountLbl')}`;
+  }
   const el = document.getElementById('hadithList');
   if (!list.length) {
     el.innerHTML = `<div class="empty-state">${escapeHtml(t('noResults'))}</div>`;
@@ -9420,15 +9512,24 @@ function renderHadithList(singleId = null) {
     const src = (state.language === 'ur' || state.language === 'ar') ? h.srcUr : h.srcEn;
     const note = getHadithNote(h);
     const trans = getTranslatedText(h);
+    const narrator = h.narrator ? getLocField(h.narrator) : '';
+    const grade = h.grade ? getLocField(h.grade) : '';
     const bm = isBookmarked('hadith', h.id);
     return `
       <article class="hadith-card">
+        ${(narrator || grade) ? `
+          <div class="card-header" style="margin-bottom:8px">
+            ${narrator ? `<span class="pill-tag muted">${escapeHtml(t('narratorLbl'))}: ${escapeHtml(narrator)}</span>` : '<span></span>'}
+            ${grade ? `<span class="pill-tag">${escapeHtml(grade)}</span>` : ''}
+          </div>
+        ` : ''}
         <div class="quote-arabic">${escapeHtml(h.ar)}</div>
         ${trans ? `<div class="quote-body">${escapeHtml(trans)}</div>` : ''}
         <div class="quote-note">${escapeHtml(note)}</div>
         <div class="quote-footer">
           <span><strong>${escapeHtml(src)}</strong></span>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-soft btn-sm" onclick="speakHadith('${h.id}')">🔊 ${escapeHtml(t('pronounceBtn'))}</button>
             <button class="btn-icon-sm${bm ? ' bookmarked' : ''}" onclick="toggleBookmark('hadith','${h.id}')" aria-label="Bookmark">★</button>
             <button class="btn btn-outline btn-sm" onclick="copyHadith('${h.id}')">${escapeHtml(t('copyBtn'))}</button>
             <button class="btn btn-outline btn-sm" onclick="shareHadith('${h.id}')">${escapeHtml(t('shareBtn'))}</button>
@@ -9442,7 +9543,15 @@ function renderHadithList(singleId = null) {
 function formatHadithShare(h) {
   const src = (state.language === 'ur' || state.language === 'ar') ? h.srcUr : h.srcEn;
   const trans = getTranslatedText(h);
-  return `${h.ar}${trans ? '\n\n' + trans : ''}\n(${src})`;
+  const narrator = h.narrator ? getLocField(h.narrator) : '';
+  const grade = h.grade ? getLocField(h.grade) : '';
+  const meta = [narrator ? `${t('narratorLbl')}: ${narrator}` : '', src, grade].filter(Boolean).join(' · ');
+  return `${h.ar}${trans ? '\n\n' + trans : ''}\n(${meta})`;
+}
+
+function speakHadith(id) {
+  const h = HADITHS.find(x => x.id === id);
+  if (h) speakArabic(h.ar);
 }
 
 function copyHadith(id) {
@@ -9852,8 +9961,15 @@ function runGlobalSearch() {
   }
   const results = [];
   SEERAH_EVENTS.forEach(ev => {
-    if ([ev.title.ur, ev.title.en, ev.title.ar, ev.title.id, ev.desc.ur, ev.desc.en, ev.hijri, ev.loc].some(s => (s || '').toLowerCase().includes(q))) {
-      results.push({ badge: t('navSeerah'), title: getLocField(ev.title), sub: ev.hijri, action: `jumpFromSearch('seerah','${ev.id}')` });
+    const lVals = ev.lesson ? [ev.lesson.ur, ev.lesson.en, ev.lesson.ar, ev.lesson.id] : [];
+    if ([ev.title.ur, ev.title.en, ev.title.ar, ev.title.id, ev.desc.ur, ev.desc.en, ev.desc.ar, ev.desc.id, ev.hijri, ev.loc, ...lVals].some(s => (s || '').toLowerCase().includes(q))) {
+      results.push({ badge: t('navSeerah'), title: getLocField(ev.title), sub: `${ev.hijri} · ${ev.greg}`, action: `jumpFromSearch('seerah','${ev.id}')` });
+    }
+  });
+  ADHKAR_LIST.forEach(a => {
+    const vVals = a.virtue ? [a.virtue.ur, a.virtue.en, a.virtue.ar, a.virtue.id] : [];
+    if ([a.title.ur, a.title.en, a.title.ar, a.title.id, a.ar, a.translit, a.ur, a.en, a.ind, a.src, ...vVals].some(s => (s || '').toLowerCase().includes(q))) {
+      results.push({ badge: t('subAdhkar'), title: getLocField(a.title), sub: `${getAdhkarCatLabel(a.cat)} · ${a.src}`, action: `jumpFromSearch('adhkar','${a.id}')` });
     }
   });
   QURAN_VERSES.forEach(v => {
@@ -9862,13 +9978,24 @@ function runGlobalSearch() {
     }
   });
   HADITHS.forEach(h => {
-    if ([h.ar, h.ur, h.en, h.ind, h.srcUr, h.srcEn].some(s => (s || '').toLowerCase().includes(q))) {
+    const nVals = h.narrator ? [h.narrator.ur, h.narrator.en, h.narrator.ar, h.narrator.id] : [];
+    if ([h.ar, h.ur, h.en, h.ind, h.srcUr, h.srcEn, ...nVals].some(s => (s || '').toLowerCase().includes(q))) {
       results.push({ badge: t('subHadith'), title: h.ar.slice(0, 70), sub: getTranslatedText(h) || h.srcEn, action: `jumpFromSearch('hadith','${h.id}')` });
     }
   });
   DUAS.forEach(d => {
     if ([d.ar, d.translit, d.ur, d.en, d.ind, d.title.ur, d.title.en, d.title.ar, d.title.id].some(s => (s || '').toLowerCase().includes(q))) {
       results.push({ badge: t('subDuas'), title: getLocField(d.title), sub: d.ar.slice(0, 65), action: `jumpFromSearch('dua','${d.id}')` });
+    }
+  });
+  SUNNAHS_LIST.forEach(s => {
+    if ([s.title.ur, s.title.en, s.title.ar, s.title.id, s.body.ur, s.body.en, s.body.ar, s.body.id, s.src].some(x => (x || '').toLowerCase().includes(q))) {
+      results.push({ badge: t('tabSunnahsList'), title: getLocField(s.title), sub: s.src, action: `jumpFromSearch('sunnahs','')` });
+    }
+  });
+  MIRACLES_LIST.forEach(m => {
+    if ([m.title.ur, m.title.en, m.title.ar, m.title.id, m.body.ur, m.body.en, m.body.ar, m.body.id, m.src].some(x => (x || '').toLowerCase().includes(q))) {
+      results.push({ badge: t('tabMiraclesList'), title: getLocField(m.title), sub: m.src, action: `jumpFromSearch('miracles','')` });
     }
   });
   ASMA_UL_HUSNA.forEach((n, idx) => {
@@ -9891,7 +10018,7 @@ function runGlobalSearch() {
     el.innerHTML = `<div class="empty-state">${escapeHtml(t('noResults'))}</div>`;
     return;
   }
-  el.innerHTML = results.slice(0, 24).map(r => `
+  el.innerHTML = results.slice(0, 30).map(r => `
     <button type="button" class="search-result-item" onclick="${r.action}">
       <span class="pill-tag" style="align-self:flex-start">${escapeHtml(r.badge)}</span>
       <span class="info-item-title">${escapeHtml(r.title)}</span>
@@ -9906,6 +10033,17 @@ function jumpFromSearch(type, val) {
     switchTab('seerah');
     switchSubtab('seerah', 'timeline');
     openEventDetail(val);
+  } else if (type === 'adhkar') {
+    const found = ADHKAR_LIST.find(x => x.id === val);
+    switchTab('dhikr');
+    switchSubtab('dhikr', 'adhkar');
+    if (found) {
+      activeAdhkarCat = found.cat;
+      renderAdhkarFilters();
+      const searchEl = document.getElementById('adhkarSearch');
+      if (searchEl) searchEl.value = getLocField(found.title);
+      renderAdhkarList();
+    }
   } else if (type === 'quran') {
     const found = QURAN_VERSES.find(x => x.id === val);
     switchTab('dhikr');
@@ -9926,6 +10064,14 @@ function jumpFromSearch(type, val) {
     renderDuaFilters();
     document.getElementById('duaSearch').value = found ? getLocField(found.title) : '';
     renderDuaList();
+  } else if (type === 'sunnahs') {
+    switchTab('seerah');
+    switchSubtab('seerah', 'sunnahs');
+    setSunnahView('sunnahs');
+  } else if (type === 'miracles') {
+    switchTab('seerah');
+    switchSubtab('seerah', 'sunnahs');
+    setSunnahView('miracles');
   } else if (type === 'allah') {
     switchTab('names');
     switchSubtab('names', 'allah');
