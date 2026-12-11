@@ -1034,17 +1034,104 @@ a {
   align-items: center;
   justify-content: center;
   position: relative;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
 }
 .cal-cell.empty {
   border-color: transparent;
   background: transparent;
+  cursor: default;
 }
 .cal-cell.today {
   border-color: var(--primary);
   background: var(--primary-soft);
 }
+.cal-cell.selected {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
 .cal-cell.has-event {
   border-color: var(--accent);
+}
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.city-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.city-chip.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.city-chip-del {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding: 0 2px;
+}
+.city-chip-del:hover {
+  color: var(--danger);
+}
+.schedule-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.schedule-table th, .schedule-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  white-space: nowrap;
+}
+.schedule-table th {
+  background: var(--surface-alt);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.schedule-table tr.is-today {
+  background: var(--primary-soft);
+  font-weight: 700;
+}
+.textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  resize: vertical;
+}
+.textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.audio-btn.playing {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+}
+[data-theme="dark"] .audio-btn.playing {
+  color: #0B1120;
 }
 .cal-h-day {
   font-size: 0.92rem;
@@ -1488,10 +1575,22 @@ a {
             <h2 class="card-title" data-i18n="deathTitle">وصالِ مبارک کو گزرے ہوئے وقت</h2>
             <div class="card-subtitle" id="deathDateSubtitle">12 ربیع الاول 11 ہجری · 8 جون 632ء</div>
           </div>
-          <span class="pill-tag muted" data-i18n="lifespanBadge">63 قمری سال</span>
+          <div class="card-actions">
+            <span class="pill-tag muted" data-i18n="lifespanBadge">63 قمری سال</span>
+            <button class="btn btn-soft btn-sm" id="toggleDeathAnnivBtn" onclick="toggleDeathAnniv()" data-i18n="nextAnnivToggle">اگلی تاریخ</button>
+          </div>
         </div>
         <div class="time-grid tabular" id="deathTimerGrid"></div>
         <div class="meta-row tabular" id="deathTotalsRow"></div>
+        <div id="deathAnnivBox" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+            <div style="font-size:0.86rem;font-weight:700;color:var(--primary)" id="deathAnnivLabel"></div>
+            <button class="btn-icon-sm" onclick="shareText(getDeathAnnivShareText(), t('deathTitle'))" aria-label="Share">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </button>
+          </div>
+          <div class="time-grid cols-5 tabular" id="deathAnnivGrid"></div>
+        </div>
       </div>
     </div>
 
@@ -1536,24 +1635,46 @@ a {
       </div>
     </div>
 
-    <div class="card" id="homeHadithCard">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title" data-i18n="hadithOfDay">آج کی حدیثِ مبارکہ</h2>
-          <div class="card-subtitle" id="homeHadithSource"></div>
+    <div class="grid-2">
+      <div class="card" id="homeQuranCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" data-i18n="quranOfDay">آج کی قرآنی آیت</h2>
+            <div class="card-subtitle" id="homeQuranRef"></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-icon-sm audio-btn" id="homeQuranPlayBtn" onclick="playDailyQuranAudio()" aria-label="Play audio">▶</button>
+            <button class="btn-icon-sm" id="homeQuranBookmarkBtn" onclick="toggleHomeQuranBookmark()" aria-label="Bookmark">★</button>
+            <button class="btn-icon-sm" onclick="shareHomeQuran()" aria-label="Share">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </button>
+          </div>
         </div>
-        <div class="card-actions">
-          <button class="btn-icon-sm" id="homeHadithBookmarkBtn" onclick="toggleHomeHadithBookmark()" aria-label="Bookmark">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          </button>
-          <button class="btn-icon-sm" onclick="shareHomeHadith()" aria-label="Share">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          </button>
+        <div id="homeQuranBody"></div>
+        <div style="margin-top:12px">
+          <button class="btn btn-soft btn-sm" onclick="switchTab('dhikr'); switchSubtab('dhikr','quran')" data-i18n="browseQuran">منتخب قرآنی آیات</button>
         </div>
       </div>
-      <div id="homeHadithBody"></div>
-      <div style="margin-top:12px">
-        <button class="btn btn-soft btn-sm" onclick="switchTab('dhikr'); switchSubtab('dhikr','hadith')" data-i18n="browseHadiths">تمام احادیث پڑھیں</button>
+
+      <div class="card" id="homeHadithCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" data-i18n="hadithOfDay">آج کی حدیثِ مبارکہ</h2>
+            <div class="card-subtitle" id="homeHadithSource"></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-icon-sm" id="homeHadithBookmarkBtn" onclick="toggleHomeHadithBookmark()" aria-label="Bookmark">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </button>
+            <button class="btn-icon-sm" onclick="shareHomeHadith()" aria-label="Share">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="homeHadithBody"></div>
+        <div style="margin-top:12px">
+          <button class="btn btn-soft btn-sm" onclick="switchTab('dhikr'); switchSubtab('dhikr','hadith')" data-i18n="browseHadiths">تمام احادیث پڑھیں</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1607,17 +1728,20 @@ a {
             <h2 class="card-title" data-i18n="prayerLocationTitle">شہر اور طریقہ حساب</h2>
             <div class="card-subtitle" id="activeCoordsLabel"></div>
           </div>
-          <button class="btn btn-soft btn-sm" id="gpsLocateBtn" onclick="detectGPSLocation()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-            <span data-i18n="useGPS">میرا مقام</span>
-          </button>
+          <div class="card-actions">
+            <button class="btn btn-outline btn-sm" onclick="saveCurrentCity()" data-i18n="saveCityBtn">شہر محفوظ</button>
+            <button class="btn btn-soft btn-sm" id="gpsLocateBtn" onclick="detectGPSLocation()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              <span data-i18n="useGPS">میرا مقام</span>
+            </button>
+          </div>
         </div>
         <div class="grid-3">
           <div class="form-group city-dropdown" style="margin-bottom:0">
             <label class="form-label" for="citySearchInput" data-i18n="cityLabel">شہر تلاش کریں</label>
             <div style="display:flex;gap:6px">
               <input type="text" class="input" id="citySearchInput" autocomplete="off" oninput="onCityInput()" onfocus="onCityInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();searchCityOnline();}" data-i18n-placeholder="cityPlaceholder" placeholder="لاہور، مکہ، کراچی..."/>
-              <button class="btn btn-primary btn-sm" onclick="searchCityOnline()" data-i18n="searchBtn">تلاش</button>
+              <button class="btn btn-primary btn-sm" id="citySearchBtn" onclick="searchCityOnline()" data-i18n="searchBtn">تلاش</button>
             </div>
             <div class="city-suggestions" id="citySuggestions"></div>
           </div>
@@ -1646,6 +1770,7 @@ a {
             </select>
           </div>
         </div>
+        <div class="chip-list" id="savedCitiesList"></div>
       </div>
 
       <div class="grid-2">
@@ -1655,11 +1780,16 @@ a {
               <h2 class="card-title" data-i18n="todayPrayers">آج کے اوقاتِ نماز</h2>
               <div class="card-subtitle" id="prayerNextCountdown"></div>
             </div>
-            <button class="btn-icon-sm" onclick="sharePrayerTimes()" aria-label="Share">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            </button>
+            <div class="card-actions">
+              <button class="btn-icon-sm" id="prayerAlertBtn" onclick="togglePrayerAlert()" aria-label="Prayer alert">🔔</button>
+              <button class="btn btn-soft btn-sm" onclick="openMonthlyPrayerModal()" data-i18n="monthlyScheduleBtn">ماہانہ جدول</button>
+              <button class="btn-icon-sm" onclick="sharePrayerTimes()" aria-label="Share">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              </button>
+            </div>
           </div>
           <div class="prayer-list tabular" id="prayerTimesList"></div>
+          <div class="meta-row tabular" id="fastingTimesRow"></div>
           <div class="meta-row tabular" id="sunnahTimesRow"></div>
         </div>
 
@@ -1736,6 +1866,7 @@ a {
             </div>
           </div>
           <div class="cal-grid" id="hijriCalGrid"></div>
+          <div class="info-item" id="calSelectedDayInfo" style="display:none;margin-top:12px"></div>
           <div class="info-list" id="calMonthEvents" style="margin-top:12px"></div>
         </div>
 
@@ -1771,8 +1902,10 @@ a {
   <section class="view-panel" id="view-dhikr">
     <div class="subtabs" data-group="dhikr">
       <button class="subtab-btn active" data-sub="tasbih" onclick="switchSubtab('dhikr','tasbih')" data-i18n="subTasbih">تسبیح و درود</button>
+      <button class="subtab-btn" data-sub="quran" onclick="switchSubtab('dhikr','quran')" data-i18n="subQuran">قرآنی آیات</button>
       <button class="subtab-btn" data-sub="hadith" onclick="switchSubtab('dhikr','hadith')" data-i18n="subHadith">احادیثِ مبارکہ</button>
       <button class="subtab-btn" data-sub="duas" onclick="switchSubtab('dhikr','duas')" data-i18n="subDuas">مسنون دعائیں</button>
+      <button class="subtab-btn" data-sub="custom" onclick="switchSubtab('dhikr','custom')" data-i18n="subMyDhikr">میری ذاتی دعائیں</button>
     </div>
 
     <div class="subpanel active" id="dhikr-tasbih">
@@ -1841,6 +1974,17 @@ a {
       </div>
     </div>
 
+    <div class="subpanel" id="dhikr-quran">
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" class="input" id="quranSearch" oninput="renderQuranList()" data-i18n-placeholder="searchQuran" placeholder="سورۃ یا آیت تلاش کریں..."/>
+        </div>
+      </div>
+      <div class="filter-pills" id="quranCategoryFilters"></div>
+      <div id="quranList"></div>
+    </div>
+
     <div class="subpanel" id="dhikr-hadith">
       <div class="search-bar">
         <div class="search-input-wrap">
@@ -1850,6 +1994,7 @@ a {
         <button class="btn btn-soft btn-sm" onclick="showRandomHadith()" data-i18n="randomHadith">بے ترتیب حدیث</button>
       </div>
       <div class="filter-pills" id="hadithCategoryFilters"></div>
+      <div id="hadithRandomBanner" style="display:none;margin-bottom:12px"></div>
       <div id="hadithList"></div>
     </div>
 
@@ -1862,6 +2007,17 @@ a {
       </div>
       <div class="filter-pills" id="duaCategoryFilters"></div>
       <div id="duaList"></div>
+    </div>
+
+    <div class="subpanel" id="dhikr-custom">
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" class="input" id="customDhikrSearch" oninput="renderCustomDhikrList()" data-i18n-placeholder="searchCustomDhikr" placeholder="ذاتی ذکر یا دعا تلاش کریں..."/>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openCustomDhikrModal()" data-i18n="addCustomDhikrBtn">+ نیا ذکر / دعا</button>
+      </div>
+      <div id="customDhikrList"></div>
     </div>
   </section>
 
@@ -2054,6 +2210,53 @@ a {
         <button class="btn btn-outline btn-sm" onclick="shuffleFlashcard()" data-i18n="shuffleBtn">بے ترتیب</button>
         <button class="btn btn-primary btn-sm" onclick="stepFlashcard(1)" data-i18n="nextBtn">اگلا</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="monthlyPrayerModal" onclick="backdropClose(event,'monthlyPrayerModal')">
+  <div class="modal-sheet" style="max-width:760px" role="dialog" aria-modal="true" aria-labelledby="monthlyPrayerTitle">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title" id="monthlyPrayerTitle" data-i18n="monthlyScheduleTitle">30 روزہ اوقاتِ نماز کا جدول</h2>
+        <div class="card-subtitle" id="monthlyPrayerSub"></div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-soft btn-sm" onclick="printMonthlySchedule()" data-i18n="printBtn">پرنٹ / PDF</button>
+        <button class="icon-btn" onclick="closeModal('monthlyPrayerModal')" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="monthlyPrayerBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="customDhikrModal" onclick="backdropClose(event,'customDhikrModal')">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="customDhikrModalTitle">
+    <div class="modal-head">
+      <h2 class="modal-title" id="customDhikrModalTitle" data-i18n="addCustomDhikrTitle">ذاتی ذکر یا دعا شامل کریں</h2>
+      <button class="icon-btn" onclick="closeModal('customDhikrModal')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="customDhikrForm" onsubmit="saveCustomDhikr(event)">
+        <input type="hidden" id="customDhikrEditId"/>
+        <div class="form-group">
+          <label class="form-label" for="customDhikrTitleInput" data-i18n="dhikrTitleLbl">عنوان</label>
+          <input type="text" class="input" id="customDhikrTitleInput" required maxlength="120"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="customDhikrArabicInput" data-i18n="dhikrArabicLbl">عربی متن / ذکر</label>
+          <textarea class="textarea arabic-text" id="customDhikrArabicInput" required maxlength="1200"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="customDhikrNoteInput" data-i18n="dhikrNoteLbl">ترجمہ یا نوٹ (اختیاری)</label>
+          <textarea class="textarea" id="customDhikrNoteInput" maxlength="1000"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="customDhikrTargetInput" data-i18n="dhikrTargetLbl">تسبیح کا ہدف</label>
+          <input type="number" class="input" id="customDhikrTargetInput" min="0" max="10000" value="33"/>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" data-i18n="saveBtn">محفوظ کریں</button>
+      </form>
     </div>
   </div>
 </div>
@@ -2272,7 +2475,47 @@ const I18N = {
     duaTravel: 'سفر و گھر',
     duaForgiveness: 'استغفار و عافیت',
     daysLeft: 'دن باقی',
-    roundComplete: 'تسبیح کا چکر مکمل ہوا! ماشاءاللہ'
+    roundComplete: 'تسبیح کا چکر مکمل ہوا! ماشاءاللہ',
+    nextAnnivToggle: 'اگلی تاریخ',
+    nextDeathAnnivTitle: 'وفاتِ نبوی کی اگلی ہجری تاریخ (12 ربیع الاول)',
+    quranOfDay: 'آج کی قرآنی آیت',
+    browseQuran: 'منتخب قرآنی آیات',
+    subQuran: 'قرآنی آیات',
+    subMyDhikr: 'میری ذاتی دعائیں',
+    searchQuran: 'سورۃ یا آیت تلاش کریں...',
+    searchCustomDhikr: 'ذاتی ذکر یا دعا تلاش کریں...',
+    addCustomDhikrBtn: '+ نیا ذکر / دعا',
+    addCustomDhikrTitle: 'ذاتی ذکر یا دعا شامل کریں',
+    editCustomDhikrTitle: 'ذاتی ذکر / دعا میں ترمیم',
+    dhikrTitleLbl: 'عنوان',
+    dhikrArabicLbl: 'عربی متن / ذکر',
+    dhikrNoteLbl: 'ترجمہ یا نوٹ (اختیاری)',
+    dhikrTargetLbl: 'تسبیح کا ہدف',
+    saveBtn: 'محفوظ کریں',
+    editBtn: 'ترمیم',
+    deleteBtn: 'حذف',
+    deleteDhikrConfirmTitle: 'ذاتی ذکر حذف کریں؟',
+    deleteDhikrConfirmMsg: 'کیا آپ واقعی یہ ذاتی ذکر یا دعا حذف کرنا چاہتے ہیں؟',
+    noCustomDhikr: 'ابھی کوئی ذاتی ذکر یا دعا شامل نہیں کی گئی۔ نیا شامل کرنے کے لیے اوپر بٹن دبائیں۔',
+    saveCityBtn: 'شہر محفوظ',
+    citySavedToast: 'شہر محفوظ فہرست میں شامل ہو گیا',
+    cityAlreadySaved: 'یہ شہر پہلے سے محفوظ ہے',
+    monthlyScheduleBtn: 'ماہانہ جدول',
+    monthlyScheduleTitle: '30 روزہ اوقاتِ نماز کا جدول',
+    printBtn: 'پرنٹ / PDF',
+    suhoorLbl: 'سحری (اختتام / فجر)',
+    iftarLbl: 'افطار (مغرب)',
+    prayerAlertOn: 'نماز الرٹ آن کر دیا گیا',
+    prayerAlertOff: 'نماز الرٹ بند کر دیا گیا',
+    prayerTimeNow: 'اب وقت ہو گیا ہے:',
+    qCatProphet: 'شانِ رسالت ﷺ',
+    qCatShort: 'مختصر سورتیں',
+    qCatPeace: 'حفاظت و سکون',
+    audioErrorToast: 'تلاوت چلانے کے لیے انٹرنیٹ کنکشن درکار ہے',
+    showAllHadiths: 'تمام احادیث دکھائیں',
+    showingRandomHadith: 'بے ترتیب حدیث دکھائی جا رہی ہے',
+    dateLbl: 'تاریخ',
+    searchingTxt: 'تلاش...'
   },
   en: {
     brandTitle: 'Prophet Muhammad ﷺ Hub',
@@ -2447,7 +2690,47 @@ const I18N = {
     duaTravel: 'Home & Travel',
     duaForgiveness: 'Forgiveness',
     daysLeft: 'days left',
-    roundComplete: 'Tasbih round completed! MashaAllah'
+    roundComplete: 'Tasbih round completed! MashaAllah',
+    nextAnnivToggle: 'Next Date',
+    nextDeathAnnivTitle: 'Next Passing Anniversary (12 Rabi\' al-Awwal)',
+    quranOfDay: 'Quranic Verse of the Day',
+    browseQuran: 'Selected Quran Verses',
+    subQuran: 'Quran Verses',
+    subMyDhikr: 'My Dhikr',
+    searchQuran: 'Search Surah or verse...',
+    searchCustomDhikr: 'Search personal Dhikr or Duas...',
+    addCustomDhikrBtn: '+ Add Dhikr / Dua',
+    addCustomDhikrTitle: 'Add Personal Dhikr or Dua',
+    editCustomDhikrTitle: 'Edit Personal Dhikr / Dua',
+    dhikrTitleLbl: 'Title',
+    dhikrArabicLbl: 'Arabic Text / Dhikr',
+    dhikrNoteLbl: 'Translation or Note (optional)',
+    dhikrTargetLbl: 'Tasbih Target',
+    saveBtn: 'Save',
+    editBtn: 'Edit',
+    deleteBtn: 'Delete',
+    deleteDhikrConfirmTitle: 'Delete Personal Dhikr?',
+    deleteDhikrConfirmMsg: 'Are you sure you want to remove this personal Dhikr/Dua?',
+    noCustomDhikr: 'No personal Dhikr or Duas added yet. Tap the button above to create one.',
+    saveCityBtn: 'Save City',
+    citySavedToast: 'City added to saved locations',
+    cityAlreadySaved: 'This city is already saved',
+    monthlyScheduleBtn: '30-Day Table',
+    monthlyScheduleTitle: '30-Day Prayer Timetable',
+    printBtn: 'Print / PDF',
+    suhoorLbl: 'Suhoor Ends (Fajr)',
+    iftarLbl: 'Iftar (Maghrib)',
+    prayerAlertOn: 'In-app prayer alert enabled',
+    prayerAlertOff: 'In-app prayer alert disabled',
+    prayerTimeNow: 'It is now time for',
+    qCatProphet: 'About Prophet ﷺ',
+    qCatShort: 'Short Surahs',
+    qCatPeace: 'Protection & Peace',
+    audioErrorToast: 'Internet connection required to stream Quran audio',
+    showAllHadiths: 'Show All Hadiths',
+    showingRandomHadith: 'Showing a random Hadith',
+    dateLbl: 'Date',
+    searchingTxt: '...'
   },
   ar: {
     brandTitle: 'مركز النبي محمد ﷺ الإسلامي',
@@ -2622,7 +2905,47 @@ const I18N = {
     duaTravel: 'المنزل والسفر',
     duaForgiveness: 'الاستغفار',
     daysLeft: 'يوم متبقي',
-    roundComplete: 'اكتملت الدورة! ما شاء الله'
+    roundComplete: 'اكتملت الدورة! ما شاء الله',
+    nextAnnivToggle: 'الذكرى القادمة',
+    nextDeathAnnivTitle: 'ذكرى الوفاة القادمة (12 ربيع الأول)',
+    quranOfDay: 'آية اليوم من القرآن الكريم',
+    browseQuran: 'آيات وسور مختارة',
+    subQuran: 'آيات قرآنية',
+    subMyDhikr: 'أذكاري الخاصة',
+    searchQuran: 'ابحث في الآيات والسور...',
+    searchCustomDhikr: 'ابحث في أذكارك الخاصة...',
+    addCustomDhikrBtn: '+ ذكر / دعاء جديد',
+    addCustomDhikrTitle: 'إضافة ذكر أو دعاء خاص',
+    editCustomDhikrTitle: 'تعديل الذكر أو الدعاء',
+    dhikrTitleLbl: 'العنوان',
+    dhikrArabicLbl: 'النص / الذكر',
+    dhikrNoteLbl: 'ملاحظة أو فضل (اختياري)',
+    dhikrTargetLbl: 'هدف التسبيح',
+    saveBtn: 'حفظ',
+    editBtn: 'تعديل',
+    deleteBtn: 'حذف',
+    deleteDhikrConfirmTitle: 'حذف الذكر الخاص؟',
+    deleteDhikrConfirmMsg: 'هل أنت متأكد من حذف هذا الذكر أو الدعاء؟',
+    noCustomDhikr: 'لم تتم إضافة أذكار خاصة بعد. اضغط الزر أعلاه للإضافة.',
+    saveCityBtn: 'حفظ المدينة',
+    citySavedToast: 'تم حفظ المدينة في المفضلة',
+    cityAlreadySaved: 'المدينة محفوظة مسبقاً',
+    monthlyScheduleBtn: 'جدول الشهر',
+    monthlyScheduleTitle: 'جدول مواقيت الصلاة لـ 30 يوماً',
+    printBtn: 'طباعة / PDF',
+    suhoorLbl: 'نهاية السحور (الفجر)',
+    iftarLbl: 'الإفطار (المغرب)',
+    prayerAlertOn: 'تم تفعيل تنبيه الصلاة',
+    prayerAlertOff: 'تم إيقاف تنبيه الصلاة',
+    prayerTimeNow: 'حان الآن وقت صلاة',
+    qCatProphet: 'في شأن النبي ﷺ',
+    qCatShort: 'قصار السور',
+    qCatPeace: 'السكينة والحفظ',
+    audioErrorToast: 'يتطلب تشغيل التلاوة اتصالاً بالإنترنت',
+    showAllHadiths: 'عرض جميع الأحاديث',
+    showingRandomHadith: 'عرض حديث عشوائي',
+    dateLbl: 'التاريخ',
+    searchingTxt: '...'
   },
   id: {
     brandTitle: 'Pusat Islam Nabi Muhammad ﷺ',
@@ -2797,7 +3120,47 @@ const I18N = {
     duaTravel: 'Rumah & Safar',
     duaForgiveness: 'Istighfar',
     daysLeft: 'hari lagi',
-    roundComplete: 'Satu putaran tasbih selesai! MasyaAllah'
+    roundComplete: 'Satu putaran tasbih selesai! MasyaAllah',
+    nextAnnivToggle: 'Berikutnya',
+    nextDeathAnnivTitle: 'Peringatan Wafat Berikutnya (12 Rabiul Awal)',
+    quranOfDay: 'Ayat Al-Qur\'an Hari Ini',
+    browseQuran: 'Ayat Pilihan Al-Qur\'an',
+    subQuran: 'Ayat Al-Qur\'an',
+    subMyDhikr: 'Dzikir Saya',
+    searchQuran: 'Cari Surah atau ayat...',
+    searchCustomDhikr: 'Cari dzikir atau doa pribadi...',
+    addCustomDhikrBtn: '+ Tambah Dzikir',
+    addCustomDhikrTitle: 'Tambah Dzikir atau Doa Pribadi',
+    editCustomDhikrTitle: 'Edit Dzikir / Doa Pribadi',
+    dhikrTitleLbl: 'Judul',
+    dhikrArabicLbl: 'Teks Arab / Dzikir',
+    dhikrNoteLbl: 'Terjemahan atau Catatan (opsional)',
+    dhikrTargetLbl: 'Target Tasbih',
+    saveBtn: 'Simpan',
+    editBtn: 'Edit',
+    deleteBtn: 'Hapus',
+    deleteDhikrConfirmTitle: 'Hapus Dzikir Pribadi?',
+    deleteDhikrConfirmMsg: 'Apakah Anda yakin ingin menghapus dzikir/doa ini?',
+    noCustomDhikr: 'Belum ada dzikir atau doa pribadi. Ketuk tombol di atas untuk menambah.',
+    saveCityBtn: 'Simpan Kota',
+    citySavedToast: 'Kota ditambahkan ke daftar tersimpan',
+    cityAlreadySaved: 'Kota ini sudah tersimpan',
+    monthlyScheduleBtn: 'Jadwal 30 Hari',
+    monthlyScheduleTitle: 'Jadwal Sholat 30 Hari',
+    printBtn: 'Cetak / PDF',
+    suhoorLbl: 'Akhir Sahur (Subuh)',
+    iftarLbl: 'Berbuka (Maghrib)',
+    prayerAlertOn: 'Pengingat sholat diaktifkan',
+    prayerAlertOff: 'Pengingat sholat dinonaktifkan',
+    prayerTimeNow: 'Telah masuk waktu',
+    qCatProphet: 'Tentang Nabi ﷺ',
+    qCatShort: 'Surah Pendek',
+    qCatPeace: 'Perlindungan & Ketenangan',
+    audioErrorToast: 'Koneksi internet diperlukan untuk memutar audio tilawah',
+    showAllHadiths: 'Tampilkan Semua Hadits',
+    showingRandomHadith: 'Menampilkan hadits acak',
+    dateLbl: 'Tanggal',
+    searchingTxt: '...'
   }
 };
 
@@ -3533,72 +3896,187 @@ const FAMILY_SHAMAIL = [
   }
 ];
 
+const QURAN_VERSES = [
+  { id:'q1', cat:'prophet', ref:'Al-Anbiya 21:107', audio:'https://everyayah.com/data/Alafasy_128kbps/021107.mp3',
+    title:{ ur:'رحمۃ للعالمین (الانبیاء 107)', en:'Mercy to All Worlds (21:107)', ar:'الأنبياء: 107', id:'Rahmat bagi Seluruh Alam (21:107)' },
+    ar:'وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ',
+    translit:'Wa ma arsalnaka illa rahmatal-lil-\'alamin',
+    ur:'اور ہم نے آپ ﷺ کو تمام جہانوں کے لیے رحمت ہی بنا کر بھیجا ہے۔',
+    en:'And We have not sent you, [O Muhammad], except as a mercy to the worlds.',
+    id:'Dan tidaklah Kami mengutus engkau (Muhammad) melainkan untuk menjadi rahmat bagi seluruh alam.' },
+  { id:'q2', cat:'prophet', ref:'Al-Ahzab 33:21', audio:'https://everyayah.com/data/Alafasy_128kbps/033021.mp3',
+    title:{ ur:'اسوۂ حسنہ (الاحزاب 21)', en:'The Best Example (33:21)', ar:'الأحزاب: 21', id:'Teladan Terbaik (33:21)' },
+    ar:'لَّقَدْ كَانَ لَكُمْ فِي رَسُولِ اللَّهِ أُسْوَةٌ حَسَنَةٌ لِّمَن كَانَ يَرْجُو اللَّهَ وَالْيَوْمَ الْآخِرَ وَذَكَرَ اللَّهَ كَثِيرًا',
+    translit:'Laqad kana lakum fi Rasulillahi uswatun hasanatun liman kana yarjullaha wal-yawmal-akhira wa dhakarallaha kathira',
+    ur:'بے شک تمہارے لیے اللہ کے رسول ﷺ میں بہترین نمونہ ہے ہر اس شخص کے لیے جو اللہ اور آخرت کے دن کی امید رکھتا ہے اور اللہ کو کثرت سے یاد کرتا ہے۔',
+    en:'Indeed, in the Messenger of Allah you have an excellent example for whoever hopes in Allah and the Last Day and remembers Allah often.',
+    id:'Sungguh, telah ada pada diri Rasulullah itu suri teladan yang baik bagimu bagi orang yang mengharap rahmat Allah dan hari akhir.' },
+  { id:'q3', cat:'prophet', ref:'Al-Ahzab 33:56', audio:'https://everyayah.com/data/Alafasy_128kbps/033056.mp3',
+    title:{ ur:'حکمِ درود و سلام (الاحزاب 56)', en:'Command of Salawat (33:56)', ar:'الأحزاب: 56', id:'Perintah Sholawat (33:56)' },
+    ar:'إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا',
+    translit:'Innallaha wa mala\'ikatahu yusalluna \'alan-Nabi; ya ayyuhal-ladhina amanu sallu \'alayhi wa sallimu taslima',
+    ur:'بے شک اللہ اور اس کے فرشتے نبی ﷺ پر درود بھیجتے ہیں۔ اے ایمان والو! تم بھی ان پر درود و سلام بھیجو۔',
+    en:'Indeed, Allah and His angels send blessings upon the Prophet. O you who believe, send blessings upon him and greet him with peace.',
+    id:'Sesungguhnya Allah dan para malaikat-Nya bersholawat untuk Nabi. Wahai orang-orang yang beriman, bersholawatlah dan ucapkan salam kepadanya.' },
+  { id:'q4', cat:'prophet', ref:'Al-Qalam 68:4', audio:'https://everyayah.com/data/Alafasy_128kbps/068004.mp3',
+    title:{ ur:'اخلاقِ عظیم (القلم 4)', en:'Exalted Standard of Character (68:4)', ar:'القلم: 4', id:'Akhlak yang Agung (68:4)' },
+    ar:'وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ',
+    translit:'Wa innaka la\'ala khuluqin \'azim',
+    ur:'اور بے شک آپ ﷺ اخلاق کے عظیم ترین مرتبے پر فائز ہیں۔',
+    en:'And indeed, you are of a great moral character.',
+    id:'Dan sesungguhnya engkau benar-benar berbudi pekerti yang luhur.' },
+  { id:'q5', cat:'prophet', ref:'At-Tawbah 9:128', audio:'https://everyayah.com/data/Alafasy_128kbps/009128.mp3',
+    title:{ ur:'امت پر شفقتِ نبوی (التوبہ 128)', en:'Compassion of the Messenger (9:128)', ar:'التوبة: 128', id:'Kasih Sayang Rasul (9:128)' },
+    ar:'لَقَدْ جَاءَكُمْ رَسُولٌ مِّنْ أَنفُسِكُمْ عَزِيزٌ عَلَيْهِ مَا عَنِتُّمْ حَرِيصٌ عَلَيْكُم بِالْمُؤْمِنِينَ رَءُوفٌ رَّحِيمٌ',
+    translit:'Laqad ja\'akum rasulun min anfusikum \'azizun \'alayhi ma \'anittum harisun \'alaykum bil-mu\'minina ra\'ufur-rahim',
+    ur:'بے شک تمہارے پاس تم ہی میں سے ایک عظیم رسول تشریف لائے، جن پر تمہارا مشقت میں پڑنا گراں گزرتا ہے، وہ تمہاری بھلائی کے خواہاں اور مؤمنوں پر نہایت شفیق و مہربان ہیں۔',
+    en:'There has certainly come to you a Messenger from among yourselves. Grievous to him is what you suffer; concerned over you and to the believers kind and merciful.',
+    id:'Sungguh telah datang kepadamu seorang Rasul dari kaummu sendiri, berat terasa olehnya penderitaanmu, sangat menginginkan keimananmu, penyantun lagi penyayang.' },
+  { id:'q6', cat:'prophet', ref:'Al-Ahzab 33:40', audio:'https://everyayah.com/data/Alafasy_128kbps/033040.mp3',
+    title:{ ur:'خاتم النبیین ﷺ (الاحزاب 40)', en:'Seal of the Prophets (33:40)', ar:'الأحزاب: 40', id:'Penutup Para Nabi (33:40)' },
+    ar:'مَّا كَانَ مُحَمَّدٌ أَبَا أَحَدٍ مِّن رِّجَالِكُمْ وَلَٰكِن رَّسُولَ اللَّهِ وَخَاتَمَ النَّبِيِّينَ',
+    translit:'Ma kana Muhammadun aba ahadin min rijalikum wa lakin Rasulallahi wa Khataman-Nabiyyin',
+    ur:'محمد ﷺ تمہارے مردوں میں سے کسی کے باپ نہیں لیکن وہ اللہ کے رسول اور تمام انبیاء کے سلسلے کو ختم کرنے والے (آخری نبی) ہیں۔',
+    en:'Muhammad is not the father of any of your men, but he is the Messenger of Allah and the Seal of the Prophets.',
+    id:'Muhammad itu bukanlah bapak dari seseorang di antara kamu, tetapi dia adalah Utusan Allah dan penutup para nabi.' },
+  { id:'q7', cat:'peace', ref:'Al-Baqarah 2:255', audio:'https://everyayah.com/data/Alafasy_128kbps/002255.mp3',
+    title:{ ur:'آیت الکرسی (البقرہ 255)', en:'Ayat al-Kursi (2:255)', ar:'آية الكرسي (البقرة: 255)', id:'Ayat Kursi (2:255)' },
+    ar:'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
+    translit:'Allahu la ilaha illa Huwal-Hayyul-Qayyum, la ta\'khudhuhu sinatun wa la nawm...',
+    ur:'اللہ کے سوا کوئی معبود نہیں، وہ ہمیشہ زندہ اور سب کو تھامنے والا ہے، نہ اسے اونگھ آتی ہے نہ نیند... اس کی کرسی آسمانوں اور زمین کو گھیرے ہوئے ہے اور ان کی حفاظت اس پر گراں نہیں، وہ بلند و عظیم ہے۔',
+    en:'Allah — there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep... His Kursi extends over the heavens and the earth, and He is the Most High, the Most Great.',
+    id:'Allah, tidak ada Tuhan selain Dia Yang Hidup kekal lagi terus menerus mengurus makhluk-Nya; tidak mengantuk dan tidak tidur... Kursi-Nya meliputi langit dan bumi, dan Dia Mahatinggi lagi Mahabesar.' },
+  { id:'q8', cat:'peace', ref:'Ar-Ra\'d 13:28', audio:'https://everyayah.com/data/Alafasy_128kbps/013028.mp3',
+    title:{ ur:'دلوں کا اطمینان (الرعد 28)', en:'Peace in Remembering Allah (13:28)', ar:'الرعد: 28', id:'Ketenangan Hati (13:28)' },
+    ar:'الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',
+    translit:'Alladhina amanu wa tatma\'innu qulubuhum bi-dhikrillahi; ala bi-dhikrillahi tatma\'innul-qulub',
+    ur:'جو لوگ ایمان لائے اور ان کے دل اللہ کے ذکر سے مطمئن ہوتے ہیں؛ جان لو کہ اللہ کے ذکر ہی سے دلوں کو سکون ملتا ہے۔',
+    en:'Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured.',
+    id:'Orang-orang yang beriman dan hati mereka menjadi tenteram dengan mengingat Allah. Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram.' },
+  { id:'q9', cat:'peace', ref:'Ash-Sharh 94:5-6', audio:'https://everyayah.com/data/Alafasy_128kbps/094005.mp3',
+    title:{ ur:'مشکل کے ساتھ آسانی (الم نشرح 5-6)', en:'With Hardship Comes Ease (94:5-6)', ar:'الشرح: 5-6', id:'Bersama Kesulitan Ada Kemudahan (94:5-6)' },
+    ar:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',
+    translit:'Fa inna ma\'al-\'usri yusra. Inna ma\'al-\'usri yusra',
+    ur:'پس بے شک مشکل کے ساتھ آسانی ہے۔ یقیناً مشکل کے ساتھ آسانی ہے۔',
+    en:'For indeed, with hardship will be ease. Indeed, with hardship will be ease.',
+    id:'Maka sesungguhnya bersama kesulitan ada kemudahan. Sesungguhnya bersama kesulitan ada kemudahan.' },
+  { id:'q10', cat:'peace', ref:'Al-Baqarah 2:286', audio:'https://everyayah.com/data/Alafasy_128kbps/002286.mp3',
+    title:{ ur:'وسعت سے بڑھ کر بوجھ نہیں (البقرہ 286)', en:'No Soul Burdened Beyond Capacity (2:286)', ar:'البقرة: 286', id:'Beban Sesuai Kesanggupan (2:286)' },
+    ar:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا',
+    translit:'La yukallifullahu nafsan illa wus\'aha; laha ma kasabat wa \'alayha maktasabat...',
+    ur:'اللہ کسی جان پر اس کی طاقت سے بڑھ کر بوجھ نہیں ڈالتا... اے ہمارے رب! اگر ہم بھول جائیں یا خطا کر بیٹھیں تو ہماری پکڑ نہ فرمانا۔',
+    en:'Allah does not charge a soul except with that within its capacity... Our Lord, do not impose blame upon us if we have forgotten or erred.',
+    id:'Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya... Ya Tuhan kami, janganlah Engkau hukum kami jika kami lupa atau bersalah.' },
+  { id:'q11', cat:'short', ref:'Al-Fatiha 1:1-7', audio:'https://everyayah.com/data/Alafasy_128kbps/001001.mp3',
+    title:{ ur:'سورۃ الفاتحہ', en:'Surah Al-Fatiha (The Opening)', ar:'سورة الفاتحة', id:'Surah Al-Fatihah' },
+    ar:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ',
+    translit:'Bismillahir-Rahmanir-Rahim. Alhamdulillahi Rabbil-\'Alamin. Ar-Rahmanir-Rahim. Maliki yawmid-din. Iyyaka na\'budu wa iyyaka nasta\'in. Ihdinas-siratal-mustaqim...',
+    ur:'شروع اللہ کے نام سے جو بڑا مہربان نہایت رحم والا ہے۔ تمام تعریفیں اللہ کے لیے ہیں جو تمام جہانوں کا رب ہے... ہم تیری ہی عبادت کرتے ہیں اور تجھ ہی سے مدد مانگتے ہیں۔ ہمیں سیدھا راستہ دکھا۔',
+    en:'In the name of Allah, the Entirely Merciful, the Especially Merciful. All praise is due to Allah, Lord of the worlds... You alone we worship and You alone we ask for help. Guide us to the straight path.',
+    id:'Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang. Segala puji bagi Allah, Tuhan semesta alam... Hanya kepada Engkaulah kami menyembah dan hanya kepada Engkaulah kami mohon pertolongan.' },
+  { id:'q12', cat:'short', ref:'Al-Asr 103:1-3', audio:'https://everyayah.com/data/Alafasy_128kbps/103001.mp3',
+    title:{ ur:'سورۃ العصر', en:'Surah Al-Asr (The Declining Day)', ar:'سورة العصر', id:'Surah Al-Ashr' },
+    ar:'وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ ۝ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ',
+    translit:'Wal-\'asr. Innal-insana lafi khusr. Illal-ladhina amanu wa \'amilus-salihati wa tawasaw bil-haqqi wa tawasaw bis-sabr',
+    ur:'زمانے کی قسم! بے شک انسان خسارے میں ہے، سوائے ان لوگوں کے جو ایمان لائے، نیک عمل کیے، اور ایک دوسرے کو حق اور صبر کی نصیحت کی۔',
+    en:'By time, indeed mankind is in loss, except for those who believe, do righteous deeds, and advise one another to truth and patience.',
+    id:'Demi masa. Sungguh manusia berada dalam kerugian, kecuali orang-orang yang beriman, beramal saleh, serta saling menasihati dalam kebenaran dan kesabaran.' },
+  { id:'q13', cat:'short', ref:'Al-Kawthar 108:1-3', audio:'https://everyayah.com/data/Alafasy_128kbps/108001.mp3',
+    title:{ ur:'سورۃ الکوثر', en:'Surah Al-Kawthar (The Abundance)', ar:'سورة الكوثر', id:'Surah Al-Kautsar' },
+    ar:'إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ۝ فَصَلِّ لِرَبِّكَ وَانْحَرْ ۝ إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ',
+    translit:'Inna a\'taynakal-Kawthar. Fasalli li-Rabbika wanhar. Inna shani\'aka huwal-abtar',
+    ur:'بے شک ہم نے آپ ﷺ کو کوثر (خیرِ کثیر) عطا فرمایا۔ پس آپ اپنے رب کے لیے نماز پڑھیں اور قربانی کریں۔ بے شک آپ کا دشمن ہی بے نام و نشان ہے۔',
+    en:'Indeed, We have granted you, [O Muhammad], al-Kawthar. So pray to your Lord and sacrifice. Indeed, your enemy is the one cut off.',
+    id:'Sungguh, Kami telah memberimu nikmat yang banyak (Al-Kautsar). Maka laksanakanlah sholat karena Tuhanmu dan berkurbanlah.' },
+  { id:'q14', cat:'short', ref:'Al-Ikhlas 112:1-4', audio:'https://everyayah.com/data/Alafasy_128kbps/112001.mp3',
+    title:{ ur:'سورۃ الاخلاص', en:'Surah Al-Ikhlas (Pure Monotheism)', ar:'سورة الإخلاص', id:'Surah Al-Ikhlas' },
+    ar:'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
+    translit:'Qul Huwallahu Ahad. Allahus-Samad. Lam yalid wa lam yulad. Wa lam yakul-lahu kufuwan ahad',
+    ur:'کہہ دیجیے وہ اللہ ایک ہے۔ اللہ بے نیاز ہے۔ نہ اس نے کسی کو جنا اور نہ وہ جنا گیا، اور کوئی اس کا ہمسر نہیں۔',
+    en:'Say, "He is Allah, [who is] One, Allah, the Eternal Refuge. He neither begets nor is born, nor is there to Him any equivalent."',
+    id:'Katakanlah: Dialah Allah Yang Maha Esa. Allah tempat meminta segala sesuatu. Dia tidak beranak dan tidak pula diperanakkan, dan tidak ada sesuatu yang setara dengan-Nya.' },
+  { id:'q15', cat:'short', ref:'Al-Falaq 113:1-5', audio:'https://everyayah.com/data/Alafasy_128kbps/113001.mp3',
+    title:{ ur:'سورۃ الفلق', en:'Surah Al-Falaq (The Daybreak)', ar:'سورة الفلق', id:'Surah Al-Falaq' },
+    ar:'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ',
+    translit:'Qul a\'udhu bi-Rabbil-falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab...',
+    ur:'کہہ دیجیے میں صبح کے رب کی پناہ مانگتا ہوں، ہر مخلوق کے شر سے، اور اندھیری رات کے شر سے، اور گرہوں میں پھونکنے والوں کے شر سے، اور حسد کرنے والے کے شر سے۔',
+    en:'Say, "I seek refuge in the Lord of daybreak from the evil of that which He created, and from the evil of darkness when it settles, and from the evil of an envier when he envies."',
+    id:'Katakanlah: Aku berlindung kepada Tuhan yang menguasai subuh, dari kejahatan makhluk-Nya, dari kejahatan malam apabila gelap gulita, dan dari kejahatan pendengki apabila ia dengki.' },
+  { id:'q16', cat:'short', ref:'An-Nas 114:1-6', audio:'https://everyayah.com/data/Alafasy_128kbps/114001.mp3',
+    title:{ ur:'سورۃ الناس', en:'Surah An-Nas (Mankind)', ar:'سورة الناس', id:'Surah An-Nas' },
+    ar:'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',
+    translit:'Qul a\'udhu bi-Rabbin-nas. Malikin-nas. Ilahin-nas. Min sharril-waswasil-khannas...',
+    ur:'کہہ دیجیے میں تمام انسانوں کے رب، بادشاہ اور معبود کی پناہ مانگتا ہوں، پیچھے ہٹ جانے والے وسوسہ ڈالنے والے کے شر سے جو لوگوں کے سینوں میں وسوسے ڈالتا ہے، خواہ جنوں میں سے ہو یا انسانوں میں سے۔',
+    en:'Say, "I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind, from the evil of the retreating whisperer who whispers into the breasts of mankind, from among the jinn and mankind."',
+    id:'Katakanlah: Aku berlindung kepada Tuhannya manusia, Raja manusia, Sembahan manusia, dari kejahatan bisikan setan yang bersembunyi di dalam dada manusia.' }
+];
+
 const QUIZ_QUESTIONS = [
-  { q:{ ur:'نبی اکرم ﷺ کی ولادت کس شہر میں ہوئی؟', en:'In which city was Prophet Muhammad ﷺ born?' },
-    opts:{ ur:['مکہ مکرمہ','مدینہ منورہ','طائف','بیت المقدس'], en:['Makkah','Madinah','Ta\'if','Jerusalem'] }, ans:0,
-    exp:{ ur:'آپ ﷺ کی ولادت 12 ربیع الاول (عام الفیل، 570ء) کو مکہ مکرمہ میں ہوئی۔', en:'Prophet Muhammad ﷺ was born in Makkah in the Year of the Elephant (570 CE).' } },
-  { q:{ ur:'نبی اکرم ﷺ کی والدہ محترمہ کا نام کیا تھا؟', en:'What was the name of Prophet Muhammad\'s ﷺ mother?' },
-    opts:{ ur:['حضرت آمنہ بنت وہب','حضرت حلیمہ سعدیہ','حضرت خدیجہؓ','حضرت فاطمہ بنت اسد'], en:['Aminah bint Wahb','Halimah al-Sa\'diyyah','Khadijah (RA)','Fatimah bint Asad'] }, ans:0,
-    exp:{ ur:'آپ ﷺ کی والدہ ماجدہ کا نام حضرت آمنہ بنت وہب تھا۔', en:'His blessed mother was Lady Aminah bint Wahb.' } },
-  { q:{ ur:'پہلی وحی کس غار میں نازل ہوئی؟', en:'In which cave did the first revelation descend?' },
-    opts:{ ur:['غارِ ثور','غارِ حرا','جبلِ احد','وادیِ منیٰ'], en:['Cave of Thawr','Cave of Hira','Mount Uhud','Valley of Mina'] }, ans:1,
-    exp:{ ur:'پہلی وحی (سورۃ العلق کی ابتدائی 5 آیات) غارِ حرا میں نازل ہوئی۔', en:'The first five verses of Surah Al-Alaq were revealed in the Cave of Hira.' } },
-  { q:{ ur:'ہجرتِ مدینہ کے وقت غارِ ثور میں آپ ﷺ کے رفیق کون تھے؟', en:'Who accompanied the Prophet ﷺ in the Cave of Thawr during the Hijrah?' },
-    opts:{ ur:['حضرت عمر فاروقؓ','حضرت علیؓ','حضرت ابوبکر صدیقؓ','حضرت عثمانؓ'], en:['Umar ibn al-Khattab (RA)','Ali ibn Abi Talib (RA)','Abu Bakr as-Siddiq (RA)','Uthman ibn Affan (RA)'] }, ans:2,
-    exp:{ ur:'حضرت ابوبکر صدیقؓ ہجرت کے سفر میں آپ ﷺ کے یارِ غار تھے (قرآن 9:40)۔', en:'Abu Bakr as-Siddiq (RA) was his companion in the Cave of Thawr (Quran 9:40).' } },
-  { q:{ ur:'نبوت سے پہلے قریش آپ ﷺ کو کس لقب سے پکارتے تھے؟', en:'By what title did Quraysh know the Prophet ﷺ before Prophethood?' },
-    opts:{ ur:['الصادق الامین','ذوالنورین','اسد اللہ','سیف اللہ'], en:['Al-Sadiq Al-Amin','Dhul-Nurayn','Asadullah','Sayfullah'] }, ans:0,
-    exp:{ ur:'سچائی اور امانت داری کی وجہ سے پورا مکہ آپ کو الصادق الامین کہتا تھا۔', en:'He was universally known as Al-Sadiq Al-Amin (The Truthful, The Trustworthy).' } },
-  { q:{ ur:'پانچ وقت کی نماز کس عظیم واقعے میں فرض ہوئی؟', en:'During which miraculous event were the five daily prayers prescribed?' },
-    opts:{ ur:['غزوہ بدر','فتح مکہ','معراج النبی ﷺ','صلح حدیبیہ'], en:['Battle of Badr','Conquest of Makkah','Al-Isra & Al-Mi\'raj','Treaty of Hudaybiyyah'] }, ans:2,
-    exp:{ ur:'پانچ وقت کی نماز شبِ معراج میں اللہ تعالیٰ کی طرف سے براہِ راست تحفہ ملی۔', en:'The five daily prayers were gifted during Al-Isra and Al-Mi\'raj.' } },
-  { q:{ ur:'غزوہ بدر کس ہجری سال میں پیش آیا؟', en:'In which Hijri year did the Battle of Badr take place?' },
-    opts:{ ur:['1 ہجری','2 ہجری','5 ہجری','8 ہجری'], en:['1 AH','2 AH','5 AH','8 AH'] }, ans:1,
-    exp:{ ur:'غزوہ بدر 17 رمضان 2 ہجری کو پیش آیا۔', en:'The Battle of Badr took place on 17 Ramadan, 2 AH (624 CE).' } },
-  { q:{ ur:'غزوہ خندق میں خندق کھودنے کا مشورہ کس صحابی نے دیا؟', en:'Which companion suggested digging the trench at the Battle of Al-Ahzab?' },
-    opts:{ ur:['حضرت سلمان فارسیؓ','حضرت خالد بن ولیدؓ','حضرت بلالؓ','حضرت ابوذرؓ'], en:['Salman al-Farsi (RA)','Khalid ibn al-Walid (RA)','Bilal ibn Rabah (RA)','Abu Dharr (RA)'] }, ans:0,
-    exp:{ ur:'حضرت سلمان فارسیؓ نے دفاعی خندق کھودنے کا مشورہ دیا۔', en:'Salman al-Farsi (RA) proposed digging the defensive trench around Madinah.' } },
-  { q:{ ur:'فتح مکہ کس ہجری سال اور مہینے میں ہوئی؟', en:'In which month and Hijri year did the Conquest of Makkah occur?' },
-    opts:{ ur:['محرم 6 ہجری','رمضان 8 ہجری','شوال 9 ہجری','ذوالحجہ 10 ہجری'], en:['Muharram 6 AH','Ramadan 8 AH','Shawwal 9 AH','Dhul-Hijjah 10 AH'] }, ans:1,
-    exp:{ ur:'فتح مکہ 20 رمضان 8 ہجری کو بغیر خونریزی کے مکمل ہوئی۔', en:'The peaceful Conquest of Makkah took place on 20 Ramadan, 8 AH.' } },
-  { q:{ ur:'ہجرت کے بعد تعمیر ہونے والی اسلام کی پہلی مسجد کون سی ہے؟', en:'Which was the first mosque built in Islam upon arriving near Madinah?' },
-    opts:{ ur:['مسجد نبوی','مسجد قبا','مسجد قبلتین','مسجد الحرام'], en:['Masjid al-Nabawi','Masjid Quba','Masjid al-Qiblatayn','Masjid al-Haram'] }, ans:1,
-    exp:{ ur:'مدینہ کے قریب قبا کے مقام پر آپ ﷺ نے مسجد قبا کی بنیاد رکھی۔', en:'Prophet Muhammad ﷺ laid the foundation of Masjid Quba just outside Madinah.' } },
-  { q:{ ur:'قبلہ بیت المقدس سے خانہ کعبہ کی طرف کب تبدیل ہوا؟', en:'When was the Qibla changed from Jerusalem to the Holy Kaaba?' },
-    opts:{ ur:['2 ہجری','4 ہجری','7 ہجری','10 ہجری'], en:['2 AH','4 AH','7 AH','10 AH'] }, ans:0,
-    exp:{ ur:'2 ہجری میں شعبان کے مہینے میں تحویلِ قبلہ کا حکم نازل ہوا۔', en:'The Qibla was changed to the Kaaba in Sha\'ban, 2 AH.' } },
-  { q:{ ur:'کس صلح کو قرآن نے "فتحِ مبین" قرار دیا؟', en:'Which treaty did the Quran call a "Manifest Victory" (Fathan Mubina)?' },
-    opts:{ ur:['میثاقِ مدینہ','صلحِ حدیبیہ','حلف الفضول','بیعتِ عقبہ'], en:['Charter of Madinah','Treaty of Hudaybiyyah','Hilf al-Fudul','Pledge of Aqabah'] }, ans:1,
-    exp:{ ur:'6 ہجری کی صلحِ حدیبیہ پر سورۃ الفتح نازل ہوئی۔', en:'Surah Al-Fath was revealed regarding the Treaty of Hudaybiyyah (6 AH).' } },
-  { q:{ ur:'سب سے پہلے اسلام قبول کرنے والی خاتون کون تھیں؟', en:'Who was the very first person to embrace Islam?' },
-    opts:{ ur:['حضرت عائشہؓ','حضرت خدیجہؓ','حضرت فاطمہؓ','حضرت سمیہؓ'], en:['Aishah (RA)','Khadijah (RA)','Fatimah (RA)','Sumayyah (RA)'] }, ans:1,
-    exp:{ ur:'ام المؤمنین حضرت خدیجہ الکبریٰؓ سب سے پہلے ایمان لائیں۔', en:'Lady Khadijah bint Khuwaylid (RA) was the first to believe and support the Prophet ﷺ.' } },
-  { q:{ ur:'اسلام کے پہلے مؤذن کون سے جلیل القدر صحابی تھے؟', en:'Who was the first Mu\'adhdhin (caller to prayer) in Islam?' },
-    opts:{ ur:['حضرت بلال بن رباحؓ','حضرت زید بن حارثہؓ','حضرت انس بن مالکؓ','حضرت معاذ بن جبلؓ'], en:['Bilal ibn Rabah (RA)','Zayd ibn Harithah (RA)','Anas ibn Malik (RA)','Mu\'adh ibn Jabal (RA)'] }, ans:0,
-    exp:{ ur:'حضرت بلال حبشیؓ کو اسلام کے پہلے مؤذن ہونے کا شرف حاصل ہوا۔', en:'Bilal ibn Rabah (RA) was appointed by the Prophet ﷺ as the first Mu\'adhdhin.' } },
-  { q:{ ur:'نبی اکرم ﷺ نے مکہ میں نبوت کے بعد کتنے سال دعوت دی؟', en:'How many years did the Prophet ﷺ preach in Makkah after the first revelation?' },
-    opts:{ ur:['10 سال','13 سال','23 سال','7 سال'], en:['10 years','13 years','23 years','7 years'] }, ans:1,
-    exp:{ ur:'13 سال مکہ مکرمہ میں اور 10 سال مدینہ منورہ میں (کل 23 سال)۔', en:'13 years in Makkah and 10 years in Madinah (23 years total).' } },
-  { q:{ ur:'نبی اکرم ﷺ کی واحد صاحبزادی جن سے آپ کی نسل چلی؟', en:'Through which daughter did the lineage of the Prophet ﷺ continue?' },
-    opts:{ ur:['حضرت زینبؓ','حضرت رقیہؓ','حضرت ام کلثومؓ','حضرت فاطمۃ الزہراؓ'], en:['Zaynab (RA)','Ruqayyah (RA)','Umm Kulthum (RA)','Fatimah az-Zahra (RA)'] }, ans:3,
-    exp:{ ur:'حضرت فاطمۃ الزہراؓ اور حضرت علیؓ کے صاحبزادوں امام حسنؓ و حسینؓ سے نسلِ نبوی چلی۔', en:'The blessed lineage continued through Fatimah (RA) via Al-Hasan and Al-Husayn (RA).' } },
-  { q:{ ur:'حجۃ الوداع کس ہجری سال میں ادا فرمایا گیا؟', en:'In which Hijri year did the Prophet ﷺ perform the Farewell Pilgrimage?' },
-    opts:{ ur:['8 ہجری','9 ہجری','10 ہجری','11 ہجری'], en:['8 AH','9 AH','10 AH','11 AH'] }, ans:2,
-    exp:{ ur:'10 ہجری (632ء) میں آپ ﷺ نے حجۃ الوداع ادا فرمایا۔', en:'The Farewell Pilgrimage (Hajjat-ul-Wada) took place in Dhul-Hijjah, 10 AH.' } },
-  { q:{ ur:'حدیث کے مطابق ایک بار درود پڑھنے پر اللہ کتنی رحمتیں نازل فرماتا ہے؟', en:'According to Sahih Muslim, how many blessings does Allah send for one Salawat upon the Prophet ﷺ?' },
-    opts:{ ur:['3 رحمتیں','7 رحمتیں','10 رحمتیں','5 رحمتیں'], en:['3 blessings','7 blessings','10 blessings','5 blessings'] }, ans:2,
-    exp:{ ur:'صحیح مسلم: جس نے مجھ پر ایک بار درود بھیجا، اللہ اس پر دس رحمتیں نازل فرماتا ہے۔', en:'Sahih Muslim 408: Allah sends ten blessings upon anyone who sends one upon the Prophet ﷺ.' } }
+  { q:{ ur:'نبی اکرم ﷺ کی ولادت کس شہر میں ہوئی؟', en:'In which city was Prophet Muhammad ﷺ born?', ar:'في أي مدينة وُلد النبي محمد ﷺ؟', id:'Di kota manakah Nabi Muhammad ﷺ dilahirkan?' },
+    opts:{ ur:['مکہ مکرمہ','مدینہ منورہ','طائف','بیت المقدس'], en:['Makkah','Madinah','Ta\'if','Jerusalem'], ar:['مكة المكرمة','المدينة المنورة','الطائف','القدس'], id:['Makkah','Madinah','Thaif','Yerusalem'] }, ans:0,
+    exp:{ ur:'آپ ﷺ کی ولادت 12 ربیع الاول (عام الفیل، 570ء) کو مکہ مکرمہ میں ہوئی۔', en:'Prophet Muhammad ﷺ was born in Makkah in the Year of the Elephant (570 CE).', ar:'وُلد النبي ﷺ في مكة المكرمة عام الفيل (570م).', id:'Nabi Muhammad ﷺ lahir di Makkah pada Tahun Gajah (570 M).' } },
+  { q:{ ur:'نبی اکرم ﷺ کی والدہ محترمہ کا نام کیا تھا؟', en:'What was the name of Prophet Muhammad\'s ﷺ mother?', ar:'ما اسم والدة النبي محمد ﷺ؟', id:'Siapakah nama ibunda Nabi Muhammad ﷺ?' },
+    opts:{ ur:['حضرت آمنہ بنت وہب','حضرت حلیمہ سعدیہ','حضرت خدیجہؓ','حضرت فاطمہ بنت اسد'], en:['Aminah bint Wahb','Halimah al-Sa\'diyyah','Khadijah (RA)','Fatimah bint Asad'], ar:['آمنة بنت وهب','حليمة السعدية','خديجة رضي الله عنها','فاطمة بنت أسد'], id:['Aminah binti Wahb','Halimah As-Sa\'diyah','Khadijah RA','Fatimah binti Asad'] }, ans:0,
+    exp:{ ur:'آپ ﷺ کی والدہ ماجدہ کا نام حضرت آمنہ بنت وہب تھا۔', en:'His blessed mother was Lady Aminah bint Wahb.', ar:'والدته الشريفة هي السيدة آمنة بنت وهب.', id:'Ibunda beliau adalah Aminah binti Wahb.' } },
+  { q:{ ur:'پہلی وحی کس غار میں نازل ہوئی؟', en:'In which cave did the first revelation descend?', ar:'في أي غار نزل الوحي الأول؟', id:'Di gua manakah wahyu pertama diturunkan?' },
+    opts:{ ur:['غارِ ثور','غارِ حرا','جبلِ احد','وادیِ منیٰ'], en:['Cave of Thawr','Cave of Hira','Mount Uhud','Valley of Mina'], ar:['غار ثور','غار حراء','جبل أحد','وادي منى'], id:['Gua Tsur','Gua Hira','Gunung Uhud','Lembah Mina'] }, ans:1,
+    exp:{ ur:'پہلی وحی (سورۃ العلق کی ابتدائی 5 آیات) غارِ حرا میں نازل ہوئی۔', en:'The first five verses of Surah Al-Alaq were revealed in the Cave of Hira.', ar:'نزلت أول خمس آيات من سورة العلق في غار حراء.', id:'Lima ayat pertama Surah Al-Alaq diturunkan di Gua Hira.' } },
+  { q:{ ur:'ہجرتِ مدینہ کے وقت غارِ ثور میں آپ ﷺ کے رفیق کون تھے؟', en:'Who accompanied the Prophet ﷺ in the Cave of Thawr during the Hijrah?', ar:'من رافق النبي ﷺ في غار ثور أثناء الهجرة؟', id:'Siapakah yang menemani Nabi ﷺ di Gua Tsur saat Hijrah?' },
+    opts:{ ur:['حضرت عمر فاروقؓ','حضرت علیؓ','حضرت ابوبکر صدیقؓ','حضرت عثمانؓ'], en:['Umar ibn al-Khattab (RA)','Ali ibn Abi Talib (RA)','Abu Bakr as-Siddiq (RA)','Uthman ibn Affan (RA)'], ar:['عمر بن الخطاب','علي بن أبي طالب','أبو بكر الصديق','عثمان بن عفان'], id:['Umar bin Khattab RA','Ali bin Abi Thalib RA','Abu Bakar Ash-Shiddiq RA','Utsman bin Affan RA'] }, ans:2,
+    exp:{ ur:'حضرت ابوبکر صدیقؓ ہجرت کے سفر میں آپ ﷺ کے یارِ غار تھے (قرآن 9:40)۔', en:'Abu Bakr as-Siddiq (RA) was his companion in the Cave of Thawr (Quran 9:40).', ar:'رافقه أبو بكر الصديق رضي الله عنه في غار ثور (التوبة: 40).', id:'Abu Bakar Ash-Shiddiq RA menemani Nabi ﷺ di Gua Tsur (QS. 9:40).' } },
+  { q:{ ur:'نبوت سے پہلے قریش آپ ﷺ کو کس لقب سے پکارتے تھے؟', en:'By what title did Quraysh know the Prophet ﷺ before Prophethood?', ar:'بماذا كانت قريش تلقب النبي ﷺ قبل البعثة؟', id:'Dengan gelar apakah Quraisy mengenal Nabi ﷺ sebelum kenabian?' },
+    opts:{ ur:['الصادق الامین','ذوالنورین','اسد اللہ','سیف اللہ'], en:['Al-Sadiq Al-Amin','Dhul-Nurayn','Asadullah','Sayfullah'], ar:['الصادق الأمين','ذو النورين','أسد الله','سيف الله'], id:['Ash-Shadiq Al-Amin','Dzun Nurain','Asadullah','Saifullah'] }, ans:0,
+    exp:{ ur:'سچائی اور امانت داری کی وجہ سے پورا مکہ آپ کو الصادق الامین کہتا تھا۔', en:'He was universally known as Al-Sadiq Al-Amin (The Truthful, The Trustworthy).', ar:'لُقّب بالصادق الأمين لصدقه وأمانته.', id:'Beliau dikenal sebagai Ash-Shadiq Al-Amin karena kejujuran dan amanahnya.' } },
+  { q:{ ur:'پانچ وقت کی نماز کس عظیم واقعے میں فرض ہوئی؟', en:'During which miraculous event were the five daily prayers prescribed?', ar:'في أي حادثة عظيمة فُرضت الصلوات الخمس؟', id:'Pada peristiwa mukjizat apakah sholat lima waktu diperintahkan?' },
+    opts:{ ur:['غزوہ بدر','فتح مکہ','معراج النبی ﷺ','صلح حدیبیہ'], en:['Battle of Badr','Conquest of Makkah','Al-Isra & Al-Mi\'raj','Treaty of Hudaybiyyah'], ar:['غزوة بدر','فتح مكة','الإسراء والمعراج','صلح الحديبية'], id:['Perang Badar','Fathu Makkah','Isra Mi\'raj','Perjanjian Hudaibiyah'] }, ans:2,
+    exp:{ ur:'پانچ وقت کی نماز شبِ معراج میں اللہ تعالیٰ کی طرف سے براہِ راست تحفہ ملی۔', en:'The five daily prayers were gifted during Al-Isra and Al-Mi\'raj.', ar:'فُرضت الصلوات الخمس ليلة الإسراء والمعراج.', id:'Sholat lima waktu diterima langsung saat peristiwa Isra Mi\'raj.' } },
+  { q:{ ur:'غزوہ بدر کس ہجری سال میں پیش آیا؟', en:'In which Hijri year did the Battle of Badr take place?', ar:'في أي سنة هجرية وقعت غزوة بدر الكبرى؟', id:'Pada tahun Hijriah berapakah Perang Badar terjadi?' },
+    opts:{ ur:['1 ہجری','2 ہجری','5 ہجری','8 ہجری'], en:['1 AH','2 AH','5 AH','8 AH'], ar:['1 هـ','2 هـ','5 هـ','8 هـ'], id:['1 H','2 H','5 H','8 H'] }, ans:1,
+    exp:{ ur:'غزوہ بدر 17 رمضان 2 ہجری کو پیش آیا۔', en:'The Battle of Badr took place on 17 Ramadan, 2 AH (624 CE).', ar:'وقعت غزوة بدر في 17 رمضان سنة 2 هـ.', id:'Perang Badar terjadi pada 17 Ramadan 2 H (624 M).' } },
+  { q:{ ur:'غزوہ خندق میں خندق کھودنے کا مشورہ کس صحابی نے دیا؟', en:'Which companion suggested digging the trench at the Battle of Al-Ahzab?', ar:'من الصحابي الذي أشار بحفر الخندق؟', id:'Sahabat siapakah yang mengusulkan penggalian parit di Perang Khandaq?' },
+    opts:{ ur:['حضرت سلمان فارسیؓ','حضرت خالد بن ولیدؓ','حضرت بلالؓ','حضرت ابوذرؓ'], en:['Salman al-Farsi (RA)','Khalid ibn al-Walid (RA)','Bilal ibn Rabah (RA)','Abu Dharr (RA)'], ar:['سلمان الفارسي','خالد بن الوليد','بلال بن رباح','أبو ذر الغفاري'], id:['Salman Al-Farisi RA','Khalid bin Walid RA','Bilal bin Rabah RA','Abu Dzar RA'] }, ans:0,
+    exp:{ ur:'حضرت سلمان فارسیؓ نے دفاعی خندق کھودنے کا مشورہ دیا۔', en:'Salman al-Farsi (RA) proposed digging the defensive trench around Madinah.', ar:'أشار سلمان الفارسي رضي الله عنه بحفر الخندق حول المدينة.', id:'Salman Al-Farisi RA mengusulkan penggalian parit pertahanan.' } },
+  { q:{ ur:'فتح مکہ کس ہجری سال اور مہینے میں ہوئی؟', en:'In which month and Hijri year did the Conquest of Makkah occur?', ar:'في أي شهر وسنة هجرية وقع فتح مكة؟', id:'Pada bulan dan tahun Hijriah apakah Fathu Makkah terjadi?' },
+    opts:{ ur:['محرم 6 ہجری','رمضان 8 ہجری','شوال 9 ہجری','ذوالحجہ 10 ہجری'], en:['Muharram 6 AH','Ramadan 8 AH','Shawwal 9 AH','Dhul-Hijjah 10 AH'], ar:['محرم 6 هـ','رمضان 8 هـ','شوال 9 هـ','ذو الحجة 10 هـ'], id:['Muharram 6 H','Ramadan 8 H','Syawal 9 H','Dzulhijjah 10 H'] }, ans:1,
+    exp:{ ur:'فتح مکہ 20 رمضان 8 ہجری کو بغیر خونریزی کے مکمل ہوئی۔', en:'The peaceful Conquest of Makkah took place on 20 Ramadan, 8 AH.', ar:'وقع فتح مكة في 20 رمضان سنة 8 هـ.', id:'Fathu Makkah terjadi secara damai pada 20 Ramadan 8 H.' } },
+  { q:{ ur:'ہجرت کے بعد تعمیر ہونے والی اسلام کی پہلی مسجد کون سی ہے؟', en:'Which was the first mosque built in Islam upon arriving near Madinah?', ar:'ما أول مسجد بُني في الإسلام عند الهجرة؟', id:'Masjid apakah yang pertama kali dibangun dalam Islam saat Hijrah?' },
+    opts:{ ur:['مسجد نبوی','مسجد قبا','مسجد قبلتین','مسجد الحرام'], en:['Masjid al-Nabawi','Masjid Quba','Masjid al-Qiblatayn','Masjid al-Haram'], ar:['المسجد النبوي','مسجد قباء','مسجد القبلتين','المسجد الحرام'], id:['Masjid Nabawi','Masjid Quba','Masjid Qiblatain','Masjidil Haram'] }, ans:1,
+    exp:{ ur:'مدینہ کے قریب قبا کے مقام پر آپ ﷺ نے مسجد قبا کی بنیاد رکھی۔', en:'Prophet Muhammad ﷺ laid the foundation of Masjid Quba just outside Madinah.', ar:'أسس النبي ﷺ مسجد قباء فور وصوله إلى مشارف المدينة.', id:'Nabi ﷺ mendirikan Masjid Quba setibanya di dekat Madinah.' } },
+  { q:{ ur:'قبلہ بیت المقدس سے خانہ کعبہ کی طرف کب تبدیل ہوا؟', en:'When was the Qibla changed from Jerusalem to the Holy Kaaba?', ar:'متى تم تحويل القبلة إلى الكعبة المشرفة؟', id:'Kapankah arah kiblat dipindahkan dari Baitul Maqdis ke Ka\'bah?' },
+    opts:{ ur:['2 ہجری','4 ہجری','7 ہجری','10 ہجری'], en:['2 AH','4 AH','7 AH','10 AH'], ar:['2 هـ','4 هـ','7 هـ','10 هـ'], id:['2 H','4 H','7 H','10 H'] }, ans:0,
+    exp:{ ur:'2 ہجری میں شعبان کے مہینے میں تحویلِ قبلہ کا حکم نازل ہوا۔', en:'The Qibla was changed to the Kaaba in Sha\'ban, 2 AH.', ar:'حُوّلت القبلة في شهر شعبان سنة 2 هـ.', id:'Arah kiblat berubah pada bulan Syaban tahun 2 H.' } },
+  { q:{ ur:'کس صلح کو قرآن نے "فتحِ مبین" قرار دیا؟', en:'Which treaty did the Quran call a "Manifest Victory" (Fathan Mubina)?', ar:'أي صلح سماه القرآن فتحاً مبيناً؟', id:'Perjanjian manakah yang disebut Al-Qur\'an sebagai "Kemenangan Nyata"?' },
+    opts:{ ur:['میثاقِ مدینہ','صلحِ حدیبیہ','حلف الفضول','بیعتِ عقبہ'], en:['Charter of Madinah','Treaty of Hudaybiyyah','Hilf al-Fudul','Pledge of Aqabah'], ar:['وثيقة المدينة','صلح الحديبية','حلف الفضول','بيعة العقبة'], id:['Piagam Madinah','Perjanjian Hudaibiyah','Hilf al-Fudhul','Baiat Aqabah'] }, ans:1,
+    exp:{ ur:'6 ہجری کی صلحِ حدیبیہ پر سورۃ الفتح نازل ہوئی۔', en:'Surah Al-Fath was revealed regarding the Treaty of Hudaybiyyah (6 AH).', ar:'نزلت سورة الفتح عقب صلح الحديبية سنة 6 هـ.', id:'Surah Al-Fath turun berkenaan dengan Perjanjian Hudaibiyah (6 H).' } },
+  { q:{ ur:'سب سے پہلے اسلام قبول کرنے والی خاتون کون تھیں؟', en:'Who was the very first person to embrace Islam?', ar:'من أول من آمن بالنبي ﷺ؟', id:'Siapakah orang pertama yang memeluk Islam?' },
+    opts:{ ur:['حضرت عائشہؓ','حضرت خدیجہؓ','حضرت فاطمہؓ','حضرت سمیہؓ'], en:['Aishah (RA)','Khadijah (RA)','Fatimah (RA)','Sumayyah (RA)'], ar:['عائشة رضي الله عنها','خديجة رضي الله عنها','فاطمة رضي الله عنها','سمية رضي الله عنها'], id:['Aisyah RA','Khadijah RA','Fatimah RA','Sumayyah RA'] }, ans:1,
+    exp:{ ur:'ام المؤمنین حضرت خدیجہ الکبریٰؓ سب سے پہلے ایمان لائیں۔', en:'Lady Khadijah bint Khuwaylid (RA) was the first to believe and support the Prophet ﷺ.', ar:'السيدة خديجة بنت خويلد رضي الله عنها أول من آمن.', id:'Khadijah binti Khuwailid RA adalah orang pertama yang beriman.' } },
+  { q:{ ur:'اسلام کے پہلے مؤذن کون سے جلیل القدر صحابی تھے؟', en:'Who was the first Mu\'adhdhin (caller to prayer) in Islam?', ar:'من هو أول مؤذن في الإسلام؟', id:'Siapakah muadzin pertama dalam Islam?' },
+    opts:{ ur:['حضرت بلال بن رباحؓ','حضرت زید بن حارثہؓ','حضرت انس بن مالکؓ','حضرت معاذ بن جبلؓ'], en:['Bilal ibn Rabah (RA)','Zayd ibn Harithah (RA)','Anas ibn Malik (RA)','Mu\'adh ibn Jabal (RA)'], ar:['بلال بن رباح','زيد بن حارثة','أنس بن مالك','معاذ بن جبل'], id:['Bilal bin Rabah RA','Zaid bin Haritsah RA','Anas bin Malik RA','Muadz bin Jabal RA'] }, ans:0,
+    exp:{ ur:'حضرت بلال حبشیؓ کو اسلام کے پہلے مؤذن ہونے کا شرف حاصل ہوا۔', en:'Bilal ibn Rabah (RA) was appointed by the Prophet ﷺ as the first Mu\'adhdhin.', ar:'اختار النبي ﷺ بلال بن رباح رضي الله عنه أول مؤذن.', id:'Bilal bin Rabah RA ditunjuk Nabi ﷺ sebagai muadzin pertama.' } },
+  { q:{ ur:'نبی اکرم ﷺ نے مکہ میں نبوت کے بعد کتنے سال دعوت دی؟', en:'How many years did the Prophet ﷺ preach in Makkah after the first revelation?', ar:'كم سنة استمرت الدعوة في مكة بعد البعثة؟', id:'Berapa tahunkah Nabi ﷺ berdakwah di Makkah setelah menerima wahyu?' },
+    opts:{ ur:['10 سال','13 سال','23 سال','7 سال'], en:['10 years','13 years','23 years','7 years'], ar:['10 سنوات','13 سنة','23 سنة','7 سنوات'], id:['10 tahun','13 tahun','23 tahun','7 tahun'] }, ans:1,
+    exp:{ ur:'13 سال مکہ مکرمہ میں اور 10 سال مدینہ منورہ میں (کل 23 سال)۔', en:'13 years in Makkah and 10 years in Madinah (23 years total).', ar:'13 سنة في مكة و10 سنوات في المدينة.', id:'13 tahun di Makkah dan 10 tahun di Madinah (total 23 tahun).' } },
+  { q:{ ur:'نبی اکرم ﷺ کی واحد صاحبزادی جن سے آپ کی نسل چلی؟', en:'Through which daughter did the lineage of the Prophet ﷺ continue?', ar:'من ابنة النبي ﷺ التي استمر منها نسله الشريف؟', id:'Melalui putri manakah keturunan Nabi ﷺ berlanjut?' },
+    opts:{ ur:['حضرت زینبؓ','حضرت رقیہؓ','حضرت ام کلثومؓ','حضرت فاطمۃ الزہراؓ'], en:['Zaynab (RA)','Ruqayyah (RA)','Umm Kulthum (RA)','Fatimah az-Zahra (RA)'], ar:['زينب','رقية','أم كلثوم','فاطمة الزهراء'], id:['Zainab RA','Ruqayyah RA','Ummu Kultsum RA','Fatimah Az-Zahra RA'] }, ans:3,
+    exp:{ ur:'حضرت فاطمۃ الزہراؓ اور حضرت علیؓ کے صاحبزادوں امام حسنؓ و حسینؓ سے نسلِ نبوی چلی۔', en:'The blessed lineage continued through Fatimah (RA) via Al-Hasan and Al-Husayn (RA).', ar:'استمر نسله الشريف من السيدة فاطمة الزهراء رضي الله عنها.', id:'Keturunan beliau berlanjut melalui Fatimah Az-Zahra RA via Hasan dan Husain RA.' } },
+  { q:{ ur:'حجۃ الوداع کس ہجری سال میں ادا فرمایا گیا؟', en:'In which Hijri year did the Prophet ﷺ perform the Farewell Pilgrimage?', ar:'في أي سنة هجرية كانت حجة الوداع؟', id:'Pada tahun Hijriah berapakah Haji Wada dilaksanakan?' },
+    opts:{ ur:['8 ہجری','9 ہجری','10 ہجری','11 ہجری'], en:['8 AH','9 AH','10 AH','11 AH'], ar:['8 هـ','9 هـ','10 هـ','11 هـ'], id:['8 H','9 H','10 H','11 H'] }, ans:2,
+    exp:{ ur:'10 ہجری (632ء) میں آپ ﷺ نے حجۃ الوداع ادا فرمایا۔', en:'The Farewell Pilgrimage (Hajjat-ul-Wada) took place in Dhul-Hijjah, 10 AH.', ar:'أدى النبي ﷺ حجة الوداع في ذي الحجة سنة 10 هـ.', id:'Haji Wada dilaksanakan pada bulan Dzulhijjah tahun 10 H.' } },
+  { q:{ ur:'حدیث کے مطابق ایک بار درود پڑھنے پر اللہ کتنی رحمتیں نازل فرماتا ہے؟', en:'According to Sahih Muslim, how many blessings does Allah send for one Salawat upon the Prophet ﷺ?', ar:'كم صلاة يصليها الله على من صلى على النبي ﷺ مرة واحدة؟', id:'Menurut Shahih Muslim, berapa kali Allah bersholawat bagi orang yang bersholawat sekali?' },
+    opts:{ ur:['3 رحمتیں','7 رحمتیں','10 رحمتیں','5 رحمتیں'], en:['3 blessings','7 blessings','10 blessings','5 blessings'], ar:['3 صلوات','7 صلوات','10 صلوات','5 صلوات'], id:['3 kali','7 kali','10 kali','5 kali'] }, ans:2,
+    exp:{ ur:'صحیح مسلم: جس نے مجھ پر ایک بار درود بھیجا، اللہ اس پر دس رحمتیں نازل فرماتا ہے۔', en:'Sahih Muslim 408: Allah sends ten blessings upon anyone who sends one upon the Prophet ﷺ.', ar:'صحيح مسلم: من صلى عليّ واحدة صلى الله عليه عشراً.', id:'Shahih Muslim 408: Allah bersholawat sepuluh kali bagi yang bersholawat sekali.' } }
 ];
 
 const SOURCES_LIST = [
-  { title:'القرآن الکریم (The Noble Quran)', desc:'Primary revelation and ultimate source of Islamic guidance, Prophetic titles, and timeless Duas.' },
-  { title:'صحیح البخاری (Sahih al-Bukhari)', desc:'Imam Muhammad ibn Ismail al-Bukhari — The most authentic collection of Prophetic Hadith.' },
-  { title:'صحیح مسلم (Sahih Muslim)', desc:'Imam Muslim ibn al-Hajjaj — Renowned authentic Hadith collection.' },
-  { title:'الشمائل المحمدیہ (Ash-Shama\'il al-Muhammadiyyah)', desc:'Imam Abu Isa at-Tirmidhi — Classical work on the character, appearance, and habits of Prophet Muhammad ﷺ.' },
-  { title:'سیرت ابن ہشام (Seerat Ibn Hisham)', desc:'Ibn Hisham (from Ibn Ishaq) — Foundational classical biography of the Messenger of Allah ﷺ.' },
-  { title:'الرحیق المختوم (Ar-Raheeq Al-Makhtum / The Sealed Nectar)', desc:'Safiur Rahman al-Mubarakpuri — Award-winning modern comprehensive Seerah biography.' },
-  { title:'سنن ابی داؤد، جامع الترمذی، سنن النسائی، سنن ابن ماجہ', desc:'The Sunan collections completing Kutub al-Sittah for Hadith and Masnoon Duas.' },
-  { title:'حصن المسلم (Hisn al-Muslim / Fortress of the Muslim)', desc:'Sa\'id ibn Ali ibn Wahf al-Qahtani — Authentic daily supplications and remembrances.' }
+  { title:'القرآن الکریم (The Noble Quran)', desc:{ ur:'اسلامی ہدایت، شانِ رسالت اور قرآنی دعاؤں کا اولین و بنیادی ماخذ۔', en:'Primary revelation and ultimate source of Islamic guidance, Prophetic titles, and timeless Duas.', ar:'المصدر الأول والأساسي للهداية الإسلامية وألقاب النبي ﷺ والأدعية.', id:'Wahyu utama dan sumber pertama petunjuk Islam serta doa-doa abadi.' } },
+  { title:'صحیح البخاری (Sahih al-Bukhari)', desc:{ ur:'امام محمد بن اسماعیل البخاریؒ — احادیثِ نبوی کا مستند ترین مجموعہ۔', en:'Imam Muhammad ibn Ismail al-Bukhari — The most authentic collection of Prophetic Hadith.', ar:'للإمام البخاري — أصح كتب الحديث النبوي الشريف.', id:'Imam Bukhari — Kitab kumpulan Hadits paling shahih.' } },
+  { title:'صحیح مسلم (Sahih Muslim)', desc:{ ur:'امام مسلم بن الحجاجؒ — احادیثِ مبارکہ کا نہایت مستند مجموعہ۔', en:'Imam Muslim ibn al-Hajjaj — Renowned authentic Hadith collection.', ar:'للإمام مسلم بن الحجاج — من أصح دواوين السنة النبوية.', id:'Imam Muslim — Kitab Hadits shahih yang sangat terpercaya.' } },
+  { title:'الشمائل المحمدیہ (Ash-Shama\'il al-Muhammadiyyah)', desc:{ ur:'امام ترمذیؒ — نبی اکرم ﷺ کے اخلاق، عادات اور شمائل پر مستند کتاب۔', en:'Imam Abu Isa at-Tirmidhi — Classical work on the character, appearance, and habits of Prophet Muhammad ﷺ.', ar:'للإمام الترمذي — كتاب جامع في صفات النبي ﷺ وأخلاقه وآدابه.', id:'Imam Tirmidzi — Kitab klasik tentang akhlak dan kebiasaan Nabi Muhammad ﷺ.' } },
+  { title:'سیرت ابن ہشام (Seerat Ibn Hisham)', desc:{ ur:'ابن ہشامؒ — سیرتِ نبوی ﷺ کا قدیم ترین اور بنیادی تاریخی ماخذ۔', en:'Ibn Hisham (from Ibn Ishaq) — Foundational classical biography of the Messenger of Allah ﷺ.', ar:'لابن هشام — من أقدم وأهم مصادر السيرة النبوية الشريفة.', id:'Ibnu Hisyam — Sumber klasik utama biografi Rasulullah ﷺ.' } },
+  { title:'الرحیق المختوم (Ar-Raheeq Al-Makhtum)', desc:{ ur:'مولانا صفی الرحمٰن مبارکپوریؒ — عالمی انعام یافتہ جامع کتابِ سیرت۔', en:'Safiur Rahman al-Mubarakpuri — Award-winning modern comprehensive Seerah biography.', ar:'للشيخ صفي الرحمن المباركفوري — سيرة نبوية معاصرة شاملة.', id:'Syaikh Shafiyyurrahman Al-Mubarakfuri — Biografi Sirah Nabawiyah terlengkap.' } },
+  { title:'سنن اربعہ (ابو داؤد، ترمذی، نسائی، ابن ماجہ)', desc:{ ur:'صحاحِ ستہ کی بقیہ چار کتب جن سے احادیث اور مسنون دعائیں ماخوذ ہیں۔', en:'The Sunan collections completing Kutub al-Sittah for Hadith and Masnoon Duas.', ar:'كتب السنن الأربعة المكملة للكتب الستة في الحديث والأدعية.', id:'Empat kitab Sunan pelengkap Kutubus Sittah untuk Hadits dan doa harian.' } },
+  { title:'حصن المسلم (Hisn al-Muslim)', desc:{ ur:'سعید بن علی القحطانیؒ — روزمرہ مسنون دعاؤں اور اذکار کا مستند مجموعہ۔', en:'Sa\'id ibn Ali ibn Wahf al-Qahtani — Authentic daily supplications and remembrances.', ar:'لسعيد بن علي القحطاني — مجموعة موثقة من أذكار اليوم والليلة.', id:'Sa\'id bin Ali Al-Qahthani — Kumpulan doa dan dzikir harian otentik.' } }
 ];
 
 const DEFAULT_STATE = {
@@ -3614,8 +4092,17 @@ const DEFAULT_STATE = {
   lng: KAABA_LNG,
   prayerMethod: 'UmmAlQura',
   madhab: 'Shafi',
+  prayerAlert: false,
+  savedCities: [
+    { name: 'Makkah, Saudi Arabia', lat: 21.4225, lng: 39.8262, method: 'UmmAlQura', madhab: 'Shafi' },
+    { name: 'Madinah, Saudi Arabia', lat: 24.4672, lng: 39.6111, method: 'UmmAlQura', madhab: 'Shafi' },
+    { name: 'Lahore, Pakistan', lat: 31.5204, lng: 74.3587, method: 'Karachi', madhab: 'Hanafi' }
+  ],
+  customDhikr: [],
   tasbih: {
     presetId: 'durood',
+    customArabic: '',
+    customMeaning: '',
     count: 0,
     target: 100,
     todayCount: 0,
@@ -3626,7 +4113,7 @@ const DEFAULT_STATE = {
     vibrate: true
   },
   salahLog: {},
-  bookmarks: { hadith: [], dua: [], seerah: [], allah: [], prophet: [] },
+  bookmarks: { hadith: [], dua: [], quran: [], seerah: [], allah: [], prophet: [] },
   quizHighScore: 0
 };
 
@@ -3635,18 +4122,26 @@ let activeTab = 'home';
 let activeSeerahEra = 'all';
 let activeHadithCat = 'all';
 let activeDuaCat = 'all';
+let activeQuranCat = 'all';
 let nameFavOnly = { allah: false, prophet: false };
 let activeEventId = null;
 let qiblaBearing = 0;
 let liveCompassActive = false;
+let compassListenerAttached = false;
 let qiblaMap = null;
 let userMarker = null;
 let qiblaLine = null;
 let calHijriYear = 1448;
 let calHijriMonth = 1;
+let selectedCalDay = null;
 let quizState = { idx: 0, score: 0, answered: false, finished: false };
 let flashcardState = { type: 'allah', idx: 0 };
 let audioCtx = null;
+let showDeathAnniv = false;
+let lastRenderedDayKey = '';
+let lastAlertedPrayerKey = '';
+let activeQuranAudio = null;
+let activeQuranAudioId = null;
 
 function t(key) {
   return (I18N[state.language] && I18N[state.language][key]) || I18N.en[key] || key;
@@ -3756,7 +4251,7 @@ function formatHijriString(h) {
   return `${h.day} ${mName} ${h.year} ${suffix}`;
 }
 
-function getExactCalendarDiff(startDate, endDate) {
+function getExactCalendarDiff(startDate, endDate, useUTC = true) {
   let start = startDate;
   let end = endDate;
   let negative = false;
@@ -3764,18 +4259,20 @@ function getExactCalendarDiff(startDate, endDate) {
     negative = true;
     [start, end] = [end, start];
   }
-  let y = end.getUTCFullYear() - start.getUTCFullYear();
-  let m = end.getUTCMonth() - start.getUTCMonth();
-  let d = end.getUTCDate() - start.getUTCDate();
-  let h = end.getUTCHours() - start.getUTCHours();
-  let min = end.getUTCMinutes() - start.getUTCMinutes();
-  let s = end.getUTCSeconds() - start.getUTCSeconds();
+  let y = useUTC ? end.getUTCFullYear() - start.getUTCFullYear() : end.getFullYear() - start.getFullYear();
+  let m = useUTC ? end.getUTCMonth() - start.getUTCMonth() : end.getMonth() - start.getMonth();
+  let d = useUTC ? end.getUTCDate() - start.getUTCDate() : end.getDate() - start.getDate();
+  let h = useUTC ? end.getUTCHours() - start.getUTCHours() : end.getHours() - start.getHours();
+  let min = useUTC ? end.getUTCMinutes() - start.getUTCMinutes() : end.getMinutes() - start.getMinutes();
+  let s = useUTC ? end.getUTCSeconds() - start.getUTCSeconds() : end.getSeconds() - start.getSeconds();
 
   if (s < 0) { s += 60; min--; }
   if (min < 0) { min += 60; h--; }
   if (h < 0) { h += 24; d--; }
   if (d < 0) {
-    const daysInPrevMonth = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), 0)).getUTCDate();
+    const daysInPrevMonth = useUTC
+      ? new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), 0)).getUTCDate()
+      : new Date(end.getFullYear(), end.getMonth(), 0).getDate();
     d += daysInPrevMonth;
     m--;
   }
@@ -3829,6 +4326,13 @@ function loadState() {
         state.prayerMethod = method;
       }
       if (['Hanafi','Shafi'].includes(parsed.madhab)) state.madhab = parsed.madhab;
+      if (typeof parsed.prayerAlert === 'boolean') state.prayerAlert = parsed.prayerAlert;
+      if (Array.isArray(parsed.savedCities)) {
+        state.savedCities = parsed.savedCities.filter(c => c && typeof c.name === 'string' && typeof c.lat === 'number' && typeof c.lng === 'number').slice(0, 15);
+      }
+      if (Array.isArray(parsed.customDhikr)) {
+        state.customDhikr = parsed.customDhikr.filter(d => d && typeof d.id === 'string' && typeof d.title === 'string' && typeof d.arabic === 'string').slice(0, 100);
+      }
       if (parsed.tasbih && typeof parsed.tasbih === 'object') {
         state.tasbih = { ...state.tasbih, ...parsed.tasbih };
       } else if (parsed.tasbihCount) {
@@ -3843,6 +4347,7 @@ function loadState() {
         state.bookmarks = {
           hadith: Array.isArray(parsed.bookmarks.hadith) ? parsed.bookmarks.hadith : [],
           dua: Array.isArray(parsed.bookmarks.dua) ? parsed.bookmarks.dua : [],
+          quran: Array.isArray(parsed.bookmarks.quran) ? parsed.bookmarks.quran : [],
           seerah: Array.isArray(parsed.bookmarks.seerah) ? parsed.bookmarks.seerah : [],
           allah: Array.isArray(parsed.bookmarks.allah) ? parsed.bookmarks.allah : [],
           prophet: Array.isArray(parsed.bookmarks.prophet) ? parsed.bookmarks.prophet : []
@@ -4027,6 +4532,8 @@ function toggleBookmark(type, id) {
   saveState();
   updateBookmarkBadge();
   renderHomeHadith();
+  renderHomeQuran();
+  renderQuranList();
   renderHadithList();
   renderDuaList();
   renderAllahNames();
@@ -4086,11 +4593,19 @@ function getNextMawlidInfo() {
 }
 
 function updateLiveTimers() {
+  const todayKey = getTodayKey();
+  if (lastRenderedDayKey && lastRenderedDayKey !== todayKey) {
+    lastRenderedDayKey = todayKey;
+    renderAllDynamicViews();
+    return;
+  }
+  lastRenderedDayKey = todayKey;
+
   const now = new Date();
   const birthDate = new Date(state.birthISO);
   const deathDate = new Date(state.deathISO);
 
-  const bDiff = getExactCalendarDiff(birthDate, now);
+  const bDiff = getExactCalendarDiff(birthDate, now, true);
   renderTimeBoxes('birthTimerGrid', [
     { val: bDiff.y.toLocaleString(), lbl: t('years') },
     { val: bDiff.m, lbl: t('months') },
@@ -4105,7 +4620,7 @@ function updateLiveTimers() {
     <span>${t('lunarYears')}: <strong>${bDiff.lunarYears.toFixed(2)}</strong></span>
   `;
 
-  const dDiff = getExactCalendarDiff(deathDate, now);
+  const dDiff = getExactCalendarDiff(deathDate, now, true);
   renderTimeBoxes('deathTimerGrid', [
     { val: dDiff.y.toLocaleString(), lbl: t('years') },
     { val: dDiff.m, lbl: t('months') },
@@ -4127,7 +4642,7 @@ function updateLiveTimers() {
   if (mawlid.isToday) {
     document.getElementById('mawlidTimerGrid').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:18px;font-weight:700;color:var(--primary)">${escapeHtml(t('mawlidToday'))}</div>`;
   } else {
-    const mDiff = getExactCalendarDiff(now, mawlid.targetDate);
+    const mDiff = getExactCalendarDiff(now, mawlid.targetDate, false);
     const monthsTotal = mDiff.y * 12 + mDiff.m;
     renderTimeBoxes('mawlidTimerGrid', [
       { val: monthsTotal, lbl: t('months') },
@@ -4138,18 +4653,46 @@ function updateLiveTimers() {
     ], true);
   }
 
+  if (showDeathAnniv) {
+    document.getElementById('deathAnnivLabel').textContent = `${t('nextDeathAnnivTitle')} · ${targetStr}`;
+    if (mawlid.isToday) {
+      document.getElementById('deathAnnivGrid').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:12px;font-weight:700;color:var(--primary)">${escapeHtml(t('todayExact'))}</div>`;
+    } else {
+      const mDiff = getExactCalendarDiff(now, mawlid.targetDate, false);
+      renderTimeBoxes('deathAnnivGrid', [
+        { val: mDiff.y * 12 + mDiff.m, lbl: t('months') },
+        { val: mDiff.d, lbl: t('days') },
+        { val: String(mDiff.h).padStart(2, '0'), lbl: t('hours') },
+        { val: String(mDiff.min).padStart(2, '0'), lbl: t('minutes') },
+        { val: String(mDiff.s).padStart(2, '0'), lbl: t('seconds') }
+      ]);
+    }
+  }
+
   updatePrayerCountdownTick();
 }
 
+function toggleDeathAnniv() {
+  showDeathAnniv = !showDeathAnniv;
+  document.getElementById('deathAnnivBox').style.display = showDeathAnniv ? 'block' : 'none';
+  if (showDeathAnniv) updateLiveTimers();
+}
+
+function getDeathAnnivShareText() {
+  const m = getNextMawlidInfo();
+  const diff = getExactCalendarDiff(new Date(), m.targetDate, false);
+  return `${t('nextDeathAnnivTitle')}: ${diff.y * 12 + diff.m} ${t('months')}, ${diff.d} ${t('days')}`;
+}
+
 function getBirthShareText() {
-  const bDiff = getExactCalendarDiff(new Date(state.birthISO), new Date());
+  const bDiff = getExactCalendarDiff(new Date(state.birthISO), new Date(), true);
   return `${t('birthTitle')}: ${bDiff.y} ${t('years')}, ${bDiff.m} ${t('months')}, ${bDiff.d} ${t('days')} (${bDiff.totalDays.toLocaleString()} ${t('days')}) — ${t('brandTitle')}`;
 }
 
 function getMawlidShareText() {
   const m = getNextMawlidInfo();
   if (m.isToday) return t('mawlidToday');
-  const diff = getExactCalendarDiff(new Date(), m.targetDate);
+  const diff = getExactCalendarDiff(new Date(), m.targetDate, false);
   return `${t('nextMawlidTitle')}: ${diff.y * 12 + diff.m} ${t('months')}, ${diff.d} ${t('days')} (${document.getElementById('nextMawlidTargetDate').textContent})`;
 }
 
@@ -4197,6 +4740,156 @@ function renderDateBannerAndOnThisDay() {
   const dDate = new Date(state.deathISO);
   document.getElementById('birthDateSubtitle').textContent = `12 ${HIJRI_MONTHS[state.language][2]} · ${bDate.toISOString().split('T')[0]}`;
   document.getElementById('deathDateSubtitle').textContent = `12 ${HIJRI_MONTHS[state.language][2]} 11 · ${dDate.toISOString().split('T')[0]}`;
+}
+
+function getDailyQuran() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now - start) / 86400000);
+  return QURAN_VERSES[dayOfYear % QURAN_VERSES.length];
+}
+
+function renderHomeQuran() {
+  const q = getDailyQuran();
+  document.getElementById('homeQuranRef').textContent = `${getLocField(q.title)} · ${q.ref}`;
+  document.getElementById('homeQuranBody').innerHTML = `
+    <div class="quote-arabic">${escapeHtml(q.ar)}</div>
+    <div class="quote-translit">${escapeHtml(q.translit)}</div>
+    ${state.language !== 'ar' ? `<div class="quote-body">${escapeHtml(q[state.language] || q.en)}</div>` : ''}
+  `;
+  const bmBtn = document.getElementById('homeQuranBookmarkBtn');
+  if (bmBtn) bmBtn.classList.toggle('bookmarked', isBookmarked('quran', q.id));
+  const playBtn = document.getElementById('homeQuranPlayBtn');
+  if (playBtn) {
+    const playing = activeQuranAudioId === q.id && activeQuranAudio && !activeQuranAudio.paused;
+    playBtn.classList.toggle('playing', playing);
+    playBtn.textContent = playing ? '⏸' : '▶';
+  }
+}
+
+function toggleHomeQuranBookmark() {
+  toggleBookmark('quran', getDailyQuran().id);
+}
+
+function formatQuranShare(q) {
+  const trans = state.language === 'ar' ? '' : '\n\n' + (q[state.language] || q.en);
+  return `${q.ar}${trans}\n(${q.ref})`;
+}
+
+function shareHomeQuran() {
+  const q = getDailyQuran();
+  shareText(formatQuranShare(q), getLocField(q.title));
+}
+
+function playDailyQuranAudio() {
+  playQuranAudio(getDailyQuran().id);
+}
+
+function playQuranAudio(id) {
+  const q = QURAN_VERSES.find(x => x.id === id);
+  if (!q || !q.audio) return;
+  if (activeQuranAudio && activeQuranAudioId === id) {
+    if (activeQuranAudio.paused) {
+      activeQuranAudio.play().catch(() => showToast(t('audioErrorToast'), 'error'));
+    } else {
+      activeQuranAudio.pause();
+    }
+    renderHomeQuran();
+    renderQuranList();
+    return;
+  }
+  if (activeQuranAudio) {
+    activeQuranAudio.pause();
+    activeQuranAudio = null;
+  }
+  activeQuranAudioId = id;
+  activeQuranAudio = new Audio(q.audio);
+  activeQuranAudio.onended = () => {
+    activeQuranAudioId = null;
+    renderHomeQuran();
+    renderQuranList();
+  };
+  activeQuranAudio.onerror = () => {
+    activeQuranAudioId = null;
+    showToast(t('audioErrorToast'), 'error');
+    renderHomeQuran();
+    renderQuranList();
+  };
+  activeQuranAudio.play().then(() => {
+    renderHomeQuran();
+    renderQuranList();
+  }).catch(() => {
+    activeQuranAudioId = null;
+    showToast(t('audioErrorToast'), 'error');
+    renderHomeQuran();
+    renderQuranList();
+  });
+}
+
+function renderQuranFilters() {
+  const cats = [
+    { id:'all', lbl: t('allFilter') },
+    { id:'prophet', lbl: t('qCatProphet') },
+    { id:'short', lbl: t('qCatShort') },
+    { id:'peace', lbl: t('qCatPeace') }
+  ];
+  document.getElementById('quranCategoryFilters').innerHTML = cats.map(c => `
+    <button class="filter-pill${activeQuranCat === c.id ? ' active' : ''}" onclick="setQuranCat('${c.id}')">${escapeHtml(c.lbl)}</button>
+  `).join('');
+}
+
+function setQuranCat(cat) {
+  activeQuranCat = cat;
+  renderQuranFilters();
+  renderQuranList();
+}
+
+function renderQuranList() {
+  const qTerm = (document.getElementById('quranSearch')?.value || '').trim().toLowerCase();
+  const list = QURAN_VERSES.filter(v => {
+    if (activeQuranCat !== 'all' && v.cat !== activeQuranCat) return false;
+    if (!qTerm) return true;
+    return [v.ar, v.translit, v.ur, v.en, v.id, v.ref, v.title.ur, v.title.en, v.title.ar, v.title.id]
+      .some(s => (s || '').toLowerCase().includes(qTerm));
+  });
+  const el = document.getElementById('quranList');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state">${escapeHtml(t('noResults'))}</div>`;
+    return;
+  }
+  el.innerHTML = list.map(v => {
+    const bm = isBookmarked('quran', v.id);
+    const playing = activeQuranAudioId === v.id && activeQuranAudio && !activeQuranAudio.paused;
+    return `
+      <article class="dua-card">
+        <div class="card-header" style="margin-bottom:6px">
+          <div class="card-title" style="font-size:0.96rem">${escapeHtml(getLocField(v.title))}</div>
+          <span class="pill-tag muted">${escapeHtml(v.ref)}</span>
+        </div>
+        <div class="quote-arabic">${escapeHtml(v.ar)}</div>
+        <div class="quote-translit">${escapeHtml(v.translit)}</div>
+        ${state.language !== 'ar' ? `<div class="quote-body">${escapeHtml(v[state.language] || v.en)}</div>` : ''}
+        <div class="quote-footer">
+          <button class="btn btn-outline btn-sm audio-btn${playing ? ' playing' : ''}" onclick="playQuranAudio('${v.id}')">${playing ? '⏸' : '▶'} Audio</button>
+          <div style="display:flex;gap:6px">
+            <button class="btn-icon-sm${bm ? ' bookmarked' : ''}" onclick="toggleBookmark('quran','${v.id}')" aria-label="Bookmark">★</button>
+            <button class="btn btn-outline btn-sm" onclick="copyQuran('${v.id}')">${escapeHtml(t('copyBtn'))}</button>
+            <button class="btn btn-outline btn-sm" onclick="shareQuran('${v.id}')">${escapeHtml(t('shareBtn'))}</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function copyQuran(id) {
+  const q = QURAN_VERSES.find(x => x.id === id);
+  if (q) copyText(formatQuranShare(q));
+}
+
+function shareQuran(id) {
+  const q = QURAN_VERSES.find(x => x.id === id);
+  if (q) shareText(formatQuranShare(q), getLocField(q.title));
 }
 
 function getDailyHadith() {
@@ -4330,14 +5023,14 @@ function renderSources() {
   document.getElementById('sourcesList').innerHTML = SOURCES_LIST.map(s => `
     <div class="info-item">
       <div class="info-item-title">${escapeHtml(s.title)}</div>
-      <div class="info-item-body">${escapeHtml(s.desc)}</div>
+      <div class="info-item-body">${escapeHtml(getLocField(s.desc))}</div>
     </div>
   `).join('');
 }
 
 function renderQuiz() {
   const container = document.getElementById('quizContainer');
-  const langKey = state.language === 'ur' ? 'ur' : 'en';
+  const langKey = state.language;
   if (quizState.finished) {
     const pct = Math.round((quizState.score / QUIZ_QUESTIONS.length) * 100);
     container.innerHTML = `
@@ -4352,15 +5045,16 @@ function renderQuiz() {
   }
   const q = QUIZ_QUESTIONS[quizState.idx];
   const pct = Math.round((quizState.idx / QUIZ_QUESTIONS.length) * 100);
+  const opts = q.opts[langKey] || q.opts.en;
   container.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
       <span class="pill-tag tabular">${escapeHtml(t('quizQuestion'))} ${quizState.idx + 1} / ${QUIZ_QUESTIONS.length}</span>
       <span class="pill-tag muted tabular">${escapeHtml(t('quizScore'))}: ${quizState.score} · ${escapeHtml(t('quizHighScore'))}: ${state.quizHighScore}</span>
     </div>
     <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-    <h3 class="card-title" style="margin:14px 0">${escapeHtml(q.q[langKey])}</h3>
+    <h3 class="card-title" style="margin:14px 0">${escapeHtml(getLocField(q.q))}</h3>
     <div id="quizOptionsWrap">
-      ${q.opts[langKey].map((opt, idx) => `<button class="quiz-option" onclick="answerQuiz(${idx})">${escapeHtml(opt)}</button>`).join('')}
+      ${opts.map((opt, idx) => `<button class="quiz-option" onclick="answerQuiz(${idx})">${escapeHtml(opt)}</button>`).join('')}
     </div>
     <div id="quizFeedbackArea"></div>
   `;
@@ -4370,7 +5064,6 @@ function answerQuiz(choice) {
   if (quizState.answered) return;
   quizState.answered = true;
   const q = QUIZ_QUESTIONS[quizState.idx];
-  const langKey = state.language === 'ur' ? 'ur' : 'en';
   const buttons = document.querySelectorAll('#quizOptionsWrap .quiz-option');
   buttons.forEach((b, idx) => {
     b.disabled = true;
@@ -4385,7 +5078,7 @@ function answerQuiz(choice) {
     }
   }
   document.getElementById('quizFeedbackArea').innerHTML = `
-    <div class="quote-note">${escapeHtml(q.exp[langKey])}</div>
+    <div class="quote-note">${escapeHtml(getLocField(q.exp))}</div>
     <button class="btn btn-primary btn-sm" onclick="nextQuizQuestion()">${escapeHtml(t('quizNext'))}</button>
   `;
 }
@@ -4404,14 +5097,18 @@ function restartQuiz() {
   renderQuiz();
 }
 
-function getPrayerParams() {
+function getPrayerParams(coords) {
   const fn = adhan.CalculationMethod[state.prayerMethod] || adhan.CalculationMethod.Karachi;
   const params = fn();
   params.madhab = state.madhab === 'Hanafi' ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
+  if (coords && adhan.HighLatitudeRule && typeof adhan.HighLatitudeRule.recommended === 'function') {
+    params.highLatitudeRule = adhan.HighLatitudeRule.recommended(coords);
+  }
   return params;
 }
 
 function formatPrayerClock(dateObj) {
+  if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return '--:--';
   const localeMap = { ur: 'ur-PK', en: 'en-US', ar: 'ar-SA', id: 'id-ID' };
   return dateObj.toLocaleTimeString(localeMap[state.language] || 'en-US', {
     hour: '2-digit',
@@ -4424,7 +5121,7 @@ function computeTodayPrayers() {
   if (typeof adhan === 'undefined') return null;
   const coords = new adhan.Coordinates(state.lat, state.lng);
   const now = new Date();
-  const params = getPrayerParams();
+  const params = getPrayerParams(coords);
   const pt = new adhan.PrayerTimes(coords, now, params);
   const sunnah = new adhan.SunnahTimes(pt);
   let nextPrayer = pt.nextPrayer(now);
@@ -4477,27 +5174,179 @@ function updatePrayerAndQibla() {
       </div>
     `).join('');
 
+    document.getElementById('fastingTimesRow').innerHTML = `
+      <span>${t('suhoorLbl')}: <strong>${formatPrayerClock(data.pt.fajr)}</strong></span>
+      <span>${t('iftarLbl')}: <strong>${formatPrayerClock(data.pt.maghrib)}</strong></span>
+    `;
+
     document.getElementById('sunnahTimesRow').innerHTML = `
       <span>${t('sunnahMidNight')}: <strong>${formatPrayerClock(data.sunnah.middleOfTheNight)}</strong></span>
       <span>${t('sunnahLastThird')}: <strong>${formatPrayerClock(data.sunnah.lastThirdOfTheNight)}</strong></span>
     `;
   }
 
+  const alertBtn = document.getElementById('prayerAlertBtn');
+  if (alertBtn) alertBtn.classList.toggle('bookmarked', state.prayerAlert);
+
+  renderSavedCities();
   renderSalahTracker();
   updateQiblaUI();
   updatePrayerCountdownTick();
 }
 
+function togglePrayerAlert() {
+  state.prayerAlert = !state.prayerAlert;
+  saveState();
+  const alertBtn = document.getElementById('prayerAlertBtn');
+  if (alertBtn) alertBtn.classList.toggle('bookmarked', state.prayerAlert);
+  showToast(state.prayerAlert ? t('prayerAlertOn') : t('prayerAlertOff'), state.prayerAlert ? 'success' : '');
+}
+
+function renderSavedCities() {
+  const el = document.getElementById('savedCitiesList');
+  if (!el) return;
+  if (!state.savedCities.length) {
+    el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = state.savedCities.map((c, idx) => {
+    const isActive = Math.abs(c.lat - state.lat) < 0.02 && Math.abs(c.lng - state.lng) < 0.02;
+    return `
+      <span class="city-chip${isActive ? ' active' : ''}">
+        <button type="button" onclick="selectSavedCity(${idx})">${escapeHtml(c.name)}</button>
+        <button type="button" class="city-chip-del" onclick="deleteSavedCity(${idx})" aria-label="Remove">×</button>
+      </span>
+    `;
+  }).join('');
+}
+
+function saveCurrentCity() {
+  const exists = state.savedCities.some(c => Math.abs(c.lat - state.lat) < 0.02 && Math.abs(c.lng - state.lng) < 0.02);
+  if (exists) {
+    showToast(t('cityAlreadySaved'));
+    return;
+  }
+  state.savedCities.unshift({
+    name: state.cityName,
+    lat: state.lat,
+    lng: state.lng,
+    method: state.prayerMethod,
+    madhab: state.madhab
+  });
+  if (state.savedCities.length > 12) state.savedCities.pop();
+  saveState();
+  renderSavedCities();
+  showToast(t('citySavedToast'), 'success');
+}
+
+function selectSavedCity(idx) {
+  const c = state.savedCities[idx];
+  if (!c) return;
+  state.cityName = c.name;
+  state.lat = c.lat;
+  state.lng = c.lng;
+  if (c.method) state.prayerMethod = c.method;
+  if (c.madhab) state.madhab = c.madhab;
+  saveState();
+  updatePrayerAndQibla();
+  showToast(t('cityUpdated') + ': ' + c.name, 'success');
+}
+
+function deleteSavedCity(idx) {
+  state.savedCities.splice(idx, 1);
+  saveState();
+  renderSavedCities();
+  showToast(t('removedToast'));
+}
+
+function openMonthlyPrayerModal() {
+  if (typeof adhan === 'undefined') return;
+  const coords = new adhan.Coordinates(state.lat, state.lng);
+  const params = getPrayerParams(coords);
+  const today = new Date();
+  const todayKey = getTodayKey();
+  const localeMap = { ur: 'ur-PK', en: 'en-US', ar: 'ar-SA', id: 'id-ID' };
+  const loc = localeMap[state.language] || 'en-US';
+  document.getElementById('monthlyPrayerSub').textContent = `${state.cityName} · ${state.prayerMethod} (${state.madhab})`;
+
+  let rows = '';
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+    const pt = new adhan.PrayerTimes(coords, d, params);
+    const h = gregorianToHijri(d, state.hijriAdj);
+    const dKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    rows += `
+      <tr class="${dKey === todayKey ? 'is-today' : ''}">
+        <td>${d.toLocaleDateString(loc, { month:'short', day:'numeric' })}</td>
+        <td>${h.day}/${h.month}</td>
+        <td>${formatPrayerClock(pt.fajr)}</td>
+        <td>${formatPrayerClock(pt.sunrise)}</td>
+        <td>${formatPrayerClock(pt.dhuhr)}</td>
+        <td>${formatPrayerClock(pt.asr)}</td>
+        <td>${formatPrayerClock(pt.maghrib)}</td>
+        <td>${formatPrayerClock(pt.isha)}</td>
+      </tr>
+    `;
+  }
+  document.getElementById('monthlyPrayerBody').innerHTML = `
+    <div class="schedule-table-wrap tabular">
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th>${escapeHtml(t('dateLbl'))}</th>
+            <th>Hijri</th>
+            <th>${escapeHtml(t('prayerFajr'))}</th>
+            <th>${escapeHtml(t('prayerSunrise'))}</th>
+            <th>${escapeHtml(t('prayerDhuhr'))}</th>
+            <th>${escapeHtml(t('prayerAsr'))}</th>
+            <th>${escapeHtml(t('prayerMaghrib'))}</th>
+            <th>${escapeHtml(t('prayerIsha'))}</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+  openModal('monthlyPrayerModal');
+}
+
+function printMonthlySchedule() {
+  const title = `${t('monthlyScheduleTitle')} — ${state.cityName}`;
+  const tableHtml = document.getElementById('monthlyPrayerBody').innerHTML;
+  const win = window.open('', '_blank', 'width=900,height=700');
+  if (!win) {
+    window.print();
+    return;
+  }
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"/><title>${escapeHtml(title)}</title><style>body{font-family:system-ui,sans-serif;padding:20px;color:#0F172A}h2{margin:0 0 12px;color:#0F766E}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #CBD5E1;padding:6px 8px;text-align:center}th{background:#F1F5F9}</style></head><body><h2>${escapeHtml(title)}</h2>${tableHtml}</body></html>`);
+  win.document.close();
+  win.focus();
+  win.print();
+}
+
 function updatePrayerCountdownTick() {
   const data = computeTodayPrayers();
   if (!data || !data.nextTime) return;
-  const diffMs = Math.max(0, data.nextTime.getTime() - Date.now());
+  const nowMs = Date.now();
+  const diffMs = Math.max(0, data.nextTime.getTime() - nowMs);
   const h = Math.floor(diffMs / 3600000);
   const m = Math.floor((diffMs % 3600000) / 60000);
   const s = Math.floor((diffMs % 60000) / 1000);
   const cdStr = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   const nextLbl = prayerKeyToLabel(data.nextPrayer);
   const line = `${t('remainingTo')} ${nextLbl}: ${cdStr}`;
+
+  if (state.prayerAlert && data.currentPrayer && data.currentPrayer !== 'none' && data.currentPrayer !== 'sunrise') {
+    const pTime = data.pt.timeForPrayer(data.currentPrayer);
+    if (pTime && Math.abs(nowMs - pTime.getTime()) < 5000) {
+      const alertKey = `${getTodayKey()}_${data.currentPrayer}`;
+      if (lastAlertedPrayerKey !== alertKey) {
+        lastAlertedPrayerKey = alertKey;
+        playSoftClick(true);
+        showToast(`${t('prayerTimeNow')} ${prayerKeyToLabel(data.currentPrayer)}`, 'success');
+      }
+    }
+  }
 
   const el = document.getElementById('prayerNextCountdown');
   if (el) el.textContent = line;
@@ -4564,8 +5413,15 @@ async function searchCityOnline() {
     selectBuiltinCity(localIdx);
     return;
   }
+  const btn = document.getElementById('citySearchBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = t('searchingTxt');
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+    const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, { signal: controller.signal });
     if (!resp.ok) throw new Error('network');
     const results = await resp.json();
     if (!results || !results.length) {
@@ -4581,6 +5437,12 @@ async function searchCityOnline() {
     showToast(t('cityUpdated') + ': ' + state.cityName, 'success');
   } catch (e) {
     showToast(t('cityNotFound'), 'error');
+  } finally {
+    clearTimeout(timer);
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = t('searchBtn');
+    }
   }
 }
 
@@ -4741,6 +5603,15 @@ function handleDeviceOrientation(event) {
 }
 
 function enableLiveCompass() {
+  if (compassListenerAttached) {
+    window.removeEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
+    window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
+    compassListenerAttached = false;
+    liveCompassActive = false;
+    updateQiblaUI();
+    showToast(t('sensorStatic'));
+    return;
+  }
   if (typeof DeviceOrientationEvent === 'undefined') {
     showToast(t('sensorUnsupported'), 'error');
     return;
@@ -4750,6 +5621,7 @@ function enableLiveCompass() {
       .then(res => {
         if (res === 'granted') {
           window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+          compassListenerAttached = true;
           showToast(t('sensorActive'), 'success');
         } else {
           showToast(t('sensorUnsupported'), 'error');
@@ -4759,6 +5631,7 @@ function enableLiveCompass() {
   } else {
     window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, true);
     window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+    compassListenerAttached = true;
     showToast(t('sensorActive'), 'success');
   }
 }
@@ -4799,13 +5672,14 @@ function renderHijriCalendar() {
   for (let day = 1; day <= daysCount; day++) {
     const g = new Date(firstGreg.getFullYear(), firstGreg.getMonth(), firstGreg.getDate() + (day - 1));
     const isToday = calHijriYear === todayH.year && calHijriMonth === todayH.month && day === todayH.day;
+    const isSel = selectedCalDay && selectedCalDay.y === calHijriYear && selectedCalDay.m === calHijriMonth && selectedCalDay.d === day;
     const ev = monthEvents.find(e => e.day === day);
     html += `
-      <div class="cal-cell${isToday ? ' today' : ''}${ev ? ' has-event' : ''}" title="${ev ? escapeHtml(ev[state.language] || ev.en) : ''}">
+      <button type="button" class="cal-cell${isToday ? ' today' : ''}${isSel ? ' selected' : ''}${ev ? ' has-event' : ''}" onclick="selectCalendarDay(${calHijriYear},${calHijriMonth},${day})" title="${ev ? escapeHtml(ev[state.language] || ev.en) : ''}">
         ${ev ? '<span class="cal-dot"></span>' : ''}
         <span class="cal-h-day tabular">${day}</span>
         <span class="cal-g-day tabular">${g.getDate()}/${g.getMonth() + 1}</span>
-      </div>
+      </button>
     `;
   }
   document.getElementById('hijriCalGrid').innerHTML = html;
@@ -4817,6 +5691,24 @@ function renderHijriCalendar() {
       <div class="info-item-body">${escapeHtml(ev[state.language] || ev.en)}</div>
     </div>
   `).join('');
+}
+
+function selectCalendarDay(y, m, d) {
+  selectedCalDay = { y, m, d };
+  const g = hijriToGregorian(y, m, d, state.hijriAdj);
+  const localeMap = { ur: 'ur-PK', en: 'en-US', ar: 'ar-SA', id: 'id-ID' };
+  const ev = ISLAMIC_YEAR_EVENTS.find(e => e.month === m && e.day === d);
+  const box = document.getElementById('calSelectedDayInfo');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="info-item-title">${escapeHtml(formatHijriString({ year: y, month: m, day: d }))}</div>
+    <div class="info-item-body">${escapeHtml(g.toLocaleDateString(localeMap[state.language] || 'en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' }))}${ev ? ' · <strong>' + escapeHtml(ev[state.language] || ev.en) + '</strong>' : ''}</div>
+  `;
+  document.getElementById('convHijriYear').value = y;
+  document.getElementById('convHijriMonth').value = String(m);
+  document.getElementById('convHijriDay').value = d;
+  document.getElementById('convGregInput').value = `${g.getFullYear()}-${String(g.getMonth() + 1).padStart(2,'0')}-${String(g.getDate()).padStart(2,'0')}`;
+  renderHijriCalendar();
 }
 
 function populateConverterSelects() {
@@ -4921,10 +5813,10 @@ function renderTasbihUI() {
   ensureTasbihDate();
   const sel = document.getElementById('tasbihPresetSelect');
   sel.innerHTML = TASBIH_PRESETS.map(p => `<option value="${p.id}">${escapeHtml(p.ar)} — ${escapeHtml(p[state.language] || p.en)}</option>`).join('');
-  sel.value = state.tasbih.presetId;
+  sel.value = TASBIH_PRESETS.some(p => p.id === state.tasbih.presetId) ? state.tasbih.presetId : 'durood';
   const active = TASBIH_PRESETS.find(p => p.id === state.tasbih.presetId) || TASBIH_PRESETS[0];
-  document.getElementById('tasbihActiveArabic').textContent = active.ar;
-  document.getElementById('tasbihActiveMeaning').textContent = active[state.language] || active.en;
+  document.getElementById('tasbihActiveArabic').textContent = state.tasbih.customArabic || active.ar;
+  document.getElementById('tasbihActiveMeaning').textContent = state.tasbih.customMeaning || (active[state.language] || active.en);
   document.getElementById('tasbihCountDisplay').textContent = state.tasbih.count;
   document.getElementById('tasbihTargetDisplay').textContent = state.tasbih.target > 0 ? `/ ${state.tasbih.target}` : '∞';
   document.getElementById('tasbihTodayStat').textContent = state.tasbih.todayCount.toLocaleString();
@@ -4963,6 +5855,8 @@ function tapTasbih() {
 
 function incrementQuickDurood() {
   state.tasbih.presetId = 'durood';
+  state.tasbih.customArabic = '';
+  state.tasbih.customMeaning = '';
   tapTasbih();
 }
 
@@ -4982,6 +5876,8 @@ function changeTasbihPreset() {
   const id = document.getElementById('tasbihPresetSelect').value;
   const preset = TASBIH_PRESETS.find(p => p.id === id);
   state.tasbih.presetId = id;
+  state.tasbih.customArabic = '';
+  state.tasbih.customMeaning = '';
   state.tasbih.count = 0;
   if (preset) state.tasbih.target = preset.target;
   saveState();
@@ -5044,14 +5940,13 @@ function shareDurood(id) {
 }
 
 function useDuroodInTasbih(id) {
+  const d = DUROOD_LIST.find(x => x.id === id);
   state.tasbih.presetId = 'durood';
+  state.tasbih.customArabic = d ? d.ar : '';
+  state.tasbih.customMeaning = d ? getLocField(d.title) : '';
+  state.tasbih.count = 0;
   saveState();
   renderTasbihUI();
-  const d = DUROOD_LIST.find(x => x.id === id);
-  if (d) {
-    document.getElementById('tasbihActiveArabic').textContent = d.ar;
-    document.getElementById('tasbihActiveMeaning').textContent = getLocField(d.title);
-  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -5077,6 +5972,20 @@ function setHadithCat(cat) {
 }
 
 function renderHadithList(singleId = null) {
+  const banner = document.getElementById('hadithRandomBanner');
+  if (banner) {
+    if (singleId) {
+      banner.style.display = 'flex';
+      banner.style.justifyContent = 'space-between';
+      banner.style.alignItems = 'center';
+      banner.style.gap = '8px';
+      banner.className = 'info-item';
+      banner.innerHTML = `<span>${escapeHtml(t('showingRandomHadith'))}</span><button class="btn btn-soft btn-sm" onclick="renderHadithList()">${escapeHtml(t('showAllHadiths'))}</button>`;
+    } else {
+      banner.style.display = 'none';
+      banner.innerHTML = '';
+    }
+  }
   const q = (document.getElementById('hadithSearch')?.value || '').trim().toLowerCase();
   const list = HADITHS.filter(h => {
     if (singleId) return h.id === singleId;
@@ -5205,6 +6114,98 @@ function shareDua(id) {
   if (d) shareText(formatDuaShare(d), getLocField(d.title));
 }
 
+function renderCustomDhikrList() {
+  const q = (document.getElementById('customDhikrSearch')?.value || '').trim().toLowerCase();
+  const list = state.customDhikr.filter(item => {
+    if (!q) return true;
+    return [item.title, item.arabic, item.note].some(s => (s || '').toLowerCase().includes(q));
+  });
+  const el = document.getElementById('customDhikrList');
+  if (!el) return;
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state">${escapeHtml(state.customDhikr.length ? t('noResults') : t('noCustomDhikr'))}</div>`;
+    return;
+  }
+  el.innerHTML = list.map(item => `
+    <article class="dua-card">
+      <div class="card-header" style="margin-bottom:6px">
+        <div class="card-title" style="font-size:0.96rem">${escapeHtml(item.title)}</div>
+        <span class="pill-tag muted tabular">${item.target > 0 ? item.target + 'x' : '∞'}</span>
+      </div>
+      <div class="quote-arabic">${escapeHtml(item.arabic)}</div>
+      ${item.note ? `<div class="quote-body">${escapeHtml(item.note)}</div>` : ''}
+      <div class="quote-footer">
+        <button class="btn btn-soft btn-sm" onclick="useCustomDhikrInTasbih('${item.id}')">${escapeHtml(t('countInTasbih'))}</button>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline btn-sm" onclick="copyCustomDhikr('${item.id}')">${escapeHtml(t('copyBtn'))}</button>
+          <button class="btn btn-outline btn-sm" onclick="openCustomDhikrModal('${item.id}')">${escapeHtml(t('editBtn'))}</button>
+          <button class="btn btn-danger-soft btn-sm" onclick="confirmDeleteCustomDhikr('${item.id}')">${escapeHtml(t('deleteBtn'))}</button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function openCustomDhikrModal(editId = null) {
+  const existing = editId ? state.customDhikr.find(x => x.id === editId) : null;
+  document.getElementById('customDhikrModalTitle').textContent = existing ? t('editCustomDhikrTitle') : t('addCustomDhikrTitle');
+  document.getElementById('customDhikrEditId').value = existing ? existing.id : '';
+  document.getElementById('customDhikrTitleInput').value = existing ? existing.title : '';
+  document.getElementById('customDhikrArabicInput').value = existing ? existing.arabic : '';
+  document.getElementById('customDhikrNoteInput').value = existing ? (existing.note || '') : '';
+  document.getElementById('customDhikrTargetInput').value = existing ? (existing.target ?? 33) : 33;
+  openModal('customDhikrModal');
+  setTimeout(() => document.getElementById('customDhikrTitleInput').focus(), 60);
+}
+
+function saveCustomDhikr(e) {
+  e.preventDefault();
+  const editId = document.getElementById('customDhikrEditId').value;
+  const title = document.getElementById('customDhikrTitleInput').value.trim();
+  const arabic = document.getElementById('customDhikrArabicInput').value.trim();
+  const note = document.getElementById('customDhikrNoteInput').value.trim();
+  const target = Math.max(0, Math.min(10000, parseInt(document.getElementById('customDhikrTargetInput').value, 10) || 0));
+  if (!title || !arabic) return;
+  if (editId) {
+    const idx = state.customDhikr.findIndex(x => x.id === editId);
+    if (idx >= 0) state.customDhikr[idx] = { id: editId, title, arabic, note, target };
+  } else {
+    state.customDhikr.unshift({ id: 'cd_' + Date.now(), title, arabic, note, target });
+  }
+  saveState();
+  renderCustomDhikrList();
+  closeModal('customDhikrModal');
+  showToast(t('savedToast'), 'success');
+}
+
+function confirmDeleteCustomDhikr(id) {
+  openConfirm(t('deleteDhikrConfirmTitle'), t('deleteDhikrConfirmMsg'), () => {
+    state.customDhikr = state.customDhikr.filter(x => x.id !== id);
+    saveState();
+    renderCustomDhikrList();
+    showToast(t('removedToast'));
+  });
+}
+
+function copyCustomDhikr(id) {
+  const item = state.customDhikr.find(x => x.id === id);
+  if (!item) return;
+  copyText(`${item.title}\n${item.arabic}${item.note ? '\n' + item.note : ''}`);
+}
+
+function useCustomDhikrInTasbih(id) {
+  const item = state.customDhikr.find(x => x.id === id);
+  if (!item) return;
+  state.tasbih.customArabic = item.arabic;
+  state.tasbih.customMeaning = item.title;
+  state.tasbih.target = item.target || 0;
+  state.tasbih.count = 0;
+  saveState();
+  renderTasbihUI();
+  switchSubtab('dhikr', 'tasbih');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function getNameMeaning(item) {
   if (state.language === 'ur') return item[2];
   if (state.language === 'id') return item[4];
@@ -5278,12 +6279,14 @@ function openFlashcard(type) {
 function renderFlashcard() {
   const list = flashcardState.type === 'allah' ? ASMA_UL_HUSNA : PROPHET_NAMES;
   const item = list[flashcardState.idx];
+  const primaryMeaning = getNameMeaning(item);
+  const secondaryMeaning = primaryMeaning === item[3] ? item[2] : item[3];
   document.getElementById('flashcardProgress').textContent = `${flashcardState.idx + 1} / ${list.length}`;
   document.getElementById('flashcardContent').innerHTML = `
     <div class="flashcard-ar">${escapeHtml(item[0])}</div>
     <div class="flashcard-translit">${escapeHtml(item[1])}</div>
-    <div class="flashcard-meaning">${escapeHtml(item[2])}</div>
-    <div class="date-secondary" style="margin-top:4px">${escapeHtml(item[3])}</div>
+    <div class="flashcard-meaning">${escapeHtml(primaryMeaning)}</div>
+    <div class="date-secondary" style="margin-top:4px">${escapeHtml(secondaryMeaning)}</div>
   `;
 }
 
@@ -5302,6 +6305,10 @@ function shuffleFlashcard() {
 function renderBookmarksModal() {
   const body = document.getElementById('bookmarksModalBody');
   const items = [];
+  (state.bookmarks.quran || []).forEach(id => {
+    const q = QURAN_VERSES.find(x => x.id === id);
+    if (q) items.push({ type:'quran', id, badge: t('subQuran'), title: getLocField(q.title), sub: q.ar });
+  });
   state.bookmarks.hadith.forEach(id => {
     const h = HADITHS.find(x => x.id === id);
     if (h) items.push({ type:'hadith', id, badge: t('subHadith'), title: h.ar, sub: h[state.language] || h.en });
@@ -5336,9 +6343,27 @@ function renderBookmarksModal() {
         <div class="info-item-title">${escapeHtml(it.title)}</div>
         <div class="info-item-body">${escapeHtml(it.sub)}</div>
       </div>
-      <button class="btn-icon-sm" onclick="toggleBookmark('${it.type}','${it.id}'); renderBookmarksModal();" aria-label="Remove">✕</button>
+      <div style="display:flex;gap:4px;flex-shrink:0">
+        <button class="btn-icon-sm" onclick="copyBookmarkItem('${it.type}','${it.id}')" aria-label="Copy">⎘</button>
+        <button class="btn-icon-sm" onclick="toggleBookmark('${it.type}','${it.id}'); renderBookmarksModal();" aria-label="Remove">✕</button>
+      </div>
     </div>
   `).join('')}</div>`;
+}
+
+function copyBookmarkItem(type, id) {
+  if (type === 'quran') return copyQuran(id);
+  if (type === 'hadith') return copyHadith(id);
+  if (type === 'dua') return copyDua(id);
+  if (type === 'seerah') {
+    const e = SEERAH_EVENTS.find(x => x.id === id);
+    if (e) copyText(`${getLocField(e.title)} (${e.hijri})\n${getLocField(e.desc)}`);
+    return;
+  }
+  if (type === 'allah' || type === 'prophet') {
+    const idx = parseInt(id.split('_')[1], 10) - 1;
+    copyName(type, idx);
+  }
 }
 
 function populateSettingsUI() {
@@ -5423,7 +6448,7 @@ function importAppData(event) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid');
-      const recognizedKeys = ['birthISO','prophetMuhammadBirthDateGregorian','deathISO','prophetMuhammadDeathDateGregorian','theme','language','tasbih','tasbihCount','bookmarks','salahLog','cityName','prayerMethod','prayerCalculationMethod'];
+      const recognizedKeys = ['birthISO','prophetMuhammadBirthDateGregorian','deathISO','prophetMuhammadDeathDateGregorian','theme','language','tasbih','tasbihCount','bookmarks','salahLog','cityName','prayerMethod','prayerCalculationMethod','savedCities','customDhikr'];
       if (!recognizedKeys.some(k => Object.prototype.hasOwnProperty.call(parsed, k))) throw new Error('unrecognized');
       localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
       state = structuredClone(DEFAULT_STATE);
@@ -5459,6 +6484,7 @@ function renderStaticSections() {
   renderTimelineFilters();
   renderFamilyShamail();
   renderSources();
+  renderQuranFilters();
   renderHadithFilters();
   renderDuaFilters();
   populateConverterSelects();
@@ -5468,6 +6494,7 @@ function renderAllDynamicViews() {
   updateBookmarkBadge();
   renderDateBannerAndOnThisDay();
   updateLiveTimers();
+  renderHomeQuran();
   renderHomeHadith();
   renderTimeline();
   renderQuiz();
@@ -5476,8 +6503,10 @@ function renderAllDynamicViews() {
   renderUpcomingEvents();
   renderTasbihUI();
   renderDuroodList();
+  renderQuranList();
   renderHadithList();
   renderDuaList();
+  renderCustomDhikrList();
   renderAllahNames();
   renderProphetNames();
 }
@@ -5511,6 +6540,10 @@ document.addEventListener('DOMContentLoaded', () => {
   applyTheme();
   applyFontScale();
   applyLanguage();
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', () => { if (state.theme === 'system') applyTheme(); });
+  }
   setInterval(updateLiveTimers, 1000);
 });
 </script>
