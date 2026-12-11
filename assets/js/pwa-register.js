@@ -13,6 +13,16 @@
   var isLocal = host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '';
   if (!isLocal && location.protocol !== 'https:') return;
 
+  /* Native shells (Android APK WebView, Capacitor, Electron) already ship every
+     file inside the binary. A service worker there would only re-cache 15 MB and
+     could keep serving an OLD app version after an update, so it is skipped. */
+  var nativeShell =
+    host === 'appassets.androidplatform.net' ||
+    location.protocol === 'file:' ||
+    location.protocol === 'app:' ||
+    location.protocol === 'capacitor:';
+  if (nativeShell) return;
+
   var script = document.currentScript;
   var base;
   try {

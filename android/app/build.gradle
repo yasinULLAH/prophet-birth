@@ -1,0 +1,67 @@
+plugins {
+    id "com.android.application"
+}
+
+// Provided by the release workflow as -PappVersionName / -PappVersionCode.
+def appVersionName = (project.findProperty("appVersionName") ?: "1.0.0").toString()
+def appVersionCode = (project.findProperty("appVersionCode") ?: "1").toString().toInteger()
+
+def keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+def hasKeystore = keystorePath != null && !keystorePath.trim().isEmpty()
+
+android {
+    namespace "com.yasinullah.prophethub"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.yasinullah.prophethub"
+        minSdk 24
+        targetSdk 34
+        versionCode appVersionCode
+        versionName appVersionName
+    }
+
+    if (hasKeystore) {
+        signingConfigs {
+            release {
+                storeFile file(keystorePath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                enableV1Signing true
+                enableV2Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasKeystore) {
+                signingConfig signingConfigs.release
+            } else {
+                // Local builds without a keystore still produce an installable APK.
+                signingConfig signingConfigs.debug
+            }
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core:1.13.1"
+    implementation "androidx.webkit:webkit:1.11.0"
+}

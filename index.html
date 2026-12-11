@@ -85,10 +85,11 @@
 <link rel="manifest" href="manifest.json"/>
 <link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico"/>
 <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<!-- All third-party CSS, fonts and scripts are bundled locally (assets/vendor,
+     assets/fonts) so the app runs with no network at all. Regenerate them with
+     `node scripts/vendor-assets.mjs`. -->
+<link rel="stylesheet" href="assets/fonts/fonts.css"/>
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css"/>
 <style>
 :root {
   --bg: #F3F6F6;
@@ -4309,10 +4310,10 @@ body.kbd-open .toast-stack {
 <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
 <script src="assets/js/adhan.umd.min.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/d3-flextree@2.1.2/build/d3-flextree.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/d3-org-chart@3.1.1/build/d3-org-chart.min.js" defer></script>
+<script src="assets/vendor/leaflet/leaflet.js"></script>
+<script src="assets/vendor/d3/d3.min.js" defer></script>
+<script src="assets/vendor/d3/d3-flextree.js" defer></script>
+<script src="assets/vendor/d3/d3-org-chart.min.js" defer></script>
 <script>
 const STORAGE_KEY = 'prophet_islamic_hub_data';
 const DEFAULT_BIRTH_ISO = '0570-04-20T00:00:00.000Z';

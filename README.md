@@ -2,10 +2,12 @@
 
 **A complete, offline-first Islamic web application built around the life, character and remembrance of Prophet Muhammad ﷺ.**
 
-Single-file app · 4 languages · 100% client-side · installable · works offline
+Single-file app · 4 languages · 100% client-side · installable · works offline · Android APK + portable Windows EXE
 
 <p>
   <a href="#11-installation-as-an-app-pwa-and-updates"><img alt="Installable PWA" src="https://img.shields.io/badge/PWA-installable-0F766E?style=flat-square"></a>
+  <a href="https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk"><img alt="Download the Android APK" src="https://img.shields.io/badge/download-Android%20APK-3DDC84?style=flat-square"></a>
+  <a href="https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub-portable-x64.exe"><img alt="Download the Windows EXE" src="https://img.shields.io/badge/download-Windows%20EXE-0078D6?style=flat-square"></a>
   <a href="#10-offline-behaviour-and-network-use"><img alt="Offline first" src="https://img.shields.io/badge/offline-first-15803D?style=flat-square"></a>
   <img alt="Four languages" src="https://img.shields.io/badge/languages-4-B45309?style=flat-square">
   <img alt="No tracking" src="https://img.shields.io/badge/privacy-no%20tracking-0F172A?style=flat-square">
@@ -19,9 +21,53 @@ Single-file app · 4 languages · 100% client-side · installable · works offli
 
 ---
 
+## Download the app: APK and Windows EXE
+
+Every push to this repository is built automatically by **GitHub Actions** and published as a new release. Nothing has to be compiled on your own computer, and both downloads are **100 % offline** — after the file is downloaded, no internet connection is ever needed.
+
+| Platform | Direct download | Size | What you get |
+|---|---|---|---|
+| **Android 7.0+** | **[⬇ Prophet-Hub.apk](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk)** | ≈ 30 MB | Full-screen, immersive app. All 340 studio MP3s, all text and all calculations are inside the APK. |
+| **Windows 10/11 (64-bit)** | **[⬇ Prophet-Hub-portable-x64.exe](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub-portable-x64.exe)** | ≈ 110 MB | Portable single file — no installation, no admin rights, runs from a USB stick. Opens in full screen. |
+
+- **All versions, release notes and SHA-256 checksums:** <https://github.com/yasinULLAH/prophet-birth/releases>
+- **Installable website version (PWA, always up to date):** <https://yasinullah.github.io/prophet-birth/>
+
+### Installing the Android APK
+
+1. Tap **[Prophet-Hub.apk](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk)** on your phone and download it.
+2. Open the downloaded file. Android may ask to allow installs from your browser or file manager — allow it **for this one file**.
+3. Tap **Install**, then **Open**. The app opens full screen with the system bars hidden (swipe from an edge to peek at them).
+4. Optional: allow **Location** when asked, for GPS prayer times and the Qibla compass. You can also pick from 70 built-in cities and never grant it.
+
+> The APK is signed with a **stable release key**, so each new release installs as a normal update over the previous one — no uninstalling, and your saved data is kept.
+
+### Running the Windows EXE
+
+1. Download **[Prophet-Hub-portable-x64.exe](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub-portable-x64.exe)**.
+2. Double-click it. Nothing is installed and no admin rights are needed — copy it to a USB stick if you like.
+3. **F11** toggles full screen and **Esc** leaves full screen.
+
+> Windows SmartScreen may show *"Windows protected your PC"* because the file is not code-signed (certificates are a paid service). Choose **More info → Run anyway**. Every build is produced from this repository's source by the workflow in [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml), and the SHA-256 of each file is listed in the release notes.
+
+### How the builds are produced
+
+| Step | Where | What happens |
+|---|---|---|
+| Version | GitHub Actions | `1.0.<workflow run number>` — increments automatically on every commit (`versionName`/`versionCode` in the APK, `version` in the EXE) |
+| Web bundle | GitHub Actions | `scripts/build-dist.mjs` copies the app, bumps the service-worker cache and writes `version.json` |
+| APK | GitHub Actions (Ubuntu + Android SDK 34 + Gradle 8.7) | The bundle is served by a native WebView with `WebViewAssetLoader`, immersive full screen, GPS, file restore and backup-to-Downloads support |
+| EXE | GitHub Actions (Windows + Electron) | The bundle is packed into a single portable `.exe` that opens full screen |
+| Release | GitHub Actions | A new tag `v1.0.<n>` with release notes, both downloads and checksums |
+
+See [§13](#13-build-and-release-workflow) for the full workflow reference.
+
+---
+
 ## Table of Contents
 
 - [What's new in this update](#whats-new-in-this-update)
+- [Download the app: APK and Windows EXE](#download-the-app-apk-and-windows-exe)
 
 1. [Overview](#1-overview)
 2. [Two editions in this repository](#2-two-editions-in-this-repository)
@@ -73,6 +119,8 @@ Single-file app · 4 languages · 100% client-side · installable · works offli
 | **App shell / APK** | Install prompt is **hidden automatically** inside an installed PWA or Android WebView APK wrapper. |
 | **SEO** | Full SEO head block, canonical URL, **Open Graph + Twitter cards**, **JSON-LD `WebApplication`** schema, `robots.txt`, `sitemap.xml` and a 1200×630 social image. See [§5.10](#510-seo-link-previews--metadata). |
 | **Build** | Service worker now precaches all local audio; `version.json` bumped every build; docs updated to match. |
+| **APK & EXE** | Every commit now builds a **standalone Android APK** (native WebView, immersive full screen, offline) and a **portable Windows EXE** (Electron, full screen, no installation) — see [Download the app](#download-the-app-apk-and-windows-exe). |
+| **Offline dependencies** | Leaflet, d3, d3-flextree, d3-org-chart and the three web fonts are now **bundled locally** in `assets/vendor` and `assets/fonts` instead of being loaded from CDNs, so maps, the family tree and typography work with no network at all. |
 
 ---
 
@@ -625,7 +673,16 @@ The bundled file `assets/js/adhan.umd.min.js` is the Adhan prayer-time library a
 
 ## 11. Installation as an app (PWA) and updates
 
-### Install
+### Native builds (recommended for phones and Windows)
+
+| Platform | File | Highlights |
+|---|---|---|
+| Android 7.0+ | [`Prophet-Hub.apk`](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk) | Immersive full screen, offline bundle inside the APK, GPS + Qibla, backup/restore, stable signing key so updates install over the old version |
+| Windows 10/11 x64 | [`Prophet-Hub-portable-x64.exe`](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub-portable-x64.exe) | Portable single file, opens full screen (F11 / Esc), no installation or admin rights |
+
+Both are produced automatically by GitHub Actions on every commit — see [§13](#13-build-and-release-workflow). Install steps are in [Download the app](#download-the-app-apk-and-windows-exe).
+
+### Install as a PWA
 Serve the app over **HTTPS or localhost**, open it, then:
 - **Android / Chrome / Edge:** menu → *Install app* / *Add to Home screen*.
 - **iPhone / iPad (Safari):** Share → *Add to Home Screen*.
@@ -643,13 +700,15 @@ If the same page is wrapped in a native Android shell (Capacitor, Cordova, a cus
 - applies the **safe-area** padding needed on edge-to-edge devices,
 - keeps the auto-hiding navigation and keyboard handling active.
 
+The bundled APK (`android/`) serves the page through `WebViewAssetLoader` on `https://appassets.androidplatform.net`, so local storage, geolocation and `fetch` behave exactly as on the live site. The service worker is intentionally **not** registered inside native shells — the files are already inside the binary and a stale cache could keep serving an old version after an update.
+
 ### Updates
 The service worker uses a versioned cache (`pwa-cache-<version>`). When a new build is published:
 1. The browser checks for an updated worker (on load, on visibility, and every 30 minutes).
 2. The new worker activates, claims clients and deletes old caches.
 3. The page reloads at most once per 30 seconds (loop-protected); the first install never reloads.
 
-To publish changes, rebuild and upload all generated files — see §13.
+To publish web changes, rebuild and upload all generated files — see §13. For the APK/EXE, just commit: the workflow publishes a new release automatically.
 
 ---
 
@@ -665,14 +724,36 @@ To publish changes, rebuild and upload all generated files — see §13.
 ├── robots.txt                      # Crawler rules and sitemap location
 ├── sitemap.xml                     # Public app URL for search engines
 ├── LICENSE                         # Proprietary licence (all rights reserved)
+├── .github/workflows/
+│   └── build-release.yml           # CI: builds the APK + EXE and publishes a release on every push
 ├── assets/
 │   ├── icons/                      # favicon, apple-touch, 72–512 px, maskable 192/512
 │   ├── images/                     # logo.jpg, logo2.jpg, og-image.png
 │   ├── audio/ar/                   # 340 bundled studio Arabic clips (names, hadiths, duas, kalimas, durood, adhkar, tasbih)
+│   ├── fonts/                      # Amiri, Noto Naskh Arabic and Inter (woff2) + fonts.css — bundled, no CDN
+│   ├── vendor/                     # Leaflet (map) and d3 / d3-flextree / d3-org-chart (family tree)
 │   └── js/
 │       ├── adhan.umd.min.js        # Prayer-time calculation library (offline)
 │       ├── pwa-register.js         # Safe service-worker registration/update logic
 │       └── app.js                  # Legacy standalone Qibla/Google-Maps demo script
+├── android/                        # Native Android wrapper (full-screen WebView) -> APK
+│   ├── settings.gradle
+│   ├── build.gradle
+│   └── app/src/main/
+│       ├── AndroidManifest.xml
+│       ├── java/com/yasinullah/prophethub/MainActivity.java
+│       └── assets/www/             # Generated: copy of dist/www (git-ignored)
+├── electron/                       # Windows desktop wrapper (Electron) -> portable EXE
+│   ├── main.js                     # Custom prophet:// protocol, full screen, F11/Esc
+│   ├── package.json
+│   └── www/                        # Generated: copy of dist/www (git-ignored)
+├── scripts/
+│   ├── build-dist.mjs              # Builds dist/www (version, service worker, precache list)
+│   ├── prepare-android.mjs         # Copies the bundle + icons into the Android project
+│   ├── prepare-electron.mjs        # Copies the bundle + icon into the Electron project
+│   ├── vendor-assets.mjs           # Re-downloads the bundled libraries/fonts
+│   ├── release-notes.mjs           # Generates the GitHub Release description
+│   └── *.py                        # Legacy builder variants (HTML-only and PHP)
 ├── data/
 │   └── prophet_islamic_hub_data.json  # Reference copy of earlier saved preferences (precached; not read by the app)
 ├── php/                            # Optional server edition
@@ -681,8 +762,8 @@ To publish changes, rebuild and upload all generated files — see §13.
 │   ├── quran.php                   # Quran browser + JSON endpoint
 │   ├── db.sql                      # Schema + seed data for MySQL
 │   └── sessions/                   # PHP session files (server-side)
-├── scripts/                        # Legacy builder variants (HTML-only and PHP)
 ├── build pwa ... html only.pyw     # Current PWA builder (double-click)
+├── dist/                           # Generated build output (git-ignored)
 └── docs/                           # Original PDF/DOCX notes
 ```
 
@@ -691,6 +772,46 @@ To publish changes, rebuild and upload all generated files — see §13.
 ---
 
 ## 13. Build and release workflow
+
+### 13.1 Automatic builds (APK + EXE) on every commit
+
+The GitHub Actions workflow [`.github/workflows/build-release.yml`](.github/workflows/build-release.yml) runs on **every push to `main`** (and can be started manually from the *Actions* tab). It needs no setup on your computer and uses no space there.
+
+| Job | Runner | Result |
+|---|---|---|
+| `version` | ubuntu-latest | `1.0.<run number>` — the version auto-increments on every commit |
+| `web` | ubuntu-latest | `dist/www` — a self-contained copy of the app, with `version.json` written and the service-worker cache/precache list regenerated |
+| `apk` | ubuntu-latest | `Prophet-Hub.apk` — Gradle 8.7 + AGP 8.5.2 + SDK 34, signed with the release key from the repository secrets |
+| `exe` | windows-latest | `Prophet-Hub-portable-x64.exe` — Electron 33 + electron-builder (portable, x64) |
+| `release` | ubuntu-latest | Tag `v1.0.<n>`, release notes, both files, SHA-256 checksums |
+
+Required repository secrets for APK signing (already configured for this repository):
+
+| Secret | Purpose |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Base64 of the `release.jks` keystore |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
+| `ANDROID_KEY_ALIAS` | Key alias (`prophethub`) |
+| `ANDROID_KEY_PASSWORD` | Key password |
+
+> Keep a backup of the keystore. Losing it means future APKs cannot be installed as updates over existing installs. Local copies live in the git-ignored `android/keystore/` folder when you generate one.
+
+### 13.2 Building locally (optional)
+
+```bash
+node scripts/build-dist.mjs --version=1.0.0 --build=1     # -> dist/www
+node scripts/prepare-android.mjs                          # -> android/app/src/main/assets/www
+node scripts/prepare-electron.mjs                         # -> electron/www + icon
+
+cd android && gradle assembleRelease -PappVersionName=1.0.0 -PappVersionCode=1
+# APK: android/app/build/outputs/apk/release/app-release.apk
+
+cd electron && npm install && npm run dist                # EXE in dist/electron/
+```
+
+Requirements: Node 20+, JDK 17, Android SDK 34 (for the APK), and nothing else for the EXE.
+
+### 13.3 Regenerating the PWA files (service worker, icons, version)
 
 The PWA files are generated. After editing `index.html` or content:
 
@@ -705,6 +826,8 @@ The PWA files are generated. After editing `index.html` or content:
    - injects/updates the manifest, icon and service-worker tags in the HTML pages.
 4. Upload the changed files (`index.html`, `sw.js`, `manifest.json`, `version.json`, icons, `offline.html`) to the host.
 5. Users receive the update through the service-worker lifecycle described in §11.
+
+The `scripts/build-dist.mjs` used by CI performs the version + service-worker parts of step 3 automatically for the APK/EXE bundles.
 
 The builder refuses to run in a server root that contains many unrelated projects unless forced; this protects other folders.
 
@@ -734,6 +857,8 @@ The `php/` folder is a separate, server-backed edition of the same idea.
 ## 15. Browser and device support
 
 - **Recommended:** current Chrome, Edge, Firefox and Safari (desktop and mobile).
+- **Android native build (APK):** Android **7.0 (API 24)** or newer, phone or tablet. It is a native WebView shell, so it works even where Chrome is outdated; arm64 and x86_64 devices are supported.
+- **Windows native build (EXE):** Windows **10 or 11, 64-bit**. Portable — no installation, no .NET/Java/WebView2 download needed (the Chromium runtime is inside the file).
 - **Installable PWA:** Chromium browsers on desktop/Android, Safari on iOS/iPadOS 16.4+.
 - **Required browser APIs:** local storage, `Intl` with Islamic calendar (fallback arithmetic exists), CSS custom properties, service workers for offline, Web Audio for Tasbih clicks, geolocation and device orientation (optional, permission-based), Web Share (optional), `env(safe-area-inset-*)` where available.
 - **Android:** Chrome/Edge/Samsung Internet install as a PWA; the same page also runs inside a native **APK/WebView** wrapper, where the install button hides itself and safe-area padding is applied for notched, edge-to-edge screens.
@@ -784,6 +909,12 @@ The `php/` folder is a separate, server-backed edition of the same idea.
 | First load feels slow | The service worker is precaching all 340 studio MP3s (~9.2 MB) | Wait for the first install/update to finish; later launches are instant |
 | Tasbih dropdown shows a “★” item | A name, dua or durood was loaded via “تسبیح میں پڑھیں” | Expected; it keeps the selector in sync with the Arabic text |
 | Studio audio plays but Quran does not | Quran recitation streams from a CDN | Connect to the internet, or choose a short Surah that has a bundled clip |
+| APK will not install ("App not installed") | An older build signed with a different key is already installed, or the file was truncated | Uninstall the previous copy once, then install the new APK; re-download if the file size looks wrong |
+| APK opens without the status bar / navigation bar | Immersive full-screen mode (by design) | Swipe from the top or bottom edge to peek at the system bars |
+| EXE shows "Windows protected your PC" | The build is not code-signed (certificates are paid) | **More info → Run anyway**; compare the SHA-256 with the release notes |
+| EXE does not open / nothing happens | Antivirus quarantined it, or Windows is 32-bit/older than 10 | Restore it from quarantine, or use the live PWA in a browser instead |
+| Backup or CSV file not found after clicking download | Android WebView cannot download `blob:` files directly | The APK handles this: the file is written to the **Downloads** folder and a toast shows the path |
+| App looks different from the live website | The APK/EXE are built from the commit you downloaded | Grab the newest release — every commit publishes a new version |
 
 ---
 
@@ -844,7 +975,7 @@ A: In the `<head>` of `index.html` (title, description, keywords, canonical, Ope
 **App concept, content curation and development:** Yasin Ullah — Bannu Software Solutions, Pakistan.
 **Contact:** WhatsApp **0336-1593533**
 
-**Libraries and services:** Adhan (prayer times, bundled), Leaflet + OpenStreetMap (map), OpenStreetMap Nominatim (city search), Google Fonts (Amiri, Noto Naskh Arabic, Inter), everyayah.com (Quran recitation audio), Bootstrap 5 (PHP edition only).
+**Libraries and services:** Adhan (prayer times, bundled), Leaflet + OpenStreetMap (map), d3 / d3-flextree / d3-org-chart (family tree), Amiri / Noto Naskh Arabic / Inter fonts (bundled), OpenStreetMap Nominatim (optional online city search), everyayah.com (optional Quran recitation audio), Bootstrap 5 (PHP edition only). The Android build uses AndroidX WebKit; the Windows build uses Electron.
 
 **Acknowledgements:** the classical Seerah, Hadith and Dua sources listed in the app's bibliography.
 
@@ -861,6 +992,29 @@ A: In the `<head>` of `index.html` (title, description, keywords, canonical, Ope
 **سیدنا محمد ﷺ اسلامی مرکز** ایک مکمل، خودمختار اور آف لائن چلنے والی اسلامی ویب ایپلیکیشن ہے۔ اس کا مرکز حضرت محمد ﷺ کی ذاتِ مبارکہ، آپ کی سیرت، ذکر و اذکار، قرآنی آیات، احادیث، دعائیں، اسمائے حسنیٰ، اوقاتِ نماز، قبلہ، ہجری کیلنڈر اور سیرت کوئز ہیں۔
 
 یہ ایپ کسی اسکول، مدرسے یا ادارے کا انتظامی نظام نہیں ہے۔ اس کے بنیادی ورژن میں **نہ کوئی اکاؤنٹ ہے، نہ صارف کے اختیارات (Roles)، اور نہ کوئی سرور**۔ یہ ایک ذاتی اور خاندانی عبادت و معلوماتی ایپ ہے جو جس ڈیوائس پر چلائی جائے، اس پر ہی اپنی ترتیبات محفوظ رکھتی ہے۔ اگر کسی ادارے کو مرکزی نظام، اکاؤنٹس اور ایڈمن پینل درکار ہو تو `php/` والا الگ ورژن موجود ہے (تفصیل 20.14 میں)۔
+
+### 20.1.1 اے پی کے (APK) اور ونڈوز ایگزیکیوٹیبل (EXE) ڈاؤن لوڈ
+
+یہ ایپ اب **براہِ راست موبائل اور کمپیوٹر پر انسٹال** کی جا سکتی ہے۔ دونوں فائلیں **مکمل آف لائن** چلتی ہیں — ڈاؤن لوڈ کے بعد انٹرنیٹ کی کوئی ضرورت نہیں رہتی۔
+
+| پلیٹ فارم | ڈاؤن لوڈ لنک | نوٹ |
+|---|---|---|
+| **اینڈرائیڈ 7.0 یا نیا** | **[⬇ Prophet-Hub.apk](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk)** | فل اسکرین، مکمل آف لائن؛ 340 آڈیو کلپس اے پی کے کے اندر موجود ہیں۔ |
+| **ونڈوز 10/11 (64-bit)** | **[⬇ Prophet-Hub-portable-x64.exe](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub-portable-x64.exe)** | پورٹیبل: کچھ انسٹال نہیں ہوتا، ایڈمن اجازت کی ضرورت نہیں، USB میں بھی رکھا جا سکتا ہے۔ |
+
+**اینڈرائیڈ پر انسٹال کرنے کا طریقہ:**
+1. اوپر دیے گئے لنک سے اے پی کے فائل ڈاؤن لوڈ کریں۔
+2. فائل کو کھولیں؛ اینڈرائیڈ پوچھے گا کہ اس براؤزر/فائل مینیجر سے تنصیب کی اجازت دیں — اجازت دیں۔
+3. **Install** دبائیں، پھر **Open**۔ ایپ فل اسکرین کھلے گی (سسٹم بارز چھپے ہوں گے؛ دیکھنے کے لیے کنارے سے سوائپ کریں)۔
+4. نماز کے اوقات اور قبلہ کے لیے لوکیشن کی اجازت اختیارِی ہے — آپ 70 پہلے سے شامل شہروں میں سے بھی انتخاب کر سکتے ہیں۔
+
+**ونڈوز پر چلانے کا طریقہ:**
+1. EXE فائل ڈاؤن لوڈ کریں اور ڈبل کلک کر کے چلائیں — کچھ انسٹال نہیں ہوتا۔
+2. **F11** سے فل اسکرین اور **Esc** سے فل اسکرین سے باہر آئیں۔
+
+> ونڈوز اسمارٹ اسکرین (SmartScreen) ایک وارننگ دکھا سکتا ہے کیونکہ EXE پر تجارتی ڈیجیٹل دستخط (code signing) نہیں — **More info → Run anyway** منتخب کریں۔ ہر بلڈ اسی ریپازیٹری کے سورس سے GitHub Actions کے ذریعے بنتی ہے اور ہر ریلیز میں SHA-256 چیک سم موجود ہوتا ہے۔
+
+**نئی ورژن:** آپ کی ہر commit پر GitHub Actions خودکار طور پر نیا ورژن (`v1.0.<build number>`) بنا کر ریلیز کر دیتا ہے۔ تمام پرانے ورژن یہاں دیکھیں: <https://github.com/yasinULLAH/prophet-birth/releases>
 
 ### 20.2 بنیادی اصول
 

@@ -1,0 +1,5 @@
+// Root Gradle build for the Prophet Hub Android wrapper.
+// AGP 8.5.2 -> Gradle 8.7+ (the release workflow installs Gradle 8.7).
+plugins {
+    id "com.android.application" version "8.5.2" apply false
+}

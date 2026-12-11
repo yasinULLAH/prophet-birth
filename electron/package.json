@@ -1,0 +1,53 @@
+{
+  "name": "prophet-hub-desktop",
+  "productName": "Prophet Hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prophet Muhammad (PBUH) Islamic Hub - full-screen offline desktop edition",
+  "main": "main.js",
+    "author": {
+        "name": "Yasin Ullah",
+        "email": "yasinullah@users.noreply.github.com"
+    },
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.yasinullah.prophethub",
+    "productName": "Prophet Hub",
+    "copyright": "Copyright (c) 2026 Yasin Ullah - All rights reserved",
+    "directories": {
+      "output": "../dist/electron",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "Prophet-Hub-portable-x64.${ext}",
+      "legalTrademarks": "Prophet Hub"
+    },
+    "portable": {
+      "requestExecutionLevel": "user",
+      "unpackDirName": "ProphetHub"
+    }
+  }
+}

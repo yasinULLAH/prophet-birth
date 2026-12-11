@@ -1,0 +1,258 @@
+name: Build APK + Windows EXE and publish release
+
+# Every push to main builds a fresh, fully offline Android APK and a portable
+# Windows EXE, then publishes them in a new GitHub Release.
+# Nothing is built on your own computer - the runners do all the work.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  # ---------------------------------------------------------------- version
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.calc.outputs.version }}
+      build: ${{ steps.calc.outputs.build }}
+    steps:
+      - name: Calculate version
+        id: calc
+        run: |
+          BUILD="${GITHUB_RUN_NUMBER}"
+          VERSION="1.0.${BUILD}"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "### Building v$VERSION (build $BUILD)" >> "$GITHUB_STEP_SUMMARY"
+
+  # ------------------------------------------------------------ web bundle
+  web:
+    name: Web bundle
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Build self-contained web bundle
+        run: |
+          node scripts/build-dist.mjs \
+            --version=${{ needs.version.outputs.version }} \
+            --build=${{ needs.version.outputs.build }} \
+            --commit=${{ github.sha }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-bundle
+          path: dist/www
+          retention-days: 3
+
+  # -------------------------------------------------------------------- apk
+  apk:
+    name: Android APK
+    needs: [version, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-bundle
+          path: dist/www
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Point Gradle at the Android SDK
+        run: echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > android/local.properties
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+          cache-read-only: false
+
+      - name: Prepare Android assets
+        run: node scripts/prepare-android.mjs
+
+      - name: Restore signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::ANDROID_KEYSTORE_BASE64 secret is missing - the APK will be signed with a debug key."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace \
+            -PappVersionName=${{ needs.version.outputs.version }} \
+            -PappVersionCode=${{ needs.version.outputs.build }}
+
+      - name: Collect APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist/apk
+          # Stable asset name so the README links always point at the newest build:
+          #   https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk
+          APK_NAME="Prophet-Hub.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/apk/$APK_NAME"
+          APKSIGNER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/34.0.0/apksigner"
+          "$APKSIGNER" verify --print-certs "dist/apk/$APK_NAME" | head -5
+          ls -lh dist/apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: dist/apk/*.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  # -------------------------------------------------------------------- exe
+  exe:
+    name: Windows EXE
+    needs: [version, web]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-bundle
+          path: dist/www
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: electron/package-lock.json
+
+      - name: Prepare Electron assets
+        run: node scripts/prepare-electron.mjs
+
+      - name: Set version in electron/package.json
+        env:
+          APP_VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          node -e "const fs=require('fs');const p='electron/package.json';const j=JSON.parse(fs.readFileSync(p,'utf8'));j.version=process.env.APP_VERSION;fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n');"
+
+      - name: Install build dependencies
+        working-directory: electron
+        run: npm install --no-audit --no-fund
+
+      - name: Build portable EXE
+        working-directory: electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist
+
+      - name: Collect EXE
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/exe | Out-Null
+          Get-ChildItem dist/electron -Filter *.exe | ForEach-Object { Copy-Item $_.FullName dist/exe/ }
+          Get-ChildItem dist/exe | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: dist/exe/*.exe
+          if-no-files-found: error
+          retention-days: 3
+
+  # ---------------------------------------------------------------- release
+  release:
+    name: Publish release
+    needs: [version, apk, exe]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: dist/apk
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: exe
+          path: dist/exe
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Generate release notes
+        run: |
+          APK_FILE=$(ls dist/apk/*.apk | head -1)
+          EXE_FILE=$(ls dist/exe/*.exe | head -1)
+          node scripts/release-notes.mjs \
+            --version=${{ needs.version.outputs.version }} \
+            --build=${{ needs.version.outputs.build }} \
+            --commit=${{ github.sha }} \
+            --apk="$APK_FILE" \
+            --exe="$EXE_FILE" \
+            --out=release-notes.md
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes --cleanup-tag
+          fi
+          gh release create "$TAG" \
+            dist/apk/*.apk \
+            dist/exe/*.exe \
+            --title "Prophet Hub v${VERSION}" \
+            --notes-file release-notes.md \
+            --latest
+
+      - name: Summary
+        run: |
+          echo "### ✅ Released v${{ needs.version.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- APK: https://github.com/${{ github.repository }}/releases/download/v${{ needs.version.outputs.version }}/Prophet-Hub.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "- EXE: https://github.com/${{ github.repository }}/releases/download/v${{ needs.version.outputs.version }}/Prophet-Hub-portable-x64.exe" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Always-latest APK: https://github.com/${{ github.repository }}/releases/latest/download/Prophet-Hub.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Always-latest EXE: https://github.com/${{ github.repository }}/releases/latest/download/Prophet-Hub-portable-x64.exe" >> "$GITHUB_STEP_SUMMARY"
