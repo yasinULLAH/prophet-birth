@@ -47,13 +47,14 @@ Single-file app · 4 languages · 100% client-side · installable · works offli
 
 - exact elapsed-time counters for the birth and passing of the Prophet ﷺ,
 - a countdown to the next 12 Rabi' al-Awwal (Mawlid) and to the next anniversary of the passing,
-- a 24-event Seerah timeline, family and Shamail reference, quiz and bibliography,
-- daily prayer timings with 12 calculation methods, two Asr schools, 70 built-in cities, GPS, saved cities, a 30-day timetable and fasting/sunnah times,
+- a 24-event Seerah timeline, family and Shamail reference, daily Sunnahs & miracles library, quiz and bibliography,
+- daily prayer timings with 12 calculation methods, two Asr schools, 70 built-in cities, GPS, saved cities, a 30-day timetable, per-prayer minute offsets and fasting/sunnah times,
 - a Qibla compass, distance to the Kaaba and a live map,
-- a Hijri calendar, two-way Hijri/Gregorian converter and 12 recurring Islamic dates,
-- a digital Tasbih with presets and personal dhikr, 6 Durood, 16 Quran verses with recitation audio, 24 Hadith, 16 Masnoon Duas,
-- 99 Names of Allah and 50 Names of the Prophet ﷺ with flashcards,
-- bookmarks across every content type, four languages, themes, font scaling, backup/restore and full offline support.
+- a Hijri calendar, two-way Hijri/Gregorian converter, Hijri age calculator and 12 recurring Islamic dates,
+- a Zakat & Fitrana calculator with gold/silver Nisab, multi-currency support and saved inputs,
+- a digital Tasbih with presets, Tasbih-e-Fatimah mode, 7-day history, custom targets and personal dhikr, 6 Durood, 20 Quran verses with four reciters, 40 Hadith, 24 Masnoon Duas, 20 morning/evening/after-Salah/sleep Adhkar, and the Six Kalimas with Islamic basics,
+- 99 Names of Allah and 99 Names of the Prophet ﷺ with detail modals, pronunciation, flashcards and a study mode,
+- a daily Sunnah checklist, five-prayer tracker with 7-day strip and Qada counter, app-wide global search (Ctrl/Cmd+K), bookmarks across every content type, four languages, themes, font scaling, backup/restore and full offline support.
 
 The app is **not** a school system, a mosque management platform or a multi-user service. The root edition has **no login, no user roles and no server**: it is a personal/family devotional app that stores everything on the device it runs on. A separate optional PHP edition (see §14) adds accounts and an admin panel if a server deployment is required.
 
@@ -121,15 +122,16 @@ Then open `http://localhost:8080/`. The service worker registers on `localhost` 
 
 | Tab | Urdu label | Contents |
 |---|---|---|
-| **Home** | ہوم | Live counters, next Mawlid, next prayer, "on this day", daily Durood, Quran verse of the day, Hadith of the day |
-| **Seerah** | سیرت | Timeline · Family & Shamail · Quiz · Sources |
-| **Prayer** | نماز و قبلہ | Prayer times · Qibla · Hijri calendar & converter |
-| **Dhikr** | اذکار و حدیث | Tasbih & Durood · Quran verses · Hadith · Duas · My personal dhikr |
-| **Names** | اسمائے مبارکہ | 99 Names of Allah · 50 Names of the Prophet ﷺ |
+| **Home** | ہوم | Quick tools (Adhkar · Zakat · Kalimas · Sunnahs), live counters, next Mawlid, next prayer, "on this day", daily Sunnah checklist, daily Durood, Quran verse of the day, Hadith of the day |
+| **Seerah** | سیرت | Timeline · Family & Shamail · Sunnahs & Miracles · Quiz · Sources |
+| **Prayer** | نماز و قبلہ | Prayer times & tracker · Qibla · Hijri calendar & converter · Zakat calculator |
+| **Dhikr** | اذکار و حدیث | Tasbih & Durood · Morning/Evening Adhkar · Quran verses · Hadith · Duas · Six Kalimas & basics · My personal dhikr |
+| **Names** | اسمائے مبارکہ | 99 Names of Allah · 99 Names of the Prophet ﷺ |
 
-**Global controls** (top bar): language pill (UR/EN/AR/ID), theme toggle, bookmarks, settings.
-**Modals:** settings, Seerah event detail, bookmarks, flashcards, monthly prayer timetable, add/edit personal dhikr, confirmation.
+**Global controls** (top bar): install button (when available), global search, language pill (UR/EN/AR/ID), theme toggle, bookmarks, settings.
+**Modals:** global search, settings, Seerah event detail (with previous/next navigation), name detail, bookmarks, flashcards, monthly prayer timetable, add/edit personal dhikr, custom Tasbih target, confirmation.
 **Mobile navigation:** five icon buttons with the same five tabs.
+**Quick tools:** the Home page starts with four shortcuts — Adhkar progress, Zakat calculator, Six Kalimas, and Sunnahs & miracles.
 
 ---
 
@@ -191,7 +193,7 @@ The Home view is the daily dashboard.
 
 ### 5.2 Seerah
 
-Four sub-tabs.
+Five sub-tabs.
 
 #### a) Seerah timeline — 24 events
 Events span the pre-prophetic era, the Makkan period and the Madinan period, from the Year of the Elephant and birth through the first revelation, Hijrah, major battles, Hudaybiyyah, the conquest of Makkah, the Farewell Pilgrimage and the passing.
@@ -207,7 +209,7 @@ For each event the app stores:
 Controls:
 - **Search** matches title, description, dates and location in any stored language.
 - **Era filter pills**: All · Before Prophethood · Makkan period · Madinan period.
-- Tapping a card opens the **event detail modal** with all fields, a bookmark toggle and a share button.
+- Tapping a card opens the **event detail modal** with all fields, a bookmark toggle, a share button and **previous / next** buttons to step through the timeline without closing.
 - Bookmarked events show a ★ on the card and in the timeline.
 
 #### b) Family & Shamail — 4 reference panels
@@ -218,21 +220,29 @@ Controls:
 
 Each item is a label/value pair, translated into all four languages. This is a reference view only; nothing is editable or saved.
 
-#### c) Seerah quiz — 18 questions
-- Fixed sequence of 18 multiple-choice questions (4 options each) about the Seerah.
-- Question, options and explanation appear in the chosen language (Urdu/English/Arabic/Indonesian).
+#### c) Sunnahs & Miracles — 10 + 6 entries
+- Two filter pills: **Sunnahs** (10 everyday Prophetic practices) and **Miracles** (6 miracles of the Prophet ﷺ).
+- Each card shows a title, the practice/miracle description in four languages, and its source reference.
+- **Sunnahs** are grouped by daily life, social conduct and worship (waking, eating and drinking etiquette, sleeping, spreading Salam, visiting the sick, Miswak, Friday, Duha and the 12 Sunnah Rak'ahs, Monday/Thursday fasting).
+- **Miracles** cover the splitting of the moon, the night journey, the spring of water, the weeping trunk, the food blessing and other established signs.
+- This is a read-only reference section; nothing is stored or edited.
+
+#### d) Seerah quiz — 30-question bank, two modes
+- **Quick 10** mode draws 10 random questions; **Full 30** mode uses the complete bank of 30 questions (4 options each).
+- Question, options and explanation appear in the chosen language (Urdu/English/Arabic/Indonesian). The order is shuffled on every start.
 - Answering locks the options, highlights the correct answer, marks a wrong choice, and shows an explanation.
 - Progress bar, running score and **best score** are displayed; the best score is saved between sessions.
-- At the end: final score, percentage, best score, and **restart**. Reloading resets the current run but keeps the best score.
+- At the end: final score, percentage, best score, **restart**, and a **review of missed questions** with the correct answer and explanation.
+- Reloading resets the current run but keeps the best score.
 
-#### d) Sources & bibliography — 8 works
+#### e) Sources & bibliography — 8 works
 The Quran, Sahih al-Bukhari, Sahih Muslim, Ash-Shama'il al-Muhammadiyyah, Seerat Ibn Hisham, Ar-Raheeq Al-Makhtum, the four Sunan collections, and Hisn al-Muslim, each with a short description.
 
 ---
 
 ### 5.3 Prayer & Qibla
 
-Three sub-tabs: **Prayer times**, **Qibla**, **Hijri calendar & converter**.
+Four sub-tabs: **Prayer times**, **Qibla**, **Hijri calendar & converter**, **Zakat calculator**.
 
 #### a) Prayer times
 
@@ -252,13 +262,22 @@ Three sub-tabs: **Prayer times**, **Qibla**, **Hijri calendar & converter**.
 - **🔔 prayer alert toggle:** when enabled, if the app is open within ±5 seconds of a prayer time (excluding sunrise), it plays the soft alert tone (if Tasbih sound is on) and shows a "the time has come" toast once per prayer per day. This is an **in-app reminder only** — there are no background or push notifications.
 - **ماہانہ جدول** opens a **30-day timetable** (from today) with Gregorian date, Hijri date and all six times; today's row is highlighted. **پرنٹ / PDF** opens a print-ready window with the table and city heading.
 - **Share** shares today's times as text.
+- **Per-prayer offsets:** Settings → *Prayer time minute adjustment* lets each of the five prayers be shifted by −30 to +30 minutes to match the local mosque. Offsets apply to the displayed times, the next-prayer card, countdown, monthly table and tracker calculations.
 - **Live countdown**: "remaining to <next prayer>: HH:MM:SS", refreshed every second; after Isha it rolls over to tomorrow's Fajr.
 
 **Salah tracker**
 - Five toggle buttons (Fajr, Dhuhr, Asr, Maghrib, Isha) for today; each tap marks/unmarks the prayer.
 - Progress bar and "completed today: n/5", plus a percentage and date line.
+- **7-day strip:** the last seven days with each day's `n/5` count; tap any day to view or edit that date. Days with all five prayers are highlighted.
 - **Streak badge**: consecutive days on which all five prayers were marked (today counts if complete; otherwise the streak is measured up to yesterday).
 - Stored per date, so history accumulates.
+
+**Qada tracker**
+- A separate counter for missed prayers that still need to be made up: Fajr, Dhuhr, Asr, Maghrib, Isha and Witr.
+- **+ / −** steppers per prayer, a running total badge, and immediate saving. The counter never goes below zero and is included in the backup file.
+
+**Monthly timetable additions**
+- **CSV** exports the 30-day table for spreadsheets; **Print / PDF** opens the print-ready table.
 
 #### b) Qibla
 - **Bearing** to the Kaaba in degrees and cardinal direction, from the current coordinates (computed with the Adhan library).
@@ -279,45 +298,75 @@ Three sub-tabs: **Prayer times**, **Qibla**, **Hijri calendar & converter**.
 
 The 12 recurring dates are: Islamic New Year, Ashura, Mawlid, Isra & Mi'raj, Mid-Sha'ban, start of Ramadan, Badr, Conquest of Makkah, Laylat al-Qadr, Eid al-Fitr, Day of Arafah, Eid al-Adha.
 
+#### d) Hijri age calculator
+- Enter a Gregorian date of birth and tap **حساب کریں** to see the corresponding Hijri birth date, the age in Hijri (lunar) years/months/days, the solar age, and the next Hijri birthday with the days remaining.
+- Rejects empty or future dates with an error toast; the Hijri adjustment is applied.
+
+#### e) Zakat & Fitrana calculator
+- **Currency:** PKR, USD, SAR, AED, GBP, EUR, INR, IDR or BDT.
+- **Nisab basis:** silver (612.36 g / 52.5 tola) or gold (87.48 g / 7.5 tola); the threshold is calculated from the per-gram gold/silver rates entered.
+- **Assets:** cash and bank balance, gold grams, silver grams, investments/shares/savings, business stock and receivables, minus payable debts.
+- The summary shows total assets, deductible debts, net wealth, the Nisab threshold, eligibility, and the Zakat due at **2.5%**. Everything recalculates as you type and is saved on the device.
+- **Fitrana:** household members × per-person rate, with a running total.
+- **Share** sends a formatted Zakat summary; **Reset** restores the default inputs.
+
+> The calculator is an aid, not a fatwa. Nisab, haul (one lunar year) and which assets are zakatable should be confirmed with a qualified scholar.
+
 ---
 
 ### 5.4 Dhikr, Quran, Hadith & Duas
 
-Five sub-tabs: **Tasbih & Durood**, **Quran verses**, **Hadith**, **Duas**, **My personal dhikr**.
+Seven sub-tabs: **Tasbih & Durood**, **Morning & Evening Adhkar**, **Quran verses**, **Hadith**, **Duas**, **Six Kalimas & basics**, **My personal dhikr**.
 
 #### a) Digital Tasbih
 - Large tappable ring with a circular progress stroke, current count and target (`/ 33`, `/ 100`, or `∞`).
-- **8 presets**: Durood, SubhanAllah, Alhamdulillah, Allahu Akbar, Astaghfirullah, Tahlil, Tasbih & Hamd, Hawqala. Each preset carries its Arabic text, meaning and a default target.
-- **Target buttons**: 33, 99, 100, 313, ∞ (unlimited).
+- **8 presets**: Durood, SubhanAllah, Alhamdulillah, Allahu Akbar, Astaghfirullah, Tahlil, Tasbih & Hamd, Hawqala. Each preset carries its Arabic text, meaning and a default target. Personal dhikr appear in the same preset selector.
+- **Target buttons**: 33, 99, 100, 313, ∞ (unlimited), plus a **ہدف** button for any custom target from 0 to 100,000 (0 = unlimited).
+- **Tasbih-e-Fatimah mode (33×):** toggles the classic 33 SubhanAllah → 33 Alhamdulillah → 34 Allahu Akbar sequence, advancing automatically after each round.
 - **−1** decrements the current count; **ری سیٹ** resets only the current round after confirmation (today's and lifetime totals are preserved).
 - **Sound** toggle generates a soft click with the Web Audio API (no audio file); **vibration** toggle uses the device vibrator where supported.
 - **Spacebar** counts a dhikr when the Tasbih sub-tab is open and focus is not in a form field.
 - Reaching the target completes a **round**: count resets to 0, rounds increment, a success toast appears, and a distinctive tone/vibration plays.
-- Statistics: **today's total**, **completed rounds**, **lifetime total**. The "today" figure resets automatically at local midnight; rounds and lifetime persist.
+- Statistics: **today's total**, **completed rounds**, **lifetime total**, and a **7-day bar chart** of daily dhikr. The "today" figure resets automatically at local midnight; rounds, lifetime and the 7-day history persist.
 
-#### b) Durood collection — 6 authentic forms
+#### b) Morning, evening, after-Salah & sleep Adhkar — 20 entries
+- Four category pills: **Morning** (6), **Evening** (5), **After Salah** (5) and **Before Sleep** (4).
+- Each card shows the Arabic text, translation, source and a required repeat count (for example 3×, 7×, 33× or 34×).
+- Tap the counter button to advance; reaching the required repeat marks the card complete, plays the accent tone/vibration and shows a toast. Tapping a completed card resets that item.
+- A progress bar and `completed / total` line show the current category; the four Home quick-tool values show overall Adhkar completion.
+- **Reset** clears the current category's counts; **search** filters by text. Progress resets automatically at local midnight and is saved in the backup.
+
+#### c) Durood collection — 6 authentic forms
 Durood-e-Ibrahimi, the short Salawat, a concise daily Salawat, Salawat on the Unlettered Prophet, the Salawat for entering a mosque, and the Quranic command (33:56). Each entry shows Arabic, transliteration, translation, source, and three actions:
 - **تسبیح میں پڑھیں** loads that Durood's Arabic text into the Tasbih and returns to the top.
 - **کاپی** copies the text and source.
 - **شیئر** shares it.
 
-#### c) Quran verses — 16 selected verses
-Categories: **شانِ رسالت ﷺ** (6), **حفاظت و سکون** (4), **مختصر سورتیں** (6: Al-Fatiha, Al-Asr, Al-Kawthar, Al-Ikhlas, Al-Falaq, An-Nas).
+#### d) Quran verses — 20 selected verses
+Categories: **شانِ رسالت ﷺ** (7), **حفاظت و سکون** (5), **مختصر سورتیں** (8: Al-Fatiha, Al-Asr, Al-Kawthar, Al-Ikhlas, Al-Falaq, An-Nas, Al-Qadr, An-Nasr).
+- **Reciter selector:** Mishary Alafasy, Abdul Basit (Murattal), Mahmoud Al-Husary or Saad Al-Ghamdi. The choice is remembered.
 - Search across Arabic, transliteration, translation, reference and titles.
 - Each card: title, reference, Arabic, transliteration, translation, **▶/⏸ audio**, **★ bookmark**, **copy**, **share**.
-- Audio streams from everyayah.com and needs internet; failure shows a clear toast.
+- Audio streams from everyayah.com and needs internet; failure shows a clear toast. Verses with multiple ayahs play in sequence.
 
-#### d) Hadith library — 24 hadith
+#### e) Hadith library — 40 hadith
 Categories: Durood, Faith, Character, Worship, Mercy, Knowledge.
 - Search across Arabic, translations and sources.
 - Each card: Arabic, translation, explanatory note, source, **★ bookmark**, **copy**, **share**.
 - **بے ترتیب حدیث** shows one random hadith with a banner ("Showing a random Hadith") and a **تمام احادیث دکھائیں** button to return to the full filtered list.
 
-#### e) Masnoon Duas — 16 duas
-Categories: Daily, Morning & Evening, Travel & Home, Forgiveness & Well-being.
-- Search, bookmark, copy and share on every card; Arabic, transliteration, translation and source are all shown.
+#### f) Masnoon Duas — 24 duas
+Categories: Daily, Morning & Evening, Travel & Home, Forgiveness, Health & Well-being.
+- Search, bookmark, copy and share on every card; Arabic, transliteration, translation, source and a default Tasbih target are all shown.
+- Duas can be loaded directly into the Tasbih with their target.
 
-#### f) My personal dhikr
+#### g) Six Kalimas & Islamic basics
+Three filter pills:
+1. **Six Kalimas** — Tayyibah, Shahadah, Tamjid, Tawhid, Istighfar and Radd-ul-Kufr, each with Arabic, transliteration, translation, **pronunciation (🔊)**, copy and share.
+2. **Pillars & faith** — the Five Pillars of Islam and the Six Articles of Iman.
+3. **Wudu & Salah basics** — the steps of Wudu and a table of Sunnah/Fard/Sunnah-after/Witr Rak'ahs for each daily prayer.
+
+#### h) My personal dhikr
 - **+ نیا ذکر / دعا** opens a form: title (required, ≤120 characters), Arabic text (required, ≤1200), translation/note (optional, ≤1000), Tasbih target (0–10,000; 0 means unlimited).
 - Save creates a card; **ترمیم** edits it; **حذف** deletes after confirmation; **کاپی** copies it.
 - **تسبیح میں پڑھیں** loads the personal dhikr into the Tasbih with its target and switches to the Tasbih sub-tab.
@@ -331,13 +380,16 @@ Two sub-tabs.
 
 #### a) Asma-ul-Husna — 99 names
 Each card: number, Arabic, transliteration and meaning. Controls: **★ bookmark** and **copy**. Search matches Arabic, transliteration and meanings. **پسندیدہ** filters to bookmarked names only.
+- Tapping a card opens the **name detail modal** with the Arabic, transliteration, meaning in all four languages, **🔊 pronunciation**, **count in Tasbih**, bookmark and copy.
 
-#### b) Names & titles of the Prophet ﷺ — 50 names
-Same layout, search, bookmark, copy and favourites filter.
+#### b) Names & titles of the Prophet ﷺ — 99 names
+Same layout, search, bookmark, copy, detail modal and favourites filter.
 
 #### c) Flashcards (both lists)
 - **فلیش کارڈ** opens a modal with one name at a time, its Arabic, transliteration, meaning in the current language and a second-language meaning.
 - **پچھلا / اگلا** step through the list with wrap-around; **بے ترتیب** jumps to a random card; progress shows `n / total`.
+- **حفظ موڈ (study mode):** hides the meaning; tap the card to reveal it.
+- **🔊** pronounces the Arabic name; **← / →** arrow keys step through cards on desktop.
 
 ---
 
@@ -352,16 +404,19 @@ Open the gear icon in the top bar.
 | **Font size** | A− / A+ in 8% steps, default 100% | Scales the whole interface; clamped to 84%–132%; label shows the current percentage. |
 | **Hijri adjustment** | −2 … +2 | Shifts the calculated Hijri date for local moon-sighting differences; affects banner, calendar, upcoming dates and Mawlid target. |
 | **Clock format** | 12h / 24h | Changes all prayer and countdown clock displays. |
+| **Prayer minute offsets** | −30 … +30 per prayer | Shifts Fajr, Dhuhr, Asr, Maghrib and Isha to match the local mosque; affects every prayer display and calculation. |
 | **Custom dates** | Birth date, passing date (Gregorian) | Recalculates the Home counters; rejects empty/invalid dates and any birth date on or after the passing date. **ڈیفالٹ تاریخیں** restores 20 Apr 570 / 8 Jun 632. |
 | **Backup** | Download backup (JSON) | Downloads the full personal state as a dated JSON file. |
 | **Restore** | Choose a backup file | Validates that the file is a JSON object containing recognised keys, replaces the current state, reloads all views and shows a success/error toast. It **replaces**, it does not merge. |
-| **Reset all data** | Confirmation dialog | Deletes the saved state and restores factory defaults (settings, Tasbih, bookmarks, custom dhikr, saved cities, salah log, quiz best score). |
+| **Reset all data** | Confirmation dialog | Deletes the saved state and restores factory defaults (settings, Tasbih, bookmarks, custom dhikr, saved cities, salah log, Qada log, Adhkar progress, daily Sunnah checklist, Zakat inputs, quiz best score). |
 
 ---
 
 ### 5.7 Global behaviours
 
-- **Bookmarks:** six categories — Quran, Hadith, Dua, Seerah, Allah's names, Prophet's names. The top-bar bookmark button opens a combined list with type badges; the badge shows the total count; **✕** removes an item. The "پسندیدہ" filter for names uses the same bookmark data.
+- **Global search:** the top-bar search icon (or **Ctrl/Cmd + K**) opens a single search across Seerah events, Quran verses, Hadith, Duas, Allah's names, the Prophet's names and the Six Kalimas. Results carry a type badge; selecting one opens the matching module and item.
+- **Bookmarks:** six categories — Quran, Hadith, Dua, Seerah, Allah's names, Prophet's names. The top-bar bookmark button opens a combined list with type badges; the badge shows the total count; **⎘** copies an item and **✕** removes it. The "پسندیدہ" filter for names uses the same bookmark data.
+- **Speech:** the name detail, flashcard and Kalima cards use the browser's speech synthesis (where available) to pronounce the Arabic text.
 - **Share:** uses the Web Share API when available; otherwise the text is copied to the clipboard with a confirmation toast.
 - **Copy:** clipboard API with a legacy fallback; every copy shows a toast.
 - **Toasts:** short confirmations/errors in the bottom corner; success, error and neutral styles.
@@ -379,18 +434,26 @@ Open the gear icon in the top bar.
 |---|---|---|
 | Seerah timeline events | **24** | Before Prophethood / Makkah / Madinah, plus search |
 | Family & Shamail panels | **4** (13 items) | Lineage, children, wives, characteristics |
-| Seerah quiz | **18** questions | Fixed sequence, 4 options each |
+| Sunnahs library | **10** | Daily life / social conduct / worship, with sources |
+| Miracles library | **6** | With four-language descriptions and sources |
+| Seerah quiz | **30** questions | Quick 10 and Full 30 modes; 4 options each |
 | Sources & bibliography | **8** works | Reference list |
-| Quran verses | **16** | 3 categories, 4-language translations, audio |
-| Hadith | **24** | 6 categories, Arabic + translations + note + source |
-| Masnoon Duas | **16** | 4 categories |
+| Quran verses | **20** | 3 categories, 4-language translations, 4 reciters, audio |
+| Hadith | **40** | 6 categories, Arabic + translations + note + source |
+| Masnoon Duas | **24** | 5 categories |
 | Durood | **6** | With transliteration, translation, source |
-| Tasbih presets | **8** | Each with default target |
+| Morning/evening Adhkar | **20** | Morning · Evening · After Salah · Sleep |
+| Six Kalimas | **6** | With transliteration, translation, pronunciation |
+| Islamic basics | **5 pillars + 6 Iman + Wudu + Rak'ah table** | Reference content |
+| Tasbih presets | **8** (+ personal dhikr) | Each with default target; Fatimah mode |
 | Names of Allah | **99** | With transliteration and 4-language meanings |
-| Names of the Prophet ﷺ | **50** | With transliteration and 4-language meanings |
+| Names of the Prophet ﷺ | **99** | With transliteration and 4-language meanings |
 | Built-in cities | **70** | With coordinates, method and school |
 | Recurring Islamic dates | **12** | Hijri month/day based |
-| UI strings | **213** | Translated into 4 languages |
+| UI strings | **305** | Translated into 4 languages |
+| Daily Sunnah checklist | **6 habits** | Daily toggle list on Home |
+| Qada categories | **6** | Fajr, Dhuhr, Asr, Maghrib, Isha, Witr |
+| Zakat currencies | **9** | PKR, USD, SAR, AED, GBP, EUR, INR, IDR, BDT |
 | Default saved cities | **3** | Makkah, Madinah, Lahore |
 | Saved-city capacity | **12** | User-managed |
 | Personal dhikr capacity | **100** stored entries | User-created |
@@ -400,7 +463,11 @@ Open the gear icon in the top bar.
 
 ## 7. How the modules connect
 
-- **Settings → everything.** Language re-renders every view. Hijri adjustment shifts the banner, calendar, upcoming dates and Mawlid/death-anniversary countdowns. Clock format changes every time display. Theme and font scale apply globally. Custom birth/passing dates drive both Home counters.
+- **Settings → everything.** Language re-renders every view. Hijri adjustment shifts the banner, calendar, upcoming dates and Mawlid/death-anniversary countdowns. Clock format changes every time display. Theme and font scale apply globally. Custom birth/passing dates drive both Home counters. Per-prayer minute offsets shift the times used by the Home next-prayer card, countdown, monthly table and Adhan alert.
+- **Zakat inputs → backup and reset.** Zakat and Fitrana inputs are saved immediately and travel with the backup; "Reset all data" restores their defaults.
+- **Adhkar → Home quick tool.** Completing Adhkar updates the Home quick-tool progress (`completed / 20`).
+- **Daily Sunnahs → Home card.** The six-item checklist resets at local midnight and its badge/progress bar update on every tap.
+- **Global search → every module.** Search results jump straight into the Seerah event modal, Quran list, Hadith card, Dua card, name detail modal or Kalimas section.
 - **Prayer location → Prayer times, Qibla, monthly timetable, Home next-prayer card.** Changing city, method or school updates all of them at once. A saved city chip restores its own method/school.
 - **Tasbih ← Home Durood, Durood collection, personal dhikr.** The Home "+1" uses the Durood preset; "تسبیح میں پڑھیں" injects the chosen Arabic text and target into the Tasbih, which then counts it.
 - **Bookmarks ↔ content and the bookmark modal.** Starring anywhere updates the badge and the combined list instantly; removing from the modal un-stars the source card.
@@ -425,20 +492,27 @@ Open the gear icon in the top bar.
 | `prayerMethod` | `UmmAlQura` | 12 method IDs | Prayer times |
 | `madhab` | `Shafi` | `Hanafi`, `Shafi` | Asr time |
 | `prayerAlert` | `false` | true/false | In-app prayer reminder |
+| `prayerOffsets` | all `0` | −30 … +30 per prayer | Minute adjustment for displayed times |
+| `quranReciter` | `Alafasy_128kbps` | 4 reciter IDs | Quran audio source |
 | `savedCities` | Makkah, Madinah, Lahore | Max 12 | Quick location switch |
 | `customDhikr` | `[]` | Max 100 entries | Personal dhikr list |
-| `tasbih` | Durood, 100 target | Preset/count/target/totals/sound/vibration/custom text | Tasbih and Home |
-| `salahLog` | `{}` | Map of date → prayer keys | Tracker and streak |
+| `tasbih` | Durood, 100 target | Preset/count/target/totals/sound/vibration/custom text/Fatimah mode | Tasbih and Home |
+| `tasbihHistory` | `{}` | Map of date → daily count | 7-day dhikr chart |
+| `salahLog` | `{}` | Map of date → prayer keys | Tracker, 7-day strip and streak |
+| `qadaLog` | `{}` | Counts for 6 Qada prayers | Qada tracker |
+| `adhkarProgress` | `{date, counts}` | Per-Adhkar repeat progress | Adhkar module and Home quick tool |
+| `dailySunnahs` | `{date, done}` | 6 habit keys | Home daily Sunnah checklist |
+| `zakatData` | Defaults | Currency, Nisab, rates, assets, debts, Fitrana | Zakat calculator |
 | `bookmarks` | Empty arrays | Six arrays | Bookmarks and favourites |
-| `quizHighScore` | `0` | 0–18 | Quiz header/result |
+| `quizHighScore` | `0` | 0–30 | Quiz header/result |
 
 ---
 
 ## 9. Data, storage and privacy
 
 - **Storage:** all personal data lives in the browser's local storage under the key **`prophet_islamic_hub_data`**. It is per browser and per device. There is no server copy and no cloud sync.
-- **Included in the backup file:** birth/passing dates, theme, font scale, language, Hijri adjustment, clock format, city and coordinates, calculation method, school, prayer-alert flag, saved cities, personal dhikr, Tasbih state, salah log, all six bookmark lists, quiz best score, and an `exportedAt` timestamp. Legacy keys (`prophetMuhammadBirthDateGregorian`, `prophetMuhammadDeathDateGregorian`, `tasbihCount`, `prayerCalculationMethod`, `userLatitude`, `userLongitude`) are exported and accepted for compatibility with older data files.
-- **Import rules:** the file must be a JSON object (not an array) and must contain at least one recognised key. Values are sanitised: coordinates are range-checked, languages/themes/schools are whitelisted, arrays are capped (15 saved cities on import, 12 when saving; 100 personal dhikr), and invalid values fall back to defaults.
+- **Included in the backup file:** birth/passing dates, theme, font scale, language, Hijri adjustment, clock format, city and coordinates, calculation method, school, prayer-alert flag, prayer minute offsets, Quran reciter, saved cities, personal dhikr, Tasbih state (including Fatimah mode), Tasbih 7-day history, salah log, Qada log, Adhkar progress, daily Sunnah checklist, Zakat/Fitrana inputs, all six bookmark lists, quiz best score, and an `exportedAt` timestamp. Legacy keys (`prophetMuhammadBirthDateGregorian`, `prophetMuhammadDeathDateGregorian`, `tasbihCount`, `prayerCalculationMethod`, `userLatitude`, `userLongitude`) are exported and accepted for compatibility with older data files.
+- **Import rules:** the file must be a JSON object (not an array) and must contain at least one recognised key. Values are sanitised: coordinates are range-checked, languages/themes/schools/reciters are whitelisted, prayer offsets are clamped to ±30, date-keyed logs are validated, arrays are capped (15 saved cities on import, 12 when saving; 100 personal dhikr), and invalid values fall back to defaults.
 - **What never leaves the device:** your bookmarks, counts, prayer log, custom dhikr, saved cities, settings and quiz score. There is no analytics, no telemetry, no advertising SDK.
 - **Optional outbound requests:** OpenStreetMap Nominatim for online city search and reverse geocoding, OpenStreetMap tile servers for the map, everyayah.com for Quran audio, and Google Fonts for typography. These reveal the request (including IP) to those providers, as any website request does.
 - **Clearing browser data** (or resetting all data in Settings) removes personal state permanently unless a backup file exists. The service-worker cache is separate; clearing site data usually clears it too.
@@ -449,15 +523,16 @@ Open the gear icon in the top bar.
 
 | Feature | Offline? | Notes |
 |---|---|---|
-| All content (Seerah, Quran text, Hadith, Duas, Durood, Names) | ✅ | Embedded in the HTML |
+| All content (Seerah, Sunnahs & miracles, Quran text, Hadith, Duas, Durood, Adhkar, Kalimas, Names, Zakat tables) | ✅ | Embedded in the HTML |
 | Prayer times, Sunnah times, fasting times, monthly table | ✅ | Calculated on-device by the bundled Adhan library |
 | Qibla bearing and distance | ✅ | Computed from coordinates |
 | Hijri date, calendar, converter, upcoming dates | ✅ | Umm al-Qura where supported, tabular fallback |
-| Tasbih, personal dhikr, booksmarks, tracker, quiz, backup | ✅ | Local only |
+| Tasbih, personal dhikr, bookmarks, salah/Qada tracker, Adhkar, daily Sunnahs, Zakat inputs, quiz, backup | ✅ | Local only |
 | App shell after first load | ✅ | Service-worker precache |
 | Online city search / reverse geocoding | ❌ | Nominatim needs internet |
 | Map tiles | ❌ | Leaflet needs internet; compass still works |
-| Quran recitation audio | ❌ | Streamed from everyayah.com |
+| Quran recitation audio | ❌ | Streamed from everyayah.com; four reciters |
+| Arabic pronunciation (speech synthesis) | ⚠️ | Uses the device's installed voices; may be absent |
 | Google Fonts | ❌ (falls back) | System/Arabic fallback fonts are used |
 | Update check | ❌ | Periodic when online |
 
@@ -576,7 +651,7 @@ The `php/` folder is a separate, server-backed edition of the same idea.
 
 - **Prayer times are calculated, not observed.** They depend on the chosen method, Asr school, coordinates and the device clock. Always confirm with your local mosque or trusted calendar for congregational times, especially in high latitudes.
 - **Hijri dates are arithmetic/Umm al-Qura approximations.** Local moon sighting can differ by a day; use the ±2 adjustment. The app is not an official moon-sighting authority.
-- **Content is a curated selection, not an encyclopaedia.** 24 hadith, 16 duas, 16 verses, 24 Seerah events and 18 quiz questions are included. References are shown so readers can verify in the original sources.
+- **Content is a curated selection, not an encyclopaedia.** 40 hadith, 24 duas, 20 verses, 20 adhkar, 24 Seerah events, 10 Sunnahs, 6 miracles and a 30-question quiz bank are included. References are shown so readers can verify in the original sources.
 - **Translations and meanings** are presented for understanding; for rulings and worship details, consult qualified scholars.
 - **The quiz is educational**, not an assessment or certification.
 - **No push notifications.** The prayer alert works only while the app is open; closing the browser stops it.
@@ -603,13 +678,17 @@ The `php/` folder is a separate, server-backed edition of the same idea.
 | Font size stops changing | Reached the 84%–132% limit | Use **ڈیفالٹ** and adjust again |
 | Today's dhikr count reset | Local midnight rollover (by design) | Lifetime and rounds are preserved; this is expected |
 | Prayer alert did not fire | App was closed, sound off, or the exact second was missed | Keep the app open; enable Tasbih sound; use the countdown as the primary cue |
+| Prayer times off by a few minutes | Local mosque uses a slightly different convention | Settings → Prayer minute offsets, adjust that prayer by ± minutes |
+| Zakat shows zero | Net wealth is below Nisab, or rates are empty/zero | Enter current gold/silver rates and all assets; check the Nisab badge |
+| No pronunciation audio | Device has no Arabic speech voice installed | Install an Arabic voice in the OS settings, or use the written transliteration |
+| Adhkar counter reset | Local midnight rollover (by design) | This is expected; each new day starts fresh |
 
 ---
 
 ## 18. Developer FAQ
 
 **Q: Where is the app's data?**
-A: All content is in `index.html` (the `SEERAH_EVENTS`, `HADITHS`, `DUAS`, `DUROOD_LIST`, `TASBIH_PRESETS`, `ASMA_UL_HUSNA`, `PROPHET_NAMES`, `QURAN_VERSES`, `QUIZ_QUESTIONS`, `SOURCES_LIST`, `BUILTIN_CITIES`, `ISLAMIC_YEAR_EVENTS` arrays and the `I18N` object). Personal state is in local storage.
+A: All content is in `index.html` (the `SEERAH_EVENTS`, `SUNNAHS_LIST`, `MIRACLES_LIST`, `HADITHS`, `DUAS`, `DUROOD_LIST`, `TASBIH_PRESETS`, `ADHKAR_LIST`, `KALIMAS_LIST`, `ISLAM_BASICS`, `DAILY_SUNNAH_HABITS`, `ASMA_UL_HUSNA`, `PROPHET_NAMES`, `QURAN_VERSES`, `QUIZ_QUESTIONS`, `SOURCES_LIST`, `BUILTIN_CITIES`, `ISLAMIC_YEAR_EVENTS` arrays and the `I18N` object). Personal state is in local storage.
 
 **Q: How do I add a hadith, dua, verse, name or event?**
 A: Add an object to the matching array following the existing shape, include `id`, category, Arabic, translations and source, then rebuild the PWA files. IDs must be unique.
@@ -624,7 +703,10 @@ A: By day-of-year modulo the library length, so the same day shows the same item
 A: To remain a single portable file that works offline with no build step and minimal maintenance.
 
 **Q: How are prayer times computed?**
-A: The bundled Adhan library with the selected calculation method and Asr school, for the saved coordinates, recalculated on each render. Sunnah times come from Adhan's `SunnahTimes`.
+A: The bundled Adhan library with the selected calculation method and Asr school, for the saved coordinates, recalculated on each render. The per-prayer minute offsets from Settings are applied afterwards. Sunnah times come from Adhan's `SunnahTimes`.
+
+**Q: How is the Zakat calculation made?**
+A: Net wealth = cash + (gold grams × gold rate) + (silver grams × silver rate) + investments + business receivables − payable debts. Nisab is 612.36 g of silver or 87.48 g of gold at the entered rates; if net wealth reaches Nisab, Zakat due is 2.5%. Nothing is sent anywhere.
 
 **Q: How is the Hijri date computed?**
 A: `Intl.DateTimeFormat` with the `islamic-umalqura` calendar for years 1938–2075, with an arithmetic (tabular) fallback outside that range; the user adjustment is applied first.
@@ -697,13 +779,13 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 
 | ٹیب | اندر کیا ہے |
 |---|---|
-| **ہوم** | ہجری/عیسوی تاریخ، اگلا اسلامی دن، ولادت کا شمار، اگلی عید میلاد، وصال کا شمار، اگلی نماز، آج کا واقعہ، آج کا درود، آج کی آیت، آج کی حدیث |
-| **سیرت** | سیرت ٹائم لائن، اہلِ بیت و شمائل، سیرت کوئز، ماخذ و کتابیات |
-| **نماز و قبلہ** | اوقاتِ نماز، قبلہ نما، ہجری کیلنڈر و کنورٹر |
-| **اذکار و حدیث** | تسبیح و درود، قرآنی آیات، احادیث، مسنون دعائیں، میری ذاتی دعائیں |
-| **اسمائے مبارکہ** | اسمائے حسنیٰ (99)، اسمائے نبی ﷺ (50) |
+| **ہوم** | چار فوری اوزار (اذکار، زکوٰۃ، کلمے، سنتیں)، ہجری/عیسوی تاریخ، اگلا اسلامی دن، ولادت کا شمار، اگلی عید میلاد، وصال کا شمار، اگلی نماز، آج کا واقعہ، آج کی مسنون عبادات کی چیک لسٹ، آج کا درود، آج کی آیت، آج کی حدیث |
+| **سیرت** | سیرت ٹائم لائن، اہلِ بیت و شمائل، سنتیں اور معجزات، سیرت کوئز، ماخذ و کتابیات |
+| **نماز و قبلہ** | اوقاتِ نماز و ٹریکر، قبلہ نما، ہجری کیلنڈر و کنورٹر و ہجری عمر، زکوٰۃ کیلکولیٹر |
+| **اذکار و حدیث** | تسبیح و درود، صبح و شام اذکار، قرآنی آیات، احادیث، مسنون دعائیں، چھ کلمے و بنیادیات، میری ذاتی دعائیں |
+| **اسمائے مبارکہ** | اسمائے حسنیٰ (99)، اسمائے نبی ﷺ (99) |
 
-اوپر کی پٹی میں زبان (UR/EN/AR/ID)، تھیم، بک مارکس اور ترتیبات کے بٹن ہیں۔ موبائل پر نیچے پانچ آئیکن والی پٹی ہے۔
+اوپر کی پٹی میں انسٹال بٹن (جہاں دستیاب ہو)، مکمل تلاش، زبان (UR/EN/AR/ID)، تھیم، بک مارکس اور ترتیبات کے بٹن ہیں۔ موبائل پر نیچے پانچ آئیکن والی پٹی ہے۔
 
 ### 20.6 ہوم صفحہ
 
@@ -711,17 +793,20 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 - **ولادت کا شمار:** 12 ربیع الاول / 20 اپریل 570ء سے گزرا ہوا وقت سال، مہینے، دن، گھنٹے، منٹ، سیکنڈ میں، مسلسل چلتا رہتا ہے۔ نیچے کل دن، کل ماہ اور قمری سال بھی دکھائے جاتے ہیں۔ شیئر کا بٹن خلاصہ بھیجتا ہے۔
 - **اگلی عید میلاد النبی ﷺ:** اگلے 12 ربیع الاول تک ماہ، دن، گھنٹے، منٹ، سیکنڈ کا کاؤنٹ ڈاؤن، ساتھ ہجری اور عیسوی تاریخ۔ 12 ربیع الاول کو مبارکباد کا پیغام آ جاتا ہے۔
 - **وصال کا شمار:** 12 ربیع الاول 11 ہجری / 8 جون 632ء سے گزرا وقت۔ **"اگلی تاریخ"** دبانے پر وفات کی اگلی ہجری تاریخ (12 ربیع الاول) تک کا کاؤنٹ ڈاؤن کھلتا ہے۔
+- **فوری اوزار:** ہوم کے شروع میں چار بڑے بٹن — صبح و شام اذکار (کتنے مکمل ہوئے)، زکوٰۃ کیلکولیٹر، چھ کلمے و بنیادیات، اور سنتیں اور معجزات۔
 - **اگلی نماز:** شہر، اگلی نماز کا نام، وقت اور باقی وقت (`گھنٹہ:منٹ:سیکنڈ`)۔ ہر سیکنڈ تازہ ہوتا ہے۔ **سب دیکھیں** نماز کے صفحے پر لے جاتا ہے۔
 - **آج سیرت اور تاریخِ اسلام میں:** آج کی ہجری تاریخ سے میل کھانے والا واقعہ دکھاتا ہے۔ اگر آج کوئی واقعہ نہ ہو تو اگلا قریبی اسلامی دن اور باقی دن دکھاتا ہے۔
+- **آج کی مسنون عبادات اور اعمال:** چھ روزمرہ نیکیوں کی چیک لسٹ — صبح و شام اذکار، درود، تلاوت، صدقہ/مسکراہٹ، نوافل/وتر، اور باوضو سونا و استغفار۔ ہر ایک پر ٹیپ سے ✓ لگتا ہے، پیش رفت کی پٹی اور `0 / 6` بیج اپڈیٹ ہوتا ہے، اور رات بارہ بجے نئی فہرست آ جاتی ہے۔
 - **آج کا درود شریف:** درودِ ابراہیمی اور آج کی کل گنتی۔ **درود پڑھا (+1)** تسبیح کی گنتی بڑھاتا ہے۔ **مکمل تسبیح کھولیں** تسبیح کے صفحے پر لے جاتا ہے۔
-- **آج کی قرآنی آیت:** ہر دن ایک آیت (16 آیات میں سے، دن کے حساب سے)، عربی، تلفظ، ترجمہ، حوالہ۔ **▶/⏸** تلاوت چلاتا ہے (انٹرنیٹ ضروری)، **★** محفوظ کرتا ہے، شیئر اور مکمل فہرست کے بٹن موجود ہیں۔
+- **آج کی قرآنی آیت:** ہر دن ایک آیت (20 آیات میں سے، دن کے حساب سے)، عربی، تلفظ، ترجمہ، حوالہ۔ **▶/⏸** تلاوت چلاتا ہے (انٹرنیٹ ضروری)، **★** محفوظ کرتا ہے، شیئر اور مکمل فہرست کے بٹن موجود ہیں۔
 - **آج کی حدیثِ مبارکہ:** ہر دن ایک حدیث، عربی، ترجمہ، مختصر وضاحت اور ماخذ۔ محفوظ کرنے، شیئر کرنے اور تمام احادیث کھولنے کے بٹن۔
 
 ### 20.7 سیرت
 
 - **ٹائم لائن:** 24 اہم واقعات — قبل از نبوت، مکی دور اور مدنی دور۔ ہر واقعے کا عنوان چار زبانوں میں، ہجری اور عیسوی تاریخ، مقام، تفصیل، سبق (جہاں موجود ہو) اور ماخذ۔ تلاش تمام زبانوں کے متن، تاریخ اور مقام پر کام کرتی ہے۔ دور کے فلٹر بٹن الگ کرتے ہیں۔ کسی کارڈ پر ٹیپ کرنے سے تفصیلی ونڈو کھلتی ہے، جہاں سے محفوظ (★) اور شیئر کیا جا سکتا ہے۔
 - **اہلِ بیت و شمائل:** چار حصے — نسبِ مبارک و والدین، اولادِ اطہار، امہات المؤمنین، شمائلِ نبوی اور روزمرہ سنتیں۔ یہ معلوماتی حصہ ہے، اس میں تبدیلی محفوظ نہیں ہوتی۔
-- **سیرت کوئز:** 18 سوال، ہر ایک کے چار جواب۔ جواب دینے پر صحیح جواب نمایاں، غلط جواب نشان زد اور وضاحت ظاہر ہوتی ہے۔ سکور، بہترین سکور اور پیش رفت دکھائی جاتی ہے؛ بہترین سکور محفوظ رہتا ہے۔ آخر میں نتیجہ اور دوبارہ کھیلنے کا بٹن۔
+- **سنتیں اور معجزات:** دو فلٹر — **سنتیں** (10 روزمرہ نبوی سنتیں، ماخذ کے ساتھ) اور **معجزات** (6 معجزات)۔ ہر کارڈ پر عنوان، چار زبانوں میں تفصیل اور حوالہ؛ یہ صرف پڑھنے کا حصہ ہے۔
+- **سیرت کوئز:** 30 سوالوں کا ذخیرہ، دو طریقے — **فوری 10** (اتفاق سے 10 سوال) اور **مکمل 30**۔ ہر سوال کے چار جواب، ترتیب ہر بار بدلتی ہے۔ جواب دینے پر صحیح جواب نمایاں، غلط جواب نشان زد اور وضاحت ظاہر ہوتی ہے۔ سکور، بہترین سکور اور پیش رفت دکھائی جاتی ہے؛ بہترین سکور محفوظ رہتا ہے۔ آخر میں نتیجہ، فیصد، **غلط سوالوں کی دہرائی** (صحیح جواب و وضاحت کے ساتھ) اور دوبارہ کھیلنے کا بٹن۔
 - **ماخذ و کتابیات:** قرآن کریم، صحیح بخاری، صحیح مسلم، شمائل محمدیہ، سیرت ابن ہشام، الرحيق المختوم، سنن کی کتابیں اور حصن المسلم، ہر ایک کے مختصر تعارف کے ساتھ۔
 
 ### 20.8 نماز و قبلہ
@@ -731,11 +816,13 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 - **شہر محفوظ:** موجودہ شہر کو چپ کے طور پر محفوظ کرتا ہے۔ شروع میں مکہ، مدینہ اور لاہور محفوظ ہیں؛ زیادہ سے زیادہ 12 شہر۔ چپ پر ٹیپ سے شہر بدلیں، **×** سے ہٹائیں۔
 - **طریقہ حساب:** 12 طریقے — کراچی، مسلم ورلڈ لیگ، اُم القریٰ، ISNA، مصری، دبئی، کویت، قطر، سنگاپور، تہران، دیانت (ترکی)، موون سائٹنگ کمیٹی۔
 - **عصر کا مسلک:** حنفی یا شافعی/جمہور۔
+- **منٹ ایڈجسٹمنٹ:** ترتیبات میں ہر نماز کے لیے −30 سے +30 منٹ تک الگ ایڈجسٹمنٹ، تاکہ اوقات آپ کی مسجد سے میل کھائیں۔
 - **آج کے اوقات:** فجر، طلوعِ آفتاب، ظہر، عصر، مغرب، عشاء؛ موجودہ نماز نمایاں۔ ساتھ **سحری** (فجر تک) اور **افطار** (مغرب) اور **نصف شب** و **آخری تہائی** (تہجد)۔
 - **🔔 نماز الرٹ:** آن ہونے پر، ایپ کھلی ہونے کی صورت میں نماز کے وقت کے تقریباً 5 سیکنڈ کے اندر نرم آواز اور پیغام دیتا ہے (ایک نماز کے لیے ایک بار روزانہ)۔ یہ صرف ایپ کے کھلے ہونے پر کام کرتا ہے؛ کوئی پس منظر (Background) نوٹیفکیشن نہیں۔
-- **ماہانہ جدول:** آج سے 30 دن کا جدول — عیسوی تاریخ، ہجری تاریخ اور چھ اوقات، آج کی سطر نمایاں۔ **پرنٹ / PDF** پرنٹ کے لیے الگ صفحہ کھولتا ہے۔
+- **ماہانہ جدول:** آج سے 30 دن کا جدول — عیسوی تاریخ، ہجری تاریخ اور چھ اوقات، آج کی سطر نمایاں۔ **CSV** سے جدول اسپریڈ شیٹ میں محفوظ، **پرنٹ / PDF** سے صاف پرنٹ۔
 - **باقی وقت:** "باقی وقت برائے [نماز]: گھنٹہ:منٹ:سیکنڈ"؛ عشاء کے بعد اگلے دن فجر کا شمار۔ شیئر سے اوقات بھیجے جا سکتے ہیں۔
-- **روزانہ نماز ٹریکر:** پانچ نمازوں کے بٹن؛ ٹیپ کرنے پر نشان لگتا/ہٹتا ہے۔ پیش رفت کی پٹی، آج کی فیصد اور **مسلسل دن** کا بیج (جب پانچوں نمازیں مکمل ہوں)۔ تاریخ کے حساب سے محفوظ رہتا ہے۔
+- **روزانہ نماز ٹریکر:** پانچ نمازوں کے بٹن؛ ٹیپ کرنے پر نشان لگتا/ہٹتا ہے۔ پیش رفت کی پٹی، آج کی فیصد اور **مسلسل دن** کا بیج۔ نیچے **گزشتہ 7 دن کی پٹی** — کسی بھی دن پر ٹیپ کر کے اس تاریخ کا ریکارڈ دیکھیں یا بدلیں۔
+- **قضا نمازوں کا ریکارڈ:** فجر، ظہر، عصر، مغرب، عشاء اور وتر کے الگ شمار؛ **+ / −** سے بڑھائیں/گھٹائیں، کل تعداد کا بیج، اور فوراً محفوظ۔
 
 **قبلہ**
 - قبلہ کا زاویہ (ڈگری اور سمت) اور خانہ کعبہ سے فاصلہ (کلومیٹر)۔
@@ -746,30 +833,51 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 - مہینے کا گرڈ، ہجری دن کے ساتھ چھوٹی عیسوی تاریخ، آج کا دن نمایاں، اسلامی واقعات والے دنوں پر نقطہ۔ پچھلا/اگلا مہینہ اور **آج**۔
 - **کسی دن پر کلک** کرنے سے اس کی مکمل ہجری و عیسوی تاریخ اور واقعہ دکھتا ہے، اور دونوں کنورٹر فارم اسی تاریخ سے بھر جاتے ہیں۔
 - **عیسوی سے ہجری** اور **ہجری سے عیسوی** دونوں طرف تبدیل؛ غلط تاریخ پر پیغام۔
+- **ہجری عمر کیلکولیٹر:** عیسوی تاریخِ پیدائش درج کریں؛ مکمل ہجری تاریخِ پیدائش، ہجری (قمری) عمر، عیسوی عمر اور اگلی ہجری سالگرہ کے دن باقی دکھائے جاتے ہیں۔
 - **آنے والے اہم اسلامی ایام:** اگلے چھ دن، ہجری و عیسوی تاریخ اور باقی دنوں کے ساتھ۔
 - بارہ مستقل اسلامی تاریخیں: نیا اسلامی سال، عاشورہ، میلاد النبی ﷺ، معراج، شبِ براءت، رمضان کا آغاز، بدر، فتح مکہ، لیلۃ القدر، عید الفطر، یومِ عرفہ، عید الاضحیٰ۔
+
+**زکوٰۃ اور فطرانہ کیلکولیٹر**
+- **کرنسی:** PKR، USD، SAR، AED، GBP، EUR، INR، IDR یا BDT۔
+- **نصاب کی بنیاد:** چاندی (612.36 گرام / 52.5 تولہ) یا سونا (87.48 گرام / 7.5 تولہ)؛ نصاب آپ کے درج کردہ فی گرام نرخ سے حساب ہوتا ہے۔
+- **اموال:** نقد و بینک بیلنس، سونا (گرام)، چاندی (گرام)، سرمایہ کاری/شیئرز/بچت، تجارت کا سامان و وصولیاں، اور واجب الادا قرض (منہا)۔
+- خلاصہ: کل اموال، قرض، خالص مال، نصاب، اہلیت اور **2.5%** زکوٰۃ۔ ہر تبدیلی پر فوراً حساب اور ڈیوائس پر محفوظ۔
+- **صدقہ فطر:** افرادِ خانہ × فی کس شرح = کل فطرانہ۔
+- **شیئر** سے خلاصہ بھیجیں؛ **ری سیٹ** سے ڈیفالٹ اعداد واپس۔
+- یاد رکھیں: یہ حساب کتاب کا آلہ ہے، فتویٰ نہیں؛ نصاب، حول اور قابلِ زکوٰۃ اموال کی تفصیل علماء سے پوچھیں۔
 
 ### 20.9 اذکار، قرآن، حدیث اور دعائیں
 
 **ڈیجیٹل تسبیح**
 - بڑا دائرہ، گھومتی پیش رفت، موجودہ گنتی اور ہدف (`/ 33`، `/ 100` یا `∞`)۔
-- **آٹھ تسبیحیں (presets):** درود، سبحان اللہ، الحمد للہ، اللہ اکبر، استغفر اللہ، تہلیل، تسبیح و حمد، حوقلہ — ہر ایک کے ساتھ عربی متن، مطلب اور ڈیفالٹ ہدف۔
-- ہدف کے بٹن: 33، 99، 100، 313، ∞۔ **−1** گنتی کم کرتا ہے؛ **ری سیٹ** صرف موجودہ چکر صفر کرتا ہے (آج کا اور مجموعی شمار محفوظ)۔
+- **آٹھ تسبیحیں (presets):** درود، سبحان اللہ، الحمد للہ، اللہ اکبر، استغفر اللہ، تہلیل، تسبیح و حمد، حوقلہ — ہر ایک کے ساتھ عربی متن، مطلب اور ڈیفالٹ ہدف۔ آپ کی ذاتی دعائیں بھی اسی فہرست میں آ جاتی ہیں۔
+- ہدف کے بٹن: 33، 99، 100، 313، ∞، اور **ہدف** سے کوئی بھی عدد (0 سے 100,000؛ 0 = لامحدود)۔ **−1** گنتی کم کرتا ہے؛ **ری سیٹ** صرف موجودہ چکر صفر کرتا ہے (آج کا اور مجموعی شمار محفوظ)۔
+- **تسبیحِ فاطمہ (33×):** یہ بٹن 33 سبحان اللہ → 33 الحمد للہ → 34 اللہ اکبر کا خودکار چکر چلاتا ہے۔
 - **آواز** اور **وائبریشن** کے الگ الگ بٹن۔ تسبیح کے صفحے پر **Spacebar** بھی گنتی بڑھاتا ہے۔
 - ہدف پورا ہونے پر چکر مکمل: گنتی صفر، چکر +1، مبارکباد کا پیغام اور خاص آواز/وائبریشن۔
-- اعداد: **آج کا کل**، **چکر مکمل**، **مجموعی اذکار**۔ "آج کا" رات بارہ بجے خود صفر ہو جاتا ہے؛ باقی محفوظ رہتے ہیں۔
+- اعداد: **آج کا کل**، **چکر مکمل**، **مجموعی اذکار**، اور **گزشتہ 7 دنوں کے اذکار** کا نقشہ (بار چارٹ)۔ "آج کا" رات بارہ بجے خود صفر ہو جاتا ہے؛ باقی اور سات دن کی تاریخ محفوظ رہتی ہے۔
+
+**صبح و شام اذکار (20)**
+- چار گروہ: **صبح** (6)، **شام** (5)، **بعد از نماز** (5)، **سونے سے پہلے** (4)۔
+- ہر کارڈ پر عربی متن، ترجمہ، ماخذ اور مطلوبہ تکرار (مثلاً 3، 7، 33 یا 34 بار)۔
+- گنتی کے بٹن پر ٹیپ کریں؛ مطلوبہ تعداد پوری ہونے پر کارڈ مکمل، خاص آواز/کمپن اور پیغام۔ مکمل کارڈ دوبارہ ٹیپ کرنے سے اس کی گنتی صفر ہو جاتی ہے۔
+- پیش رفت کی پٹی اور `مکمل / کل` قطار؛ ہوم کے فوری اوزار پر مجموعی پیش رفت (0 / 20)۔
+- **ری سیٹ** موجودہ گروہ صفر کرتا ہے؛ **تلاش** سے ذکر ڈھونڈیں۔ رات بارہ بجے سب نئے دن کے لیے صفر ہو جاتا ہے اور بیک اپ میں شامل ہے۔
 
 **درود و صلوٰۃ شریف (6)**
 درودِ ابراہیمی، مختصر درود، روزانہ کا مختصر درود، نبیِ اُمّی پر درود، مسجد میں داخلے کا درود، اور قرآنی حکمِ درود (الاحزاب 56)۔ ہر ایک پر عربی، تلفظ، ترجمہ، ماخذ؛ اور تین بٹن: **تسبیح میں پڑھیں**، **کاپی**، **شیئر**۔
 
-**قرآنی آیات (16)**
-تین گروہ: شانِ رسالت ﷺ (6)، حفاظت و سکون (4)، مختصر سورتیں (6 — فاتحہ، عصر، کوثر، اخلاص، فلق، ناس)۔ تلاش، ہر آیت کے ساتھ عربی، تلفظ، ترجمہ، حوالہ، تلاوت (▶/⏸)، محفوظ (★)، کاپی اور شیئر۔ تلاوت انٹرنیٹ سے چلتی ہے۔
+**قرآنی آیات (20)**
+تین گروہ: شانِ رسالت ﷺ (7)، حفاظت و سکون (5)، مختصر سورتیں (8 — فاتحہ، عصر، کوثر، اخلاص، فلق، ناس، قدر، نصر)۔ **قاری** منتخب کریں: مشاری العفاسی، عبدالباسط، محمود الحصری یا سعد الغامدی (یاد رکھا جاتا ہے)۔ تلاش، ہر آیت کے ساتھ عربی، تلفظ، ترجمہ، حوالہ، تلاوت (▶/⏸)، محفوظ (★)، کاپی اور شیئر۔ تلاوت انٹرنیٹ سے چلتی ہے۔
 
-**احادیث (24)**
+**احادیث (40)**
 گروہ: درود، ایمان، اخلاق، عبادت، رحمت، علم۔ تلاش، عربی، ترجمہ، وضاحت، ماخذ، محفوظ، کاپی، شیئر۔ **بے ترتیب حدیث** ایک حدیث دکھاتا ہے اور **تمام احادیث دکھائیں** سے پوری فہرست واپس آ جاتی ہے۔
 
-**مسنون دعائیں (16)**
-گروہ: روزمرہ، صبح و شام، سفر و گھر، استغفار و عافیت۔ ہر دعا کے ساتھ عربی، تلفظ، ترجمہ، ماخذ، محفوظ، کاپی اور شیئر۔
+**مسنون دعائیں (24)**
+گروہ: روزمرہ، صبح و شام، سفر و گھر، استغفار، صحت و عافیت۔ ہر دعا کے ساتھ عربی، تلفظ، ترجمہ، ماخذ، ہدف، محفوظ، کاپی اور شیئر؛ دعا کو ہدف کے ساتھ تسبیح میں بھی کھولا جا سکتا ہے۔
+
+**چھ کلمے و بنیادیات**
+تین حصے: **چھ کلمے** (طیبہ، شہادت، تمجید، توحید، استغفار، ردِ کفر) — عربی، تلفظ، ترجمہ، **تلفظ سنیں (🔊)**، کاپی اور شیئر؛ **ارکانِ اسلام (5) و ایمان (6)**؛ اور **وضو کے مراحل** کے ساتھ ہر نماز کی سنت/فرض/بعد کی سنت/وتر رکعات کا جدول۔
 
 **میری ذاتی دعائیں**
 **+ نیا ذکر / دعا** سے فارم کھلیں: عنوان (لازمی، 120 حروف تک)، عربی متن (لازمی، 1200 تک)، ترجمہ یا نوٹ (اختیاری، 1000 تک)، تسبیح کا ہدف (0 سے 10,000؛ 0 کا مطلب لامحدود)۔ محفوظ کرنے پر کارڈ بن جاتا ہے؛ **ترمیم**، **حذف** (تصدیق کے بعد)، **کاپی** اور **تسبیح میں پڑھیں** موجود ہیں۔ ذاتی دعائیں ڈیوائس پر محفوظ اور بیک اپ میں شامل ہوتی ہیں۔ شروع میں یہ فہرست خالی ہوتی ہے۔
@@ -777,8 +885,9 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 ### 20.10 اسمائے مبارکہ
 
 - **اسمائے حسنیٰ (99):** ہر کارڈ پر نمبر، عربی، تلفظ اور مطلب۔ **★** محفوظ کرنے اور **⎘** کاپی کرنے کے بٹن۔ تلاش عربی، تلفظ اور معانی پر۔ **پسندیدہ** صرف محفوظ نام دکھاتا ہے۔
-- **اسمائے نبی ﷺ (50):** وہی ترتیب، تلاش، محفوظ، کاپی اور پسندیدہ فلٹر۔
-- **فلیش کارڈ:** ایک وقت میں ایک نام، عربی، تلفظ، موجودہ زبان میں مطلب اور دوسری زبان میں مطلب۔ **پچھلا / اگلا / بے ترتیب** اور پیش رفت۔
+- **اسمائے نبی ﷺ (99):** وہی ترتیب، تلاش، محفوظ، کاپی، تفصیلی ونڈو اور پسندیدہ فلٹر۔
+- **نام کی تفصیلی ونڈو:** کارڈ پر ٹیپ کریں — عربی، تلفظ، چار زبانوں میں مطلب، **🔊 تلفظ**، **تسبیح میں گنیں**، محفوظ اور کاپی۔
+- **فلیش کارڈ:** ایک وقت میں ایک نام، عربی، تلفظ، موجودہ زبان میں مطلب اور دوسری زبان میں مطلب۔ **پچھلا / اگلا / بے ترتیب**، پیش رفت، **🔊 تلفظ**، **حفظ موڈ** (مطلب چھپا رہے، کارڈ ٹیپ کرنے پر ظاہر ہو)، اور ڈیسک ٹاپ پر **← / →** تیر کے بٹن۔
 
 ### 20.11 ترتیبات اور ڈیٹا
 
@@ -789,14 +898,17 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 | فونٹ سائز | A− / A+ (8% قدم)، ڈیفالٹ 100% | پورا انٹرفیس چھوٹا/بڑا؛ 84% سے 132% کے درمیان |
 | ہجری ایڈجسٹمنٹ | −2 سے +2 | رویتِ ہلال کے فرق کے مطابق تاریخ؛ پٹی، کیلنڈر، آنے والے دن اور میلاد پر اثر |
 | وقت کا فارمیٹ | 12h / 24h | تمام اوقات اور کاؤنٹ ڈاؤن |
+| نماز کے منٹ | ہر نماز −30 سے +30 | اوقات کو مقامی مسجد کے مطابق درست کرنا؛ ہوم کارڈ، کاؤنٹ ڈاؤن، ماہانہ جدول اور الرٹ پر اثر |
 | تاریخیں | ولادت اور وصال (عیسوی) | ہوم کے شمار دوبارہ حساب؛ غلط یا الٹی تاریخیں مسترد؛ **ڈیفالٹ تاریخیں** اصل تاریخیں واپس |
 | بیک اپ | JSON فائل ڈاؤن لوڈ | پوری ذاتی حالت ایک فائل میں |
 | بحال کریں | بیک اپ فائل منتخب | درست فائل ہونے کی جانچ کے بعد حالت بدلتی ہے (ضم نہیں ہوتی)؛ کامیابی/ناکامی کا پیغام |
-| تمام ڈیٹا صاف کریں | تصدیق | ترتیبات، تسبیح، بک مارکس، ذاتی دعائیں، محفوظ شہر، نماز لاگ اور کوئز کا بہترین سکور — سب ڈیفالٹ |
+| تمام ڈیٹا صاف کریں | تصدیق | ترتیبات، تسبیح، بک مارکس، ذاتی دعائیں، محفوظ شہر، نماز لاگ، قضا لاگ، اذکار پیش رفت، روزمرہ سنتیں، زکوٰۃ کے اعداد اور کوئز کا بہترین سکور — سب ڈیفالٹ |
 
 ### 20.12 عالمی سلوک
 
-- **بک مارکس:** چھ قسمیں — قرآن، حدیث، دعا، سیرت، اسمائے اللہ، اسمائے نبی ﷺ۔ اوپر کے بٹن سے مشترکہ فہرست، بیج پر کل تعداد، **✕** سے ہٹانا۔ ناموں کا "پسندیدہ" فلٹر اسی ڈیٹا پر چلتا ہے۔
+- **مکمل تلاش:** اوپر کے تلاش کے نشان یا **Ctrl/Cmd + K** سے پوری ایپ میں ایک ساتھ تلاش — سیرت، قرآن، حدیث، دعائیں، اسمائے اللہ، اسمائے نبی ﷺ اور چھ کلمے۔ نتیجے پر ٹیپ کرنے سے متعلقہ صفحہ اور item کھل جاتا ہے۔
+- **بک مارکس:** چھ قسمیں — قرآن، حدیث، دعا، سیرت، اسمائے اللہ، اسمائے نبی ﷺ۔ اوپر کے بٹن سے مشترکہ فہرست، بیج پر کل تعداد، **⎘** سے کاپی اور **✕** سے ہٹانا۔ ناموں کا "پسندیدہ" فلٹر اسی ڈیٹا پر چلتا ہے۔
+- **تلفظ:** نام کی تفصیل، فلیش کارڈ اور کلمے کے کارڈ براؤزر کی آواز (speech synthesis) سے عربی تلفظ سناتے ہیں، جہاں دستیاب ہو۔
 - **شیئر:** ڈیوائس کی شیئر سہولت، ورنہ متن کاپی اور پیغام۔
 - **کاپی:** ہر کاپی پر تصدیقی پیغام۔
 - **ونڈوز:** ✕، باہر ٹیپ یا Escape سے بند؛ کھلی ونڈو میں صفحہ سکرو نہیں ہوتا۔
@@ -811,18 +923,25 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 |---|---|
 | سیرت کے واقعات | 24 |
 | اہلِ بیت و شمائل کے حصے | 4 (13 معلومات) |
-| سیرت کوئز | 18 سوال |
+| سنتیں | 10 |
+| معجزات | 6 |
+| سیرت کوئز | 30 سوال (فوری 10 / مکمل 30) |
 | ماخذ و کتابیات | 8 |
-| قرآنی آیات | 16 |
-| احادیث | 24 |
-| مسنون دعائیں | 16 |
+| قرآنی آیات | 20 (4 قاری) |
+| احادیث | 40 |
+| مسنون دعائیں | 24 |
+| صبح و شام اذکار | 20 |
+| چھ کلمے | 6 (+ 5 ارکانِ اسلام، 6 ایمان، وضو و رکعات) |
 | درود | 6 |
-| تسبیح کے presets | 8 |
+| تسبیح کے presets | 8 (+ ذاتی دعائیں) |
 | اسمائے حسنیٰ | 99 |
-| اسمائے نبی ﷺ | 50 |
+| اسمائے نبی ﷺ | 99 |
 | بلٹ اِن شہر | 70 |
 | اسلامی تاریخیں | 12 |
-| انٹرفیس کے متن | 213 (چار زبانوں میں) |
+| انٹرفیس کے متن | 305 (چار زبانوں میں) |
+| روزمرہ سنتوں کی چیک لسٹ | 6 |
+| قضا کی اقسام | 6 (فجر، ظہر، عصر، مغرب، عشاء، وتر) |
+| زکوٰۃ کی کرنسیاں | 9 |
 | ڈیفالٹ محفوظ شہر | 3 (مکہ، مدینہ، لاہور) |
 | محفوظ شہروں کی حد | 12 |
 | ذاتی دعاؤں کی حد | 100 |
@@ -843,7 +962,7 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 
 ### 20.15 آف لائن اور انٹرنیٹ
 
-- **آف لائن:** تمام مواد، نماز کے اوقات، سحری/افطار، نصف شب و تہجد، قبلہ کا زاویہ و فاصلہ، ہجری تاریخ، کیلنڈر، کنورٹر، تسبیح، ذاتی دعائیں، بک مارکس، نماز ٹریکر، کوئز، بیک اپ — سب آف لائن۔ ایک بار کھلنے کے بعد ایپ کا ڈھانچہ بھی محفوظ ہو جاتا ہے۔
+- **آف لائن:** تمام مواد، نماز کے اوقات، سحری/افطار، نصف شب و تہجد، قبلہ کا زاویہ و فاصلہ، ہجری تاریخ، کیلنڈر، کنورٹر، ہجری عمر، زکوٰۃ کا حساب، تسبیح، اذکار، ذاتی دعائیں، بک مارکس، نماز و قضا ٹریکر، روزمرہ سنتیں، کوئز، بیک اپ — سب آف لائن۔ ایک بار کھلنے کے بعد ایپ کا ڈھانچہ بھی محفوظ ہو جاتا ہے۔
 - **انٹرنیٹ درکار:** شہر کی آن لائن تلاش، GPS سے شہر کا نام، نقشے کی ٹائلیں، قرآنی تلاوت، گوگل فونٹ (ورنہ متبادل فونٹ)، اور اپ ڈیٹ کی جانچ۔
 - نماز کا حساب کتاب کرنے والی لائبریری ایپ کے ساتھ محفوظ ہے، اس لیے نماز کے اوقات کبھی انٹرنیٹ پر منحصر نہیں۔
 
@@ -858,7 +977,8 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 
 ### 20.17 درستیاں، حدود اور ذمہ داری
 
-- نماز کے اوقات **حساب شدہ** ہیں، مشاہدہ شدہ نہیں؛ طریقہ، مسلک، مقام اور ڈیوائس کے وقت پر منحصر ہیں۔ جماعت کے اوقات کے لیے اپنی مسجد یا مستند کیلنڈر سے تصدیق کریں۔
+- نماز کے اوقات **حساب شدہ** ہیں، مشاہدہ شدہ نہیں؛ طریقہ، مسلک، مقام اور ڈیوائس کے وقت پر منحصر ہیں۔ جماعت کے اوقات کے لیے اپنی مسجد یا مستند کیلنڈر سے تصدیق کریں؛ ضرورت ہو تو منٹ ایڈجسٹمنٹ استعمال کریں۔
+- **زکوٰۃ کیلکولیٹر ایک مددگار آلہ ہے، فتویٰ نہیں۔** نصاب، حول (ایک قمری سال) اور زکوٰۃ کے قابل اموال کی تفصیل کے لیے مستند علماء سے رجوع کریں۔
 - ہجری تاریخ اُم القریٰ/حسابی ہے؛ مقامی رویت ایک دن آگے پیچھے ہو سکتی ہے — ایڈجسٹمنٹ استعمال کریں۔ ایپ سرکاری رویتِ ہلال کا ذریعہ نہیں۔
 - مواد منتخب ہے، ہر چیز کا انسائیکلوپیڈیا نہیں؛ حوالے دیے گئے ہیں تاکہ اصل کتابوں میں تصدیق کی جا سکے۔
 - ترجمے سمجھنے کے لیے ہیں؛ احکام اور عبادات کی تفصیل کے لیے علماء سے رجوع کریں۔
@@ -885,6 +1005,10 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 | فونٹ مزید نہیں بڑھتا | حد (84%–132%) | **ڈیفالٹ** دبا کر دوبارہ بڑھائیں |
 | آج کی گنتی صفر | رات بارہ بجے کی تبدیلی (ارادے کے مطابق) | مجموعی اور چکر محفوظ ہیں؛ یہ معمول ہے |
 | نماز الرٹ نہیں بولا | ایپ بند تھی، آواز بند، یا وقت رہ گیا | ایپ کھلی رکھیں، آواز آن کریں، اور کاؤنٹ ڈاؤن کو بنیادی ذریعہ سمجھیں |
+| اوقات چند منٹ آگے پیچھے | مقامی مسجد کا معمول مختلف | ترتیبات → نماز کے منٹ ایڈجسٹمنٹ سے وہ نماز ± منٹ درست کریں |
+| زکوٰۃ صفر دکھاتی ہے | مال نصاب سے کم ہے یا سونے/چاندی کی قیمت خالی ہے | موجودہ نرخ اور تمام اموال درج کریں؛ نصاب کا بیج دیکھیں |
+| عربی تلفظ کی آواز نہیں | ڈیوائس میں عربی آواز نصب نہیں | سسٹم میں عربی voice نصب کریں، ورنہ تلفظ لکھا ہوا پڑھیں |
+| اذکار کی گنتی صفر | رات بارہ بجے کی تبدیلی (ارادے کے مطابق) | یہ معمول ہے؛ ہر نئے دن نئی گنتی |
 
 ### 20.19 رابطہ
 
