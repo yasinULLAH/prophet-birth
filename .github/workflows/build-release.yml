@@ -79,12 +79,16 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - uses: android-actions/setup-android@v3
+        with:
+          # The action's default list includes the removed "tools" package,
+          # which makes it fail on current SDK repositories.
+          packages: 'platform-tools'
 
       - name: Install Android SDK packages
         run: |
