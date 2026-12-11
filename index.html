@@ -6151,6 +6151,10 @@ const TASBIH_PRESETS = [
   { id:'hawqala', ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', ur:'نہ طاقت ہے نہ قوت مگر اللہ ہی کی توفیق سے', en:'There is no power nor might except with Allah', ind:'Tiada daya dan upaya melainkan dengan pertolongan Allah', target:33 }
 ];
 
+// Sentinel preset id for ad-hoc text loaded into the tasbih (a name, dua or durood)
+// so the preset dropdown always reflects what the big Arabic line is showing.
+const TASBIH_CUSTOM_ID = '__custom__';
+
 const FULL_AYAT_KURSI_AR = 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ';
 const FULL_AYAT_KURSI_TR = 'Allahu la ilaha illa Huwal-Hayyul-Qayyum, la ta\'khudhuhu sinatun wa la nawm, lahu ma fis-samawati wa ma fil-ard, man dhal-ladhi yashfa\'u \'indahu illa bi-idhnih, ya\'lamu ma bayna aydihim wa ma khalfahum, wa la yuhituna bi-shay\'in min \'ilmihi illa bima sha\', wasi\'a Kursiyyuhus-samawati wal-ard, wa la ya\'uduhu hifzuhuma wa Huwal-\'Aliyyul-\'Azim';
 const FULL_AYAT_KURSI_UR = 'اللہ کے سوا کوئی معبود نہیں، وہ ہمیشہ زندہ اور سب کو تھامنے والا ہے، نہ اسے اونگھ آتی ہے نہ نیند، آسمانوں اور زمین میں جو کچھ ہے اسی کا ہے، کون ہے جو اس کی اجازت کے بغیر اس کے ہاں سفارش کرے، وہ جانتا ہے جو ان کے آگے اور پیچھے ہے، اور وہ اس کے علم میں سے کسی چیز کا احاطہ نہیں کر سکتے مگر جتنا وہ چاہے، اس کی کرسی آسمانوں اور زمین پر حاوی ہے اور ان دونوں کی حفاظت اسے نہیں تھکاتی، اور وہ بلند و عظیم ہے۔';
@@ -7523,6 +7527,7 @@ const DEFAULT_STATE = {
     presetId: 'durood',
     customArabic: '',
     customMeaning: '',
+    customLabel: '',
     count: 0,
     target: 100,
     todayCount: 0,
@@ -7904,14 +7909,22 @@ function loadState() {
     if (parsed.tasbih && typeof parsed.tasbih === 'object') {
       const tp = parsed.tasbih;
       let pid = typeof tp.presetId === 'string' ? tp.presetId : 'durood';
-      if (!TASBIH_PRESETS.some(p => p.id === pid) && !state.customDhikr.some(c => c.id === pid)) {
+      const savedCustomArabic = typeof tp.customArabic === 'string' ? tp.customArabic : '';
+      const savedCustomMeaning = typeof tp.customMeaning === 'string' ? tp.customMeaning : '';
+      if (pid !== TASBIH_CUSTOM_ID && !TASBIH_PRESETS.some(p => p.id === pid) && !state.customDhikr.some(c => c.id === pid)) {
         const legacyMatch = TASBIH_PRESETS.find(p => p.ind === pid);
         pid = legacyMatch ? legacyMatch.id : 'durood';
       }
+      // Older saves kept ad-hoc text (name/dua/durood) under a built-in preset id,
+      // which made the dropdown disagree with the displayed Arabic. Normalise it.
+      if (pid !== TASBIH_CUSTOM_ID && !state.customDhikr.some(c => c.id === pid) && savedCustomArabic.trim()) {
+        pid = TASBIH_CUSTOM_ID;
+      }
       state.tasbih = {
         presetId: pid,
-        customArabic: typeof tp.customArabic === 'string' ? tp.customArabic : '',
-        customMeaning: typeof tp.customMeaning === 'string' ? tp.customMeaning : '',
+        customArabic: savedCustomArabic,
+        customMeaning: savedCustomMeaning,
+        customLabel: typeof tp.customLabel === 'string' && tp.customLabel ? tp.customLabel : (pid === TASBIH_CUSTOM_ID ? savedCustomMeaning : ''),
         count: sanitizeNonNegInt(tp.count, 0),
         target: sanitizeNonNegInt(tp.target, 100),
         todayCount: sanitizeNonNegInt(tp.todayCount, 0),
@@ -10675,13 +10688,17 @@ function renderTasbihHistory() {
 function renderTasbihUI() {
   ensureTasbihDate();
   const sel = document.getElementById('tasbihPresetSelect');
-  const builtinOpts = TASBIH_PRESETS.map(p => `<option value="${p.id}">${escapeHtml(p.ar)} — ${escapeHtml(getTranslatedText(p) || p.en)}</option>`).join('');
-  const customOpts = state.customDhikr.map(c => `<option value="${escapeHtml(c.id)}">★ ${escapeHtml(c.title)}</option>`).join('');
-  sel.innerHTML = builtinOpts + customOpts;
-
   const matchedPreset = TASBIH_PRESETS.find(p => p.id === state.tasbih.presetId);
   const matchedCustom = state.customDhikr.find(c => c.id === state.tasbih.presetId);
-  sel.value = matchedPreset ? matchedPreset.id : (matchedCustom ? matchedCustom.id : 'durood');
+  const isAdhocCustom = state.tasbih.presetId === TASBIH_CUSTOM_ID;
+  const builtinOpts = TASBIH_PRESETS.map(p => `<option value="${p.id}">${escapeHtml(p.ar)} — ${escapeHtml(getTranslatedText(p) || p.en)}</option>`).join('');
+  const customOpts = state.customDhikr.map(c => `<option value="${escapeHtml(c.id)}">★ ${escapeHtml(c.title)}</option>`).join('');
+  const adhocOpt = isAdhocCustom
+    ? `<option value="${TASBIH_CUSTOM_ID}">★ ${escapeHtml(state.tasbih.customLabel || state.tasbih.customMeaning || state.tasbih.customArabic)}</option>`
+    : '';
+  sel.innerHTML = builtinOpts + customOpts + adhocOpt;
+
+  sel.value = matchedPreset ? matchedPreset.id : (matchedCustom ? matchedCustom.id : (isAdhocCustom ? TASBIH_CUSTOM_ID : 'durood'));
 
   const active = matchedPreset || TASBIH_PRESETS[0];
   document.getElementById('tasbihActiveArabic').textContent = state.tasbih.customArabic || (matchedCustom ? matchedCustom.arabic : active.ar);
@@ -10729,6 +10746,7 @@ function tapTasbih() {
       state.tasbih.presetId = steps[nextStep];
       state.tasbih.customArabic = '';
       state.tasbih.customMeaning = '';
+      state.tasbih.customLabel = '';
       state.tasbih.target = targets[nextStep];
       showToast(nextStep === 0 ? t('fatimahCompleteToast') : t('roundComplete'), 'success');
     } else {
@@ -10750,6 +10768,7 @@ function toggleFatimahMode() {
     state.tasbih.presetId = 'subhanallah';
     state.tasbih.customArabic = '';
     state.tasbih.customMeaning = '';
+    state.tasbih.customLabel = '';
     state.tasbih.count = 0;
     state.tasbih.target = 33;
     showToast(t('fatimahOnToast'), 'success');
@@ -10782,6 +10801,7 @@ function incrementQuickDurood() {
   state.tasbih.presetId = 'durood';
   state.tasbih.customArabic = '';
   state.tasbih.customMeaning = '';
+  state.tasbih.customLabel = '';
   tapTasbih();
 }
 
@@ -10809,9 +10829,16 @@ function changeTasbihPreset() {
   const preset = TASBIH_PRESETS.find(p => p.id === id);
   const custom = state.customDhikr.find(c => c.id === id);
   state.tasbih.fatimahMode = false;
+  if (id === TASBIH_CUSTOM_ID) {
+    state.tasbih.presetId = TASBIH_CUSTOM_ID;
+    saveState();
+    renderTasbihUI();
+    return;
+  }
   state.tasbih.presetId = id;
   state.tasbih.customArabic = custom ? custom.arabic : '';
   state.tasbih.customMeaning = custom ? custom.title : '';
+  state.tasbih.customLabel = '';
   state.tasbih.count = 0;
   if (preset) state.tasbih.target = preset.target;
   else if (custom) state.tasbih.target = custom.target || 0;
@@ -10909,9 +10936,10 @@ function shareDurood(id) {
 function useDuroodInTasbih(id) {
   const d = DUROOD_LIST.find(x => x.id === id);
   state.tasbih.fatimahMode = false;
-  state.tasbih.presetId = 'durood';
+  state.tasbih.presetId = TASBIH_CUSTOM_ID;
   state.tasbih.customArabic = d ? d.ar : '';
   state.tasbih.customMeaning = d ? getLocField(d.title) : '';
+  state.tasbih.customLabel = d ? getLocField(d.title) : '';
   state.tasbih.count = 0;
   saveState();
   renderTasbihUI();
@@ -11377,8 +11405,10 @@ function useDuaInTasbih(id) {
   const d = DUAS.find(x => x.id === id);
   if (!d) return;
   state.tasbih.fatimahMode = false;
+  state.tasbih.presetId = TASBIH_CUSTOM_ID;
   state.tasbih.customArabic = d.ar;
   state.tasbih.customMeaning = getLocField(d.title);
+  state.tasbih.customLabel = getLocField(d.title);
   state.tasbih.target = d.target > 1 ? d.target : 33;
   state.tasbih.count = 0;
   saveState();
@@ -11482,6 +11512,7 @@ function confirmDeleteCustomDhikr(id) {
       state.tasbih.presetId = 'durood';
       state.tasbih.customArabic = '';
       state.tasbih.customMeaning = '';
+      state.tasbih.customLabel = '';
     }
     saveState();
     renderCustomDhikrList();
@@ -11503,6 +11534,7 @@ function useCustomDhikrInTasbih(id) {
   state.tasbih.presetId = item.id;
   state.tasbih.customArabic = item.arabic;
   state.tasbih.customMeaning = item.title;
+  state.tasbih.customLabel = '';
   state.tasbih.target = item.target || 0;
   state.tasbih.count = 0;
   saveState();
@@ -11603,14 +11635,37 @@ function speakName(type, idx) {
   if (it) speakArabic(it[0], { key: `name_${type}_${idx}`, translit: it[1], fallbackText: `${it[1]}: ${it[3]}`, studioFiles: [`${type}_${idx + 1}`] });
 }
 
+const ALLAH_VOCATIVE_OVERRIDES = {
+  'مَالِكُ الْمُلْكِ': 'يَا مَالِكَ الْمُلْكِ',
+  'ذُو الْجَلَالِ وَالْإِكْرَامِ': 'يَا ذَا الْجَلَالِ وَالْإِكْرَامِ'
+};
+
+function buildNameDhikr(type, it) {
+  const name = it[0];
+  if (type === 'allah') {
+    if (ALLAH_VOCATIVE_OVERRIDES[name]) return ALLAH_VOCATIVE_OVERRIDES[name];
+    // Drop the definite article. With sun letters the laam is assimilated, so
+    // its shadda sits on the following letter and must go too.
+    const rest = name.startsWith('ال') ? name.slice(2) : name;
+    const bare = rest.startsWith('\u0652')
+      ? rest.slice(1)
+      : rest.replace(/^(\S)([\u064B-\u0650]?)\u0651/, '$1$2');
+    return `يَا ${bare}`;
+  }
+  // Unvowelled so the salawat phrase never carries a wrong case ending.
+  return `صَلَّى اللَّهُ عَلَى ${name.replace(/[\u064B-\u0652]/g, '')}`;
+}
+
 function reciteNameInTasbih(type, idx) {
   const list = type === 'allah' ? ASMA_UL_HUSNA : PROPHET_NAMES;
   const it = list[idx];
   if (!it) return;
-  const dhikr = type === 'allah' ? `يَا ${it[0].replace(/^الْ?/, '')}` : `صَلَّى اللَّهُ عَلَى ${it[0]}`;
+  const dhikr = buildNameDhikr(type, it);
   state.tasbih.fatimahMode = false;
+  state.tasbih.presetId = TASBIH_CUSTOM_ID;
   state.tasbih.customArabic = dhikr;
   state.tasbih.customMeaning = `${it[1]} — ${getNameMeaning(it)}`;
+  state.tasbih.customLabel = it[1];
   state.tasbih.target = 100;
   state.tasbih.count = 0;
   saveState();
