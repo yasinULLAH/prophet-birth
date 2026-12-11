@@ -2828,8 +2828,158 @@ body.kbd-open .toast-stack {
     max-width: 100%;
   }
 }
+.scroll-rail-wrap {
+  position: relative;
+  --rail-fade-bg: var(--bg);
+  min-width: 0;
+  max-width: 100%;
+}
+.card .scroll-rail-wrap,
+.modal-sheet .scroll-rail-wrap,
+.ft-toolbar .scroll-rail-wrap {
+  --rail-fade-bg: var(--surface);
+}
+.scroll-rail-wrap.rail-subtabs {
+  margin-bottom: 14px;
+}
+.scroll-rail-wrap.rail-pills {
+  margin-bottom: 12px;
+}
+.scroll-rail-wrap.rail-chips,
+.scroll-rail-wrap.rail-table {
+  margin-bottom: 0;
+}
+.scroll-rail-wrap > .subtabs,
+.scroll-rail-wrap > .filter-pills,
+.scroll-rail-wrap > .ft-quick-chips {
+  margin-bottom: 0 !important;
+}
+.scroll-rail-wrap.has-overflow > .subtabs,
+.scroll-rail-wrap.has-overflow > .filter-pills,
+.scroll-rail-wrap.has-overflow > .ft-quick-chips {
+  padding-inline: 4px;
+}
+.scroll-rail-fade {
+  position: absolute;
+  top: 0;
+  bottom: 7px;
+  width: 34px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.scroll-rail-fade.left {
+  left: 0;
+  background: linear-gradient(to right, var(--rail-fade-bg) 22%, transparent 100%);
+}
+.scroll-rail-fade.right {
+  right: 0;
+  background: linear-gradient(to left, var(--rail-fade-bg) 22%, transparent 100%);
+}
+.scroll-rail-wrap.can-scroll-left > .scroll-rail-fade.left,
+.scroll-rail-wrap.can-scroll-right > .scroll-rail-fade.right {
+  opacity: 1;
+}
+.scroll-rail-cue {
+  position: absolute;
+  top: calc(50% - 4px);
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, background-color 0.15s ease;
+}
+[data-theme="dark"] .scroll-rail-cue {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.48);
+}
+.scroll-rail-cue:active {
+  background: var(--primary-soft);
+}
+.scroll-rail-cue.left {
+  left: 2px;
+}
+.scroll-rail-cue.right {
+  right: 2px;
+}
+.scroll-rail-wrap.rail-table > .scroll-rail-cue {
+  top: 18px;
+  transform: none;
+}
+.scroll-rail-wrap.rail-table > .scroll-rail-fade {
+  bottom: 6px;
+  width: 28px;
+}
+.scroll-rail-wrap.can-scroll-left > .scroll-rail-cue.left {
+  opacity: 0.94;
+  pointer-events: auto;
+  animation: railCueNudgeLeft 2.2s ease-in-out infinite;
+}
+.scroll-rail-wrap.can-scroll-right > .scroll-rail-cue.right {
+  opacity: 0.94;
+  pointer-events: auto;
+  animation: railCueNudgeRight 2.2s ease-in-out infinite;
+}
+.scroll-rail-wrap.rail-table.can-scroll-left > .scroll-rail-cue.left,
+.scroll-rail-wrap.rail-table.can-scroll-right > .scroll-rail-cue.right {
+  animation: none;
+}
+@keyframes railCueNudgeLeft {
+  0%, 100% { transform: translate(0, -50%); }
+  50% { transform: translate(-2px, -50%); }
+}
+@keyframes railCueNudgeRight {
+  0%, 100% { transform: translate(0, -50%); }
+  50% { transform: translate(2px, -50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-rail-wrap.can-scroll-left > .scroll-rail-cue.left,
+  .scroll-rail-wrap.can-scroll-right > .scroll-rail-cue.right {
+    animation: none;
+  }
+}
+.scroll-rail-bar {
+  display: none;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+  margin-top: 2px;
+  direction: ltr;
+}
+.scroll-rail-wrap.has-overflow > .scroll-rail-bar {
+  display: block;
+}
+.scroll-rail-thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 35%;
+  border-radius: 999px;
+  background: var(--primary);
+  opacity: 0.68;
+  transition: left 0.08s linear, width 0.16s ease, opacity 0.16s ease;
+}
+.scroll-rail-wrap.is-scrolling > .scroll-rail-bar > .scroll-rail-thumb {
+  opacity: 1;
+}
 @media print {
-  .safe-top-shield, .topbar, .bottom-nav, .modal-backdrop, .toast-stack, .btn, .icon-btn, .subtabs, .search-bar, .offline-banner {
+  .safe-top-shield, .topbar, .bottom-nav, .modal-backdrop, .toast-stack, .btn, .icon-btn, .subtabs, .search-bar, .offline-banner, .scroll-rail-cue, .scroll-rail-fade, .scroll-rail-bar {
     display: none !important;
   }
   body {
@@ -9606,6 +9756,7 @@ function openModal(id) {
   m.classList.add('open');
   document.body.style.overflow = 'hidden';
   showNavBars();
+  scheduleScrollRailsRefresh();
   if (!wasOpen && window.history && typeof window.history.pushState === 'function') {
     try {
       window.history.pushState({ modal: id }, '');
@@ -9800,6 +9951,154 @@ function initAutoHideNavBars() {
   window.addEventListener('scroll', onScroll, { passive: true });
 }
 
+const SCROLL_RAIL_SELECTOR = '.subtabs, .filter-pills, .ft-quick-chips, .schedule-table-wrap';
+let scrollRailsRaf = null;
+const scrollRailObserver = typeof ResizeObserver === 'function'
+  ? new ResizeObserver(entries => {
+      entries.forEach(entry => updateScrollRailState(entry.target));
+    })
+  : null;
+
+function getScrollRailKind(rail) {
+  if (rail.classList.contains('subtabs')) return 'rail-subtabs';
+  if (rail.classList.contains('filter-pills')) return 'rail-pills';
+  if (rail.classList.contains('ft-quick-chips')) return 'rail-chips';
+  return 'rail-table';
+}
+
+function wrapScrollRail(rail) {
+  if (!rail || !rail.parentNode || rail.dataset.railEnhanced === '1') return;
+  rail.dataset.railEnhanced = '1';
+  const wrap = document.createElement('div');
+  wrap.className = 'scroll-rail-wrap ' + getScrollRailKind(rail);
+  if (rail.style.marginTop) {
+    wrap.style.marginTop = rail.style.marginTop;
+    rail.style.marginTop = '';
+  }
+  if (rail.style.marginBottom) {
+    wrap.style.marginBottom = rail.style.marginBottom;
+    rail.style.marginBottom = '';
+  }
+  rail.parentNode.insertBefore(wrap, rail);
+  wrap.appendChild(rail);
+
+  const fadeL = document.createElement('div');
+  fadeL.className = 'scroll-rail-fade left';
+  fadeL.setAttribute('aria-hidden', 'true');
+  const fadeR = document.createElement('div');
+  fadeR.className = 'scroll-rail-fade right';
+  fadeR.setAttribute('aria-hidden', 'true');
+
+  const cueL = document.createElement('button');
+  cueL.type = 'button';
+  cueL.className = 'scroll-rail-cue left';
+  cueL.setAttribute('aria-label', 'Scroll left');
+  cueL.innerHTML = '‹';
+  cueL.addEventListener('click', e => {
+    e.stopPropagation();
+    scrollRailBy(rail, -1);
+  });
+
+  const cueR = document.createElement('button');
+  cueR.type = 'button';
+  cueR.className = 'scroll-rail-cue right';
+  cueR.setAttribute('aria-label', 'Scroll right');
+  cueR.innerHTML = '›';
+  cueR.addEventListener('click', e => {
+    e.stopPropagation();
+    scrollRailBy(rail, 1);
+  });
+
+  const bar = document.createElement('div');
+  bar.className = 'scroll-rail-bar';
+  bar.setAttribute('aria-hidden', 'true');
+  const thumb = document.createElement('div');
+  thumb.className = 'scroll-rail-thumb';
+  bar.appendChild(thumb);
+
+  wrap.appendChild(fadeL);
+  wrap.appendChild(fadeR);
+  wrap.appendChild(cueL);
+  wrap.appendChild(cueR);
+  wrap.appendChild(bar);
+
+  let scrollIdleTimer = null;
+  rail.addEventListener('scroll', () => {
+    wrap.classList.add('is-scrolling');
+    updateScrollRailState(rail);
+    clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = setTimeout(() => wrap.classList.remove('is-scrolling'), 220);
+  }, { passive: true });
+
+  if (scrollRailObserver) scrollRailObserver.observe(rail);
+  if (typeof MutationObserver === 'function') {
+    const mo = new MutationObserver(() => updateScrollRailState(rail));
+    mo.observe(rail, { childList: true });
+  }
+}
+
+function scrollRailBy(rail, dir) {
+  if (!rail) return;
+  const step = Math.max(120, Math.round(rail.clientWidth * 0.65));
+  try {
+    rail.scrollBy({ left: dir * step, behavior: 'smooth' });
+  } catch (e) {
+    rail.scrollLeft += dir * step;
+  }
+}
+
+function updateScrollRailState(rail) {
+  if (!rail) return;
+  const wrap = rail.parentElement;
+  if (!wrap || !wrap.classList.contains('scroll-rail-wrap')) return;
+  const rect = rail.getBoundingClientRect();
+  if (rect.width <= 1) return;
+  const kids = Array.from(rail.children).filter(el => el.nodeType === 1 && el.getBoundingClientRect().width > 0);
+  if (!kids.length) {
+    wrap.classList.remove('has-overflow', 'can-scroll-left', 'can-scroll-right');
+    return;
+  }
+  let minLeft = Infinity;
+  let maxRight = -Infinity;
+  for (let i = 0; i < kids.length; i++) {
+    const cr = kids[i].getBoundingClientRect();
+    if (cr.left < minLeft) minLeft = cr.left;
+    if (cr.right > maxRight) maxRight = cr.right;
+  }
+  const overflowLeft = Math.max(0, rect.left - minLeft);
+  const overflowRight = Math.max(0, maxRight - rect.right);
+  const totalOverflow = overflowLeft + overflowRight;
+  const hasOverflow = totalOverflow > 6;
+  wrap.classList.toggle('has-overflow', hasOverflow);
+  wrap.classList.toggle('can-scroll-left', hasOverflow && overflowLeft > 4);
+  wrap.classList.toggle('can-scroll-right', hasOverflow && overflowRight > 4);
+
+  const thumb = wrap.querySelector(':scope > .scroll-rail-bar > .scroll-rail-thumb');
+  if (thumb && hasOverflow) {
+    const contentW = Math.max(rect.width + totalOverflow, maxRight - minLeft);
+    const thumbPct = Math.max(18, Math.min(92, (rect.width / contentW) * 100));
+    const progress = totalOverflow > 0 ? Math.max(0, Math.min(1, overflowLeft / totalOverflow)) : 0;
+    const leftPct = progress * (100 - thumbPct);
+    thumb.style.width = thumbPct.toFixed(1) + '%';
+    thumb.style.left = leftPct.toFixed(1) + '%';
+  }
+}
+
+function refreshScrollRails() {
+  document.querySelectorAll(SCROLL_RAIL_SELECTOR).forEach(rail => {
+    wrapScrollRail(rail);
+    updateScrollRailState(rail);
+  });
+}
+
+function scheduleScrollRailsRefresh() {
+  if (scrollRailsRaf) cancelAnimationFrame(scrollRailsRaf);
+  scrollRailsRaf = requestAnimationFrame(() => {
+    scrollRailsRaf = null;
+    refreshScrollRails();
+  });
+}
+
 function switchTab(tab) {
   activeTab = tab;
   document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'view-' + tab));
@@ -9813,6 +10112,7 @@ function switchTab(tab) {
   if (tab === 'seerah' && activeFamilyMode === 'tree' && document.getElementById('seerah-family')?.classList.contains('active')) {
     setTimeout(() => ensureFamilyTreeVisible(), 90);
   }
+  scheduleScrollRailsRefresh();
 }
 
 function switchSubtab(group, sub) {
@@ -9845,6 +10145,7 @@ function switchSubtab(group, sub) {
   if (group === 'seerah' && sub === 'family' && activeFamilyMode === 'tree') {
     setTimeout(() => ensureFamilyTreeVisible(), 90);
   }
+  scheduleScrollRailsRefresh();
 }
 
 function updateBookmarkBadge() {
@@ -10980,6 +11281,7 @@ function syncFamilyViewModeUI() {
   if (compBtn) compBtn.classList.toggle('btn-soft', familyTreeCompact);
   const clrBtn = document.getElementById('ftClearHlBtn');
   if (clrBtn) clrBtn.style.display = familyTreeHighlightedId ? 'inline-flex' : 'none';
+  scheduleScrollRailsRefresh();
 }
 
 function setFamilyViewMode(mode) {
@@ -11726,6 +12028,7 @@ function renderQuiz() {
         ${reviewHtml}
       </div>
     `;
+    scheduleScrollRailsRefresh();
     return;
   }
 
@@ -11764,6 +12067,7 @@ function renderQuiz() {
       ` : ''}
     </div>
   `;
+  scheduleScrollRailsRefresh();
 }
 
 function answerQuiz(choice) {
@@ -12102,7 +12406,7 @@ function printMonthlySchedule() {
     window.print();
     return;
   }
-  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"/><title>${escapeHtml(title)}</title><style>body{font-family:system-ui,sans-serif;padding:20px;color:#0F172A}h2{margin:0 0 12px;color:#0F766E}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #CBD5E1;padding:6px 8px;text-align:center}th{background:#F1F5F9}</style></head><body><h2>${escapeHtml(title)}</h2>${tableHtml}</body></html>`);
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"/><title>${escapeHtml(title)}</title><style>body{font-family:system-ui,sans-serif;padding:20px;color:#0F172A}h2{margin:0 0 12px;color:#0F766E}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #CBD5E1;padding:6px 8px;text-align:center}th{background:#F1F5F9}.scroll-rail-cue,.scroll-rail-fade,.scroll-rail-bar{display:none!important}</style></head><body><h2>${escapeHtml(title)}</h2>${tableHtml}</body></html>`);
   win.document.close();
   win.focus();
   win.print();
@@ -13297,6 +13601,7 @@ function speakAdhkar(id) {
 function setKalimaSection(sec) {
   activeKalimaSection = sec;
   renderKalimasModule();
+  scheduleScrollRailsRefresh();
 }
 
 function renderKalimasModule() {
@@ -14536,6 +14841,7 @@ function renderStaticSections() {
   renderFamilyTreeChrome();
   if (activeFamilyMode === 'tree') renderFamilyTree(true);
   renderSunnahMiracles();
+  scheduleScrollRailsRefresh();
   renderSources();
   renderAdhkarFilters();
   renderQuranFilters();
@@ -14630,6 +14936,7 @@ window.addEventListener('online', updateOnlineBanner);
 window.addEventListener('offline', updateOnlineBanner);
 window.addEventListener('resize', () => {
   applySafeAreaFallbacks();
+  scheduleScrollRailsRefresh();
   if (activeFamilyMode === 'tree' && familyTreeChart) {
     clearTimeout(familyTreeResizeTimer);
     familyTreeResizeTimer = setTimeout(() => resizeFamilyTreeCanvas(), 140);
