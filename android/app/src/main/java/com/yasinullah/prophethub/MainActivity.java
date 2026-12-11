@@ -31,7 +31,6 @@ import androidx.webkit.WebViewAssetLoader;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Locale;
 
@@ -327,8 +326,13 @@ public class MainActivity extends Activity {
                 new WebViewAssetLoader.AssetsPathHandler(MainActivity.this);
 
         @Override
-        public WebResourceResponse handle(String path) throws java.io.IOException {
-            WebResourceResponse response = inner.handle(path);
+        public WebResourceResponse handle(String path) {
+            WebResourceResponse response;
+            try {
+                response = inner.handle(path);
+            } catch (Exception error) {
+                return null;
+            }
             if (response == null) return null;
 
             String lower = path.toLowerCase(Locale.ROOT);
