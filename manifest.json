@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Prophet Muhammad (صلی اللہ علیہ و سلم) Islamic Hub",
   "short_name": "Prophet ﷺ Hub",
-  "description": "A free, private, offline-first Islamic companion: Seerah timeline, prayer times, Qibla compass, Quran, Hadith, Duas, Adhkar, digital Tasbih, 99 Names, Hijri calendar and Zakat calculator.",
+  "description": "A free, private, offline-first Islamic companion: 50-event Seerah timeline, scholarly date opinions, 65 Hadiths, 58 unabridged Adhkar, 340 offline studio male Arabic audio MP3s, prayer times, Qibla compass, Quran, Duas, digital Tasbih, 99+99 Names, Hijri calendar and Zakat calculator.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

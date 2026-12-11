@@ -55,16 +55,17 @@ Single-file app · 4 languages · 100% client-side · installable · works offli
 
 **Prophet Muhammad ﷺ Islamic Hub** is a self-contained Islamic companion app. It brings together devotional, educational and practical tools in one place:
 
-- exact elapsed-time counters for the birth and passing of the Prophet ﷺ,
-- a countdown to the next 12 Rabi' al-Awwal (Mawlid) and to the next anniversary of the passing,
-- a 24-event Seerah timeline, family and Shamail reference, daily Sunnahs & miracles library, quiz and bibliography,
+- exact elapsed-time counters for the birth and passing of the Prophet ﷺ with a complete **Scholarly Opinions & Historical Narrations** selector (7 birth narrations, 4 passing narrations, and key milestone comparisons — defaulting to the most famous *Jumhur* opinion of 12 Rabi' al-Awwal),
+- a countdown to the next 12 Rabi' al-Awwal (Mawlid) and to the next anniversary of the passing (dynamically synchronized with the selected scholarly narration),
+- a **50-event chronological Seerah timeline** across Pre-Prophethood, Makkan, and Madinan eras, family and Shamail reference, daily Sunnahs & miracles library, 30-question quiz and bibliography,
 - daily prayer timings with 12 calculation methods, two Asr schools, 70 built-in cities, GPS, saved cities, a 30-day timetable, per-prayer minute offsets and fasting/sunnah times,
 - a Qibla compass, distance to the Kaaba and a live map,
 - a Hijri calendar, two-way Hijri/Gregorian converter, Hijri age calculator and 12 recurring Islamic dates,
 - a Zakat & Fitrana calculator with gold/silver Nisab, multi-currency support and saved inputs,
-- a digital Tasbih with presets, Tasbih-e-Fatimah mode, 7-day history, custom targets and personal dhikr, 6 Durood, 20 Quran verses with four reciters, 40 Hadith, 24 Masnoon Duas, 20 morning/evening/after-Salah/sleep Adhkar, and the Six Kalimas with Islamic basics,
-- 99 Names of Allah and 99 Names of the Prophet ﷺ with detail modals, pronunciation, flashcards and a study mode,
-- a daily Sunnah checklist, five-prayer tracker with 7-day strip and Qada counter, app-wide global search (Ctrl/Cmd+K), bookmarks across every content type, four languages, themes, font scaling, backup/restore and full offline support.
+- a digital Tasbih with presets, Tasbih-e-Fatimah mode, 7-day history, custom targets and personal dhikr, 6 Durood, 20 Quran verses with four reciters & dual-CDN failover, **65 authentic Hadiths** (with narrators & authenticity grades), 24 Masnoon Duas, **58 unabridged Hisn al-Muslim Adhkar** across 5 categories (Morning, Evening, After Salah, Sleep, Waking & Daily) with virtues & transliteration, and the Six Kalimas with Islamic basics,
+- **340 bundled offline studio male Arabic MP3 recitations** (`ar-SA-HamedNeural`) covering every Adhkar, Dua, Durood, Kalima, Hadith, Tasbih preset, and all 99 + 99 Names (also published openly in [yasinULLAH/islamic-audio-library](https://github.com/yasinULLAH/islamic-audio-library)),
+- 99 Names of Allah and 99 Names of the Prophet ﷺ with detail modals, studio Arabic audio, flashcards and a study mode,
+- a daily Sunnah checklist, five-prayer tracker with 7-day strip and Qada counter, app-wide global search (Ctrl/Cmd+K), bookmarks across every content type, four languages, auto-hiding mobile navigation bars, themes, font scaling, backup/restore and full offline support.
 
 The app is **not** a school system, a mosque management platform or a multi-user service. The root edition has **no login, no user roles and no server**: it is a personal/family devotional app that stores everything on the device it runs on. A separate optional PHP edition (see §14) adds accounts and an admin panel if a server deployment is required.
 
@@ -205,7 +206,7 @@ The Home view is the daily dashboard.
 
 Five sub-tabs.
 
-#### a) Seerah timeline — 24 events
+#### a) Seerah timeline — 50 events
 Events span the pre-prophetic era, the Makkan period and the Madinan period, from the Year of the Elephant and birth through the first revelation, Hijrah, major battles, Hudaybiyyah, the conquest of Makkah, the Farewell Pilgrimage and the passing.
 
 For each event the app stores:
@@ -359,10 +360,10 @@ Categories: **شانِ رسالت ﷺ** (7), **حفاظت و سکون** (5), **�
 - Each card: title, reference, Arabic, transliteration, translation, **▶/⏸ audio**, **★ bookmark**, **copy**, **share**.
 - Audio streams from everyayah.com and needs internet; failure shows a clear toast. Verses with multiple ayahs play in sequence.
 
-#### e) Hadith library — 40 hadith
-Categories: Durood, Faith, Character, Worship, Mercy, Knowledge.
-- Search across Arabic, translations and sources.
-- Each card: Arabic, translation, explanatory note, source, **★ bookmark**, **copy**, **share**.
+#### e) Hadith library — 65 hadith
+Categories: Durood, Faith, Character, Worship, Mercy, Knowledge, Parents & Family, Repentance & Dua.
+- Search across Arabic, narrators, grades, translations and sources.
+- Each card: narrator & authenticity grade badges, Arabic, translation, explanatory note, source, **🔊 studio Arabic audio**, **★ bookmark**, **copy**, **share**.
 - **بے ترتیب حدیث** shows one random hadith with a banner ("Showing a random Hadith") and a **تمام احادیث دکھائیں** button to return to the full filtered list.
 
 #### f) Masnoon Duas — 24 duas
@@ -442,17 +443,19 @@ Open the gear icon in the top bar.
 
 | Library | Items | Grouping |
 |---|---|---|
-| Seerah timeline events | **24** | Before Prophethood / Makkah / Madinah, plus search |
+| Seerah timeline events | **50** | Before Prophethood (13) / Makkah (17) / Madinah (20), plus search & prev/next modal navigation |
+| Scholarly date opinions | **15** | Birth (7), Passing (4), Age & Key Milestones (4) — defaults to 12 Rabi' al-Awwal |
+| Studio male Arabic MP3s | **340** | Offline MP3 recitations across Adhkar, Duas, Durood, Kalimas, Hadiths, Tasbih & all 198 Names |
 | Family & Shamail panels | **4** (13 items) | Lineage, children, wives, characteristics |
 | Sunnahs library | **10** | Daily life / social conduct / worship, with sources |
 | Miracles library | **6** | With four-language descriptions and sources |
 | Seerah quiz | **30** questions | Quick 10 and Full 30 modes; 4 options each |
-| Sources & bibliography | **8** works | Reference list |
-| Quran verses | **20** | 3 categories, 4-language translations, 4 reciters, audio |
-| Hadith | **40** | 6 categories, Arabic + translations + note + source |
-| Masnoon Duas | **24** | 5 categories |
-| Durood | **6** | With transliteration, translation, source |
-| Morning/evening Adhkar | **20** | Morning · Evening · After Salah · Sleep |
+| Sources & bibliography | **8** works | Reference list + scholarly date narrations overview |
+| Quran verses | **20** | 3 categories, 4-language translations, 4 reciters, dual-CDN + offline short surah audio |
+| Hadith | **65** | 8 categories, narrators & authenticity grades, Arabic + translations + note + studio audio |
+| Masnoon Duas | **24** | 5 categories, studio Arabic audio on every card |
+| Durood | **6** | With transliteration, translation, source & studio/Quran audio |
+| Hisn al-Muslim Adhkar | **58** | Morning (18) · Evening (15) · After Salah (10) · Sleep (9) · Waking & Daily (6) with virtues & studio audio |
 | Six Kalimas | **6** | With transliteration, translation, pronunciation |
 | Islamic basics | **5 pillars + 6 Iman + Wudu + Rak'ah table** | Reference content |
 | Tasbih presets | **8** (+ personal dhikr) | Each with default target; Fatimah mode |
@@ -541,8 +544,8 @@ Open the gear icon in the top bar.
 | App shell after first load | ✅ | Service-worker precache |
 | Online city search / reverse geocoding | ❌ | Nominatim needs internet |
 | Map tiles | ❌ | Leaflet needs internet; compass still works |
-| Quran recitation audio | ❌ | Streamed from everyayah.com; four reciters |
-| Arabic pronunciation (speech synthesis) | ⚠️ | Uses the device's installed voices; may be absent |
+| Quran recitation audio | ✅ / 🌐 | Offline studio MP3s for short Surahs; dual-CDN (`cdn.islamic.network` + `everyayah.com`) for full list |
+| Arabic audio recitations (340 MP3s) | ✅ | Bundled studio male Saudi Arabic MP3s (`assets/audio/ar/`) work fully offline |
 | Google Fonts | ❌ (falls back) | System/Arabic fallback fonts are used |
 | Update check | ❌ | Periodic when online |
 
@@ -665,7 +668,7 @@ The `php/` folder is a separate, server-backed edition of the same idea.
 
 - **Prayer times are calculated, not observed.** They depend on the chosen method, Asr school, coordinates and the device clock. Always confirm with your local mosque or trusted calendar for congregational times, especially in high latitudes.
 - **Hijri dates are arithmetic/Umm al-Qura approximations.** Local moon sighting can differ by a day; use the ±2 adjustment. The app is not an official moon-sighting authority.
-- **Content is a curated selection, not an encyclopaedia.** 40 hadith, 24 duas, 20 verses, 20 adhkar, 24 Seerah events, 10 Sunnahs, 6 miracles and a 30-question quiz bank are included. References are shown so readers can verify in the original sources.
+- **Content is a curated selection, not an encyclopaedia.** 65 authentic hadiths, 24 duas, 20 verses, 58 unabridged adhkar, 50 Seerah events, 10 Sunnahs, 6 miracles, 15 scholarly date narrations, and a 30-question quiz bank are included. References are shown so readers can verify in the original sources.
 - **Translations and meanings** are presented for understanding; for rulings and worship details, consult qualified scholars.
 - **The quiz is educational**, not an assessment or certification.
 - **No push notifications.** The prayer alert works only while the app is open; closing the browser stops it.
