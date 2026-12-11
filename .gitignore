@@ -1,0 +1,32 @@
+# Operating system clutter
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Node tooling (not required to run the app)
+node_modules/
+
+# Python build/cache output
+__pycache__/
+*.py[cod]
+
+# Local PHP edition runtime data
+php/sessions/*
+!php/sessions/.gitkeep
+
+# Local environment overrides
+.env
+.env.local

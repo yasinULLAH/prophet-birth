@@ -628,6 +628,8 @@ def create_manifest(out_dir, html_files, icons):
         "theme_color": previous.get("theme_color") or THEME_COLOR,
         "lang": previous.get("lang") or "en",
         "dir": "auto",
+        "categories": previous.get("categories") or ["education", "lifestyle", "books"],
+        "launch_handler": previous.get("launch_handler") or {"client_mode": "focus-existing"},
         "prefer_related_applications": False,
         "icons": icons,
     }

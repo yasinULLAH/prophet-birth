@@ -1,0 +1,16 @@
+# robots.txt for Prophet Muhammad ﷺ Islamic Hub
+# https://yasinullah.github.io/prophet-birth/
+
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /offline.html
+Allow: /assets/
+
+# Server-side and development material is not part of the public app.
+Disallow: /php/
+Disallow: /scripts/
+Disallow: /docs/
+Disallow: /data/
+
+Sitemap: https://yasinullah.github.io/prophet-birth/sitemap.xml

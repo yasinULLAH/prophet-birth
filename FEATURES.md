@@ -330,7 +330,7 @@
 7. **Not a fatwa or certification tool.** The Zakat/Fitrana calculator is an aid only; Nisab, haul and zakatable assets must be confirmed with qualified scholars. Users should consult scholars for rulings.
 8. **Map, city search, audio and fonts send requests** to their respective providers. Arabic pronunciation uses the device's speech voices and may be unavailable.
 9. **The PHP edition uses development defaults** (`root`/`root`, sample admin passwords) and must be hardened before public deployment.
-10. **No open-source licence** is included; redistribution requires the author's permission.
+10. **The repository is proprietary** (`LICENSE`, all rights reserved); redistribution requires the author's permission.
 
 ---
 

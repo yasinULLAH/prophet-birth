@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Prophet Muhammad (صلی اللہ علیہ و سلم) Islamic Hub",
   "short_name": "Prophet ﷺ Hub",
-  "description": "Comprehensive Islamic hub dedicated to Prophet Muhammad (PBUH): Birth & Mawlid counters, Seerah timeline, 99 Names of Allah, Names of the Prophet, Hadith, Masnoon Duas, Durood & Digital Tasbih, Prayer Times, Qibla compass, and Hijri Calendar.",
+  "description": "A free, private, offline-first Islamic companion: Seerah timeline, prayer times, Qibla compass, Quran, Hadith, Duas, Adhkar, digital Tasbih, 99 Names, Hijri calendar and Zakat calculator.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -15,6 +15,14 @@
   "theme_color": "#0F766E",
   "lang": "en",
   "dir": "auto",
+  "categories": [
+    "education",
+    "lifestyle",
+    "books"
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "prefer_related_applications": false,
   "icons": [
     {

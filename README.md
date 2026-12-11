@@ -4,6 +4,16 @@
 
 Single-file app · 4 languages · 100% client-side · installable · works offline
 
+<p>
+  <a href="#11-installation-as-an-app-pwa-and-updates"><img alt="Installable PWA" src="https://img.shields.io/badge/PWA-installable-0F766E?style=flat-square"></a>
+  <a href="#10-offline-behaviour-and-network-use"><img alt="Offline first" src="https://img.shields.io/badge/offline-first-15803D?style=flat-square"></a>
+  <img alt="Four languages" src="https://img.shields.io/badge/languages-4-B45309?style=flat-square">
+  <img alt="No tracking" src="https://img.shields.io/badge/privacy-no%20tracking-0F172A?style=flat-square">
+  <a href="LICENSE"><img alt="License: all rights reserved" src="https://img.shields.io/badge/license-all%20rights%20reserved-B91C1C?style=flat-square"></a>
+</p>
+
+**Live app:** <https://yasinullah.github.io/prophet-birth/>
+
 **Created by:** Yasin Ullah — Bannu Software Solutions, Pakistan
 **Contact:** WhatsApp 0336-1593533
 
@@ -572,9 +582,13 @@ To publish changes, rebuild and upload all generated files — see §13.
 ├── sw.js                           # Auto-generated service worker (precache + offline fallback)
 ├── offline.html                    # Branded offline page with Retry
 ├── version.json                    # Build version number and build timestamp
+├── robots.txt                      # Crawler rules and sitemap location
+├── sitemap.xml                     # Public app URL for search engines
+├── LICENSE                         # Proprietary licence (all rights reserved)
 ├── assets/
 │   ├── icons/                      # favicon, apple-touch, 72–512 px, maskable 192/512
-│   ├── images/                     # logo.jpg, logo2.jpg
+│   ├── images/                     # logo.jpg, logo2.jpg, og-image.png
+│   ├── audio/ar/                   # Bundled Arabic pronunciation clips
 │   └── js/
 │       ├── adhan.umd.min.js        # Prayer-time calculation library (offline)
 │       ├── pwa-register.js         # Safe service-worker registration/update logic
@@ -657,7 +671,7 @@ The `php/` folder is a separate, server-backed edition of the same idea.
 - **No push notifications.** The prayer alert works only while the app is open; closing the browser stops it.
 - **Quran audio** is streamed from a third-party CDN and is unavailable offline unless the browser has cached it.
 - **Not a multi-user system.** Anyone with access to the same browser profile sees the same data. Use separate browser profiles/devices for separate people, and do not treat the app as private if the device is shared.
-- **No licence file is included.** Copyright remains with the author; contact him for redistribution or commercial use.
+- **Licence:** the repository is proprietary — see `LICENSE`. All rights are reserved; contact the author before redistributing, rebranding or selling the app.
 
 ---
 
@@ -731,7 +745,7 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 
 **Acknowledgements:** the classical Seerah, Hadith and Dua sources listed in the app's bibliography.
 
-**Licence:** no open-source licence is bundled. All rights reserved by the author unless a separate written agreement states otherwise. Contact the author before redistributing, rebranding or selling the app.
+**Licence:** proprietary, all rights reserved — see the [`LICENSE`](LICENSE) file. Contact the author before redistributing, rebranding or selling the app.
 
 ---
 
@@ -986,7 +1000,7 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 - **کوئی پش نوٹیفکیشن نہیں**؛ نماز الرٹ صرف ایپ کھلی ہونے پر۔
 - قرآنی تلاوت تیسرے فریق کے سرور سے چلتی ہے، آف لائن نہیں (جب تک براؤزر نے محفوظ نہ کر لیا ہو)۔
 - یہ کثیر صارف نظام نہیں؛ ایک براؤزر پروفائل کا ڈیٹا سب کے لیے ایک ہی ہے۔ مشترکہ ڈیوائس پر رازداری کا خیال رکھیں۔
-- **لائسنس:** کوئی اوپن سورس لائسنس شامل نہیں؛ حقوق مصنف کے پاس ہیں۔ دوبارہ تقسیم، نئی برانڈنگ یا فروخت سے پہلے مصنف سے رابطہ کریں۔
+- **لائسنس:** یہ ریپوزٹری ملکیتی (proprietary) ہے؛ تفصیل `LICENSE` فائل میں ہے۔ تمام حقوق محفوظ ہیں؛ دوبارہ تقسیم، نئی برانڈنگ یا فروخت سے پہلے مصنف سے رابطہ کریں۔
 
 ### 20.18 مسائل کا حل
 
