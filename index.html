@@ -2383,7 +2383,7 @@ body.kbd-open .toast-stack {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
   margin-bottom: 14px;
 }
 .fam-mode-seg {
@@ -2396,8 +2396,8 @@ body.kbd-open .toast-stack {
   padding: 4px;
   gap: 4px;
   box-shadow: var(--shadow-xs);
-  flex: 1 1 280px;
-  max-width: 460px;
+  flex: 1 1 260px;
+  max-width: 440px;
 }
 .fam-mode-btn {
   min-height: 38px;
@@ -2451,23 +2451,22 @@ body.kbd-open .toast-stack {
 .ft-toolbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 12px 14px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  z-index: 5;
+  gap: 8px;
+  z-index: 6;
 }
 .ft-toolbar-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 7px;
 }
 .ft-search-wrap {
   position: relative;
-  flex: 1 1 210px;
-  min-width: 170px;
+  flex: 1 1 180px;
+  min-width: 150px;
 }
 .ft-search-wrap svg {
   position: absolute;
@@ -2478,9 +2477,10 @@ body.kbd-open .toast-stack {
   pointer-events: none;
 }
 .ft-search-wrap .input {
-  min-height: 38px;
-  padding-inline-start: 35px;
-  font-size: 0.86rem;
+  min-height: 36px;
+  padding: 6px 10px;
+  padding-inline-start: 34px;
+  font-size: 0.85rem;
 }
 .ft-search-results {
   position: absolute;
@@ -2492,7 +2492,7 @@ body.kbd-open .toast-stack {
   box-shadow: var(--shadow-md);
   max-height: 260px;
   overflow-y: auto;
-  z-index: 35;
+  z-index: 40;
   display: none;
 }
 .ft-search-results.open {
@@ -2513,14 +2513,14 @@ body.kbd-open .toast-stack {
 .ft-search-item:hover {
   background: var(--primary-soft);
 }
-.ft-controls {
+.ft-top-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
-.ft-controls .btn-sm {
-  min-height: 34px;
+.ft-top-actions .btn-sm {
+  min-height: 36px;
   padding: 0 10px;
   font-size: 0.78rem;
 }
@@ -2530,14 +2530,14 @@ body.kbd-open .toast-stack {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  padding-bottom: 2px;
+  padding: 2px 2px 4px;
 }
 .ft-quick-chips::-webkit-scrollbar {
   display: none;
 }
 .ft-quick-chip {
   padding: 5px 11px;
-  min-height: 32px;
+  min-height: 31px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface-alt);
@@ -2556,11 +2556,11 @@ body.kbd-open .toast-stack {
 .ft-canvas-wrap {
   position: relative;
   flex: 1 1 auto;
-  min-height: 480px;
-  height: min(68vh, 620px);
+  min-height: 460px;
+  height: min(74vh, 660px);
   background-color: var(--bg);
-  background-image: radial-gradient(var(--border) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-image: radial-gradient(var(--border-strong) 0.75px, transparent 0.75px);
+  background-size: 22px 22px;
   overflow: hidden;
 }
 .ft-shell.is-fullscreen .ft-canvas-wrap {
@@ -2582,30 +2582,84 @@ body.kbd-open .toast-stack {
 .ft-canvas svg:active {
   cursor: grabbing;
 }
+.ft-canvas-hud {
+  position: absolute;
+  bottom: 12px;
+  inset-inline-end: 12px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+.ft-hud-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background-color 0.14s, color 0.14s;
+}
+.ft-hud-btn:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+.ft-hud-btn.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.ft-hud-btn.warn {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ft-hud-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 2px;
+}
 .ft-node-wrap {
-  width: 100%;
-  height: 100%;
-  padding: 2px;
   box-sizing: border-box;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: start;
+}
+.ft-node-wrap[dir="rtl"] {
+  font-family: var(--font-arabic);
 }
 .ft-node-card {
   width: 100%;
   height: 100%;
+  box-sizing: border-box;
   background: var(--surface);
   border: 1.5px solid var(--border-strong);
-  border-radius: 13px;
-  padding: 9px 11px;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  overflow: hidden;
+  justify-content: space-between;
+  gap: 4px;
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 [data-theme="dark"] .ft-node-card {
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 .ft-node-card:hover {
   border-color: var(--primary);
@@ -2613,58 +2667,49 @@ body.kbd-open .toast-stack {
 .ft-node-card.is-hl {
   border-width: 2.5px;
   border-color: var(--accent) !important;
-  box-shadow: 0 0 0 3px var(--accent-soft), 0 6px 18px rgba(180, 83, 9, 0.24) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 8px 22px rgba(180, 83, 9, 0.24) !important;
 }
 .ft-node-card.cat-prophet {
-  background: linear-gradient(145deg, var(--primary-soft) 0%, var(--surface) 60%, var(--accent-soft) 100%);
+  background: linear-gradient(150deg, var(--primary-soft) 0%, var(--surface) 58%, var(--accent-soft) 100%);
   border: 2.5px solid var(--primary);
-  box-shadow: 0 6px 20px rgba(15, 118, 110, 0.24);
+  box-shadow: 0 8px 24px rgba(15, 118, 110, 0.24);
 }
-.ft-node-card.cat-ancestor {
-  border-top: 3.5px solid #D97706;
-}
-.ft-node-card.cat-parent {
-  border-top: 3.5px solid #0F766E;
-  background: linear-gradient(180deg, var(--primary-soft) 0%, var(--surface) 42%);
-}
-.ft-node-card.cat-wife {
-  border-top: 3.5px solid #BE185D;
-}
-.ft-node-card.cat-child {
-  border-top: 3.5px solid #15803D;
-}
-.ft-node-card.cat-grandchild {
-  border-top: 3.5px solid #059669;
-}
-.ft-node-card.cat-uncle {
-  border-top: 3.5px solid #2563EB;
-}
-.ft-node-card.cat-foster {
-  border-top: 3.5px solid #7C3AED;
-}
+.ft-node-card.cat-ancestor { border-top: 4px solid #D97706; }
+.ft-node-card.cat-parent { border-top: 4px solid #0F766E; background: linear-gradient(180deg, var(--primary-soft) 0%, var(--surface) 38%); }
+.ft-node-card.cat-wife { border-top: 4px solid #BE185D; }
+.ft-node-card.cat-child { border-top: 4px solid #15803D; }
+.ft-node-card.cat-grandchild { border-top: 4px solid #059669; }
+.ft-node-card.cat-uncle { border-top: 4px solid #2563EB; }
+.ft-node-card.cat-foster { border-top: 4px solid #7C3AED; }
 .ft-node-card.cat-group {
-  background: var(--surface-alt);
-  border-style: dashed;
-  border-color: var(--primary);
+  background: linear-gradient(160deg, var(--primary-soft) 0%, var(--surface-alt) 100%);
+  border: 1.75px dashed var(--primary);
 }
-.ft-node-top {
+.ft-node-card.cat-group.is-collapsed-grp {
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.14);
+}
+.ft-node-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
+  gap: 6px;
+  min-height: 21px;
 }
 .ft-node-tag {
-  display: inline-block;
-  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
   font-weight: 700;
-  padding: 2px 7px;
+  line-height: 1.25;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--primary-soft);
   color: var(--primary);
+  max-width: 196px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
 }
 .ft-node-card.cat-ancestor .ft-node-tag { background: rgba(217, 119, 6, 0.14); color: #B45309; }
 [data-theme="dark"] .ft-node-card.cat-ancestor .ft-node-tag { color: #FBBF24; }
@@ -2676,51 +2721,108 @@ body.kbd-open .toast-stack {
 [data-theme="dark"] .ft-node-card.cat-uncle .ft-node-tag { color: #60A5FA; }
 .ft-node-card.cat-foster .ft-node-tag { background: rgba(124, 58, 237, 0.12); color: #6D28D9; }
 [data-theme="dark"] .ft-node-card.cat-foster .ft-node-tag { color: #A78BFA; }
+.ft-node-info-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ft-node-card.cat-prophet .ft-node-info-ico {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+[data-theme="dark"] .ft-node-card.cat-prophet .ft-node-info-ico {
+  color: #090F1D;
+}
+.ft-grp-pill {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #FFFFFF;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+[data-theme="dark"] .ft-grp-pill {
+  color: #090F1D;
+}
+.ft-node-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+}
 .ft-node-ar {
   font-family: var(--font-calligraphy);
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.38;
   color: var(--text);
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: break-word;
 }
 .ft-node-card.cat-prophet .ft-node-ar {
-  font-size: 19px;
+  font-size: 20px;
+  line-height: 1.35;
   color: var(--primary);
 }
 .ft-node-sub {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
   line-height: 1.3;
-  white-space: nowrap;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: break-word;
+}
+.ft-node-card.cat-group .ft-node-sub {
+  font-size: 13px;
+  color: var(--text);
 }
 .ft-node-meta {
-  font-size: 10px;
+  font-size: 10.5px;
+  line-height: 1.32;
   color: var(--text-muted);
-  line-height: 1.25;
-  white-space: nowrap;
+  padding-top: 5px;
+  border-top: 1px solid var(--border);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: break-word;
 }
 .ft-expand-pill {
-  width: 34px;
-  height: 24px;
+  min-width: 34px;
+  max-width: 38px;
+  height: 22px;
+  padding: 0 5px;
   border-radius: 999px;
   background: var(--surface);
   border: 1.5px solid var(--primary);
   color: var(--primary);
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 700;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
 }
 .ft-expand-pill.is-open {
   background: var(--primary);
@@ -2732,20 +2834,20 @@ body.kbd-open .toast-stack {
 .ft-footer-bar {
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding: 8px 14px;
+  padding: 7px 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 14px;
-  font-size: 0.74rem;
+  gap: 6px 12px;
+  font-size: 0.73rem;
   color: var(--text-muted);
 }
 .ft-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 5px 11px;
 }
 .ft-legend-item {
   display: inline-flex;
@@ -2755,8 +2857,8 @@ body.kbd-open .toast-stack {
   color: var(--text-secondary);
 }
 .ft-legend-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -2764,11 +2866,12 @@ body.kbd-open .toast-stack {
   width: 100%;
   height: 100%;
   overflow: auto;
-  padding: 14px;
+  padding: 12px;
+  box-sizing: border-box;
 }
 .ft-offline-ul {
   list-style: none;
-  padding-inline-start: 18px;
+  padding-inline-start: 16px;
   margin-top: 6px;
   border-inline-start: 2px solid var(--border-strong);
 }
@@ -2782,26 +2885,27 @@ body.kbd-open .toast-stack {
 }
 .ft-offline-row {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 6px;
 }
 .ft-offline-toggle {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 28px;
+  min-height: 36px;
+  border-radius: 9px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--primary);
   font-weight: 700;
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   flex-shrink: 0;
 }
 .ft-offline-node {
   flex: 1;
   text-align: start;
-  padding: 8px 11px;
-  border-radius: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
   border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--primary);
   background: var(--surface);
   display: flex;
   flex-wrap: wrap;
@@ -2809,20 +2913,39 @@ body.kbd-open .toast-stack {
   justify-content: space-between;
   gap: 6px;
 }
+.ft-offline-node.cat-ancestor { border-inline-start-color: #D97706; }
+.ft-offline-node.cat-wife { border-inline-start-color: #BE185D; }
+.ft-offline-node.cat-child, .ft-offline-node.cat-grandchild { border-inline-start-color: #15803D; }
+.ft-offline-node.cat-uncle { border-inline-start-color: #2563EB; }
+.ft-offline-node.cat-foster { border-inline-start-color: #7C3AED; }
 .ft-offline-node:hover {
   border-color: var(--primary);
   background: var(--primary-soft);
 }
 @media (max-width: 767px) {
   .ft-canvas-wrap {
-    min-height: 420px;
-    height: 58vh;
+    min-height: 440px;
+    height: 64vh;
   }
   .ft-toolbar {
-    padding: 10px 10px;
+    padding: 8px 10px;
+    gap: 6px;
   }
   .ft-footer-bar {
-    padding: 7px 10px;
+    padding: 6px 10px;
+  }
+  #ftHintText {
+    display: none;
+  }
+  .ft-canvas-hud {
+    bottom: 10px;
+    inset-inline-end: 10px;
+    padding: 4px;
+  }
+  .ft-hud-btn {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 6px;
   }
   .fam-mode-seg {
     max-width: 100%;
@@ -3291,15 +3414,9 @@ body.kbd-open .toast-stack {
                 <input type="search" class="input" id="ftSearchInput" autocomplete="off" oninput="onFamilyTreeSearch()" onfocus="onFamilyTreeSearch()" data-i18n-placeholder="ftSearchPlaceholder" placeholder="شجرہ نسب میں نام تلاش کریں..."/>
                 <div class="ft-search-results" id="ftSearchResults"></div>
               </div>
-              <div class="ft-controls">
-                <button type="button" class="btn btn-outline btn-sm" onclick="familyTreeZoomIn()" aria-label="Zoom in">＋</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="familyTreeZoomOut()" aria-label="Zoom out">－</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="familyTreeFit()" data-i18n="ftFit">فٹ</button>
+              <div class="ft-top-actions">
                 <button type="button" class="btn btn-outline btn-sm" onclick="familyTreeExpandAll()" data-i18n="ftExpandAll">سب کھولیں</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="familyTreeResetDefault()" data-i18n="ftCollapseDefault">ری سیٹ</button>
-                <button type="button" class="btn btn-outline btn-sm" id="ftLayoutBtn" onclick="familyTreeToggleLayout()" data-i18n="ftLayoutToggle">سمت</button>
-                <button type="button" class="btn btn-outline btn-sm" id="ftCompactBtn" onclick="familyTreeToggleCompact()" data-i18n="ftCompactToggle">مختصر</button>
-                <button type="button" class="btn btn-soft btn-sm" id="ftClearHlBtn" style="display:none" onclick="familyTreeClearHighlight()" data-i18n="ftClearHighlight">ہائی لائٹ صاف</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="familyTreeResetDefault()" data-i18n="ftCollapseDefault">ڈیفالٹ ویو</button>
                 <button type="button" class="btn btn-primary btn-sm" id="ftFullscreenBtn" onclick="toggleFamilyTreeFullscreen()">⛶ <span data-i18n="ftFullscreen">فل اسکرین</span></button>
               </div>
             </div>
@@ -3307,10 +3424,19 @@ body.kbd-open .toast-stack {
           </div>
           <div class="ft-canvas-wrap">
             <div class="ft-canvas" id="familyTreeCanvas" dir="ltr"></div>
+            <div class="ft-canvas-hud" dir="ltr">
+              <button type="button" class="ft-hud-btn" onclick="familyTreeZoomIn()" aria-label="Zoom in" title="Zoom in">＋</button>
+              <button type="button" class="ft-hud-btn" onclick="familyTreeZoomOut()" aria-label="Zoom out" title="Zoom out">－</button>
+              <button type="button" class="ft-hud-btn" onclick="familyTreeFit()" aria-label="Fit screen" title="Fit">⊡</button>
+              <span class="ft-hud-sep"></span>
+              <button type="button" class="ft-hud-btn" id="ftLayoutBtn" onclick="familyTreeToggleLayout()" aria-label="Toggle orientation" title="Vertical / Horizontal">⇄</button>
+              <button type="button" class="ft-hud-btn active" id="ftCompactBtn" onclick="familyTreeToggleCompact()" aria-label="Toggle compact" title="Compact / Spread">⊞</button>
+              <button type="button" class="ft-hud-btn warn" id="ftClearHlBtn" style="display:none" onclick="familyTreeClearHighlight()" aria-label="Clear highlight" title="Clear Path">✕</button>
+            </div>
           </div>
           <div class="ft-footer-bar">
             <div class="ft-legend" id="ftLegend"></div>
-            <span id="ftHintText" data-i18n="ftTapHint">مکمل تعارف کے لیے کسی بھی نام پر کلک کریں · زوم اور ڈریگ کریں</span>
+            <span id="ftHintText" data-i18n="ftTapHint">تفصیل کے لیے کسی بھی کارڈ پر کلک کریں · زوم اور ڈریگ کریں</span>
           </div>
         </div>
       </div>
@@ -4608,7 +4734,10 @@ const I18N = {
     ftTraceRootBtn: 'نسب تا ابراہیمؑ نمایاں کریں',
     ftCenterNodeBtn: 'شجرہ میں دکھائیں',
     ftTapHint: 'تفصیل کے لیے کسی بھی کارڈ پر کلک کریں · زوم اور ڈریگ کریں',
-    ftOfflineNote: 'آف لائن شجرہ نسب موڈ — انٹرایکٹو ڈایاگرام کے لیے انٹرنیٹ سے منسلک ہوں'
+    ftOfflineNote: 'آف لائن شجرہ نسب موڈ — انٹرایکٹو ڈایاگرام کے لیے انٹرنیٹ سے منسلک ہوں',
+    ftTapToExpand: 'کھولنے کے لیے کلک کریں',
+    ftBranchOpen: 'کھلا ہوا',
+    ftExpandBranchBtn: 'شاخ کھولیں'
   },
   en: {
     brandTitle: 'Prophet Muhammad ﷺ Hub',
@@ -4999,7 +5128,10 @@ const I18N = {
     ftTraceRootBtn: 'Trace Lineage to Ibrahim (AS)',
     ftCenterNodeBtn: 'Focus in Tree',
     ftTapHint: 'Tap any card for biography · Drag to pan · Pinch or scroll to zoom',
-    ftOfflineNote: 'Offline interactive tree view — connect online for D3 zoomable diagram'
+    ftOfflineNote: 'Offline interactive tree view — connect online for D3 zoomable diagram',
+    ftTapToExpand: 'Tap to expand',
+    ftBranchOpen: 'Expanded',
+    ftExpandBranchBtn: 'Expand Branch'
   },
   ar: {
     brandTitle: 'مركز النبي محمد ﷺ الإسلامي',
@@ -5390,7 +5522,10 @@ const I18N = {
     ftTraceRootBtn: 'تتبع النسب إلى إبراهيم عليه السلام',
     ftCenterNodeBtn: 'توسيط في الشجرة',
     ftTapHint: 'اضغط على أي بطاقة للتفاصيل · اسحب للتحريك · كبّر وصغّر بحرية',
-    ftOfflineNote: 'عرض شجري تفاعلي بدون إنترنت — اتصل بالإنترنت للمخطط الرسومي'
+    ftOfflineNote: 'عرض شجري تفاعلي بدون إنترنت — اتصل بالإنترنت للمخطط الرسومي',
+    ftTapToExpand: 'اضغط للتوسيع',
+    ftBranchOpen: 'مفتوح',
+    ftExpandBranchBtn: 'توسيع الفرع'
   },
   id: {
     brandTitle: 'Pusat Islam Nabi Muhammad ﷺ',
@@ -5781,7 +5916,10 @@ const I18N = {
     ftTraceRootBtn: 'Lacak Nasab ke Ibrahim AS',
     ftCenterNodeBtn: 'Fokus di Pohon',
     ftTapHint: 'Ketuk kartu untuk biografi · Geser & cubit untuk zoom',
-    ftOfflineNote: 'Mode pohon interaktif offline — hubungkan internet untuk diagram D3'
+    ftOfflineNote: 'Mode pohon interaktif offline — hubungkan internet untuk diagram D3',
+    ftTapToExpand: 'Ketuk untuk buka',
+    ftBranchOpen: 'Terbuka',
+    ftExpandBranchBtn: 'Buka Cabang'
   }
 };
 
@@ -9017,88 +9155,65 @@ let activeFamilyCat = 'all';
 let activeFamilyMode = 'cards';
 let familyTreeChart = null;
 let familyTreeLayout = 'top';
-let familyTreeCompact = false;
+let familyTreeCompact = true;
 let familyTreeFullscreen = false;
 let familyTreeHighlightedId = null;
 let familyTreeNeedsRender = false;
 let familyTreeResizeTimer = null;
 let familyTreeHistoryPushed = false;
-const ftOfflineOpenIds = new Set(['ibrahim','ismail','adnan','fihr','qusayy','abd_manaf','hashim','abdul_muttalib','abdullah_aminah','prophet','grp_children','fatimah']);
+let familyTreeCdnRetries = 0;
+const DEFAULT_EXPANDED_TREE_IDS = ['ibrahim_ismail','adnan_quraysh','hashim_muttalib','abdullah_aminah','prophet','grp_children','fatimah'];
+const ftOfflineOpenIds = new Set(DEFAULT_EXPANDED_TREE_IDS);
 
 const PROPHET_FAMILY_TREE_NODES = [
-  { id:'ibrahim', parentId:'', cat:'ancestor', ar:'نبي الله إبراهيم عليه السلام',
-    name:{ ur:'حضرت ابراہیم خلیل اللہؑ', en:'Prophet Ibrahim (AS)', ar:'نبي الله إبراهيم الخليل عليه السلام', id:'Nabi Ibrahim Khalilullah AS' },
-    role:{ ur:'جدِ امجد · خلیل اللہ', en:'Great Patriarch · Friend of Allah', ar:'أبو الأنبياء وخليل الله', id:'Bapak Para Nabi · Khalilullah' },
-    meta:{ ur:'تعمیرِ خانہ کعبہ', en:'Builder of the Holy Kaaba', ar:'باني الكعبة المشرفة', id:'Pembangun Ka\'bah Suci' },
-    bio:{ ur:'ابو الانبیاء حضرت ابراہیمؑ نے اپنے فرزند حضرت اسماعیلؑ کے ساتھ خانہ کعبہ تعمیر فرمایا اور مکہ میں آخری نبی ﷺ کی بعثت کی دعا فرمائی (البقرہ 129)۔', en:'Father of the Prophets who rebuilt the Holy Kaaba with his son Ismail (AS) and prayed for a final Messenger to rise from their descendants in Makkah (Quran 2:129).', ar:'أبو الأنبياء الذي رفع قواعد البيت الحرام مع ابنه إسماعيل ودعا ببعثة خاتم النبيين في ذريته (البقرة: 129).', id:'Bapak para Nabi yang membangun Ka\'bah bersama Ismail AS dan berdoa agar diutus Rasul terakhir dari keturunannya (QS. 2:129).' } },
-  { id:'ismail', parentId:'ibrahim', cat:'ancestor', ar:'نبي الله إسماعيل عليه السلام',
-    name:{ ur:'حضرت اسماعیل ذبیح اللہؑ', en:'Prophet Ismail (AS)', ar:'نبي الله إسماعيل الذبيح عليه السلام', id:'Nabi Ismail AS' },
-    role:{ ur:'عربِ مستعربہ کے جدِ امجد', en:'Ancestor of the Adnanite Arabs', ar:'جد العرب العدنانية', id:'Leluhur Bangsa Arab Adnaniyah' },
-    meta:{ ur:'آبِ زمزم اور تعمیرِ کعبہ', en:'Well of Zamzam & Kaaba', ar:'بئر زمزم وبناء الكعبة', id:'Sumur Zamzam & Ka\'bah' },
-    bio:{ ur:'حضرت ابراہیمؑ اور حضرت ہاجرہؑ کے فرزند جن کے قدموں تلے زمزم پھوٹا اور جن کی نسلِ پاک سے قریش اور سیدنا محمد ﷺ مبعوث ہوئے۔', en:'Blessed son of Ibrahim (AS) and Hajar (AS), beneath whose feet Zamzam sprang forth; ancestor of Quraysh and Prophet Muhammad ﷺ.', ar:'ابن إبراهيم وهاجر عليهما السلام الذي فجّر الله له زمزم ومن ذريته الشريفة قريش وخاتم الأنبياء ﷺ.', id:'Putra Nabi Ibrahim AS dan Hajar AS; dari keturunan sucinya lahir kaum Quraisy dan Nabi Muhammad ﷺ.' } },
-  { id:'adnan', parentId:'ismail', cat:'ancestor', ar:'عدنان (الجد الحادي والعشرون)',
-    name:{ ur:'عدنان (21ویں پشت)', en:'Adnan (21st Ancestor)', ar:'عدنان (الجد المتفق عليه)', id:'Adnan (Leluhur ke-21)' },
-    role:{ ur:'نسب کا متفقہ سنگِ میل', en:'Verified Consensus Lineage Point', ar:'إجماع النسابين على النسب إليه', id:'Titik Nasab Disepakati Ulama' },
-    meta:{ ur:'اسماعیلؑ کی نسلِ پاک', en:'Descendant of Ismail (AS)', ar:'من ذرية إسماعيل عليه السلام', id:'Keturunan Nabi Ismail AS' },
-    bio:{ ur:'تمام محدثین اور مؤرخین کا اتفاق ہے کہ نبی اکرم ﷺ کا شجرہ نسب عدنان تک بالکل صحیح اور متفق علیہ ہے، اور عدنان یقینی طور پر حضرت اسماعیلؑ کی اولاد سے ہیں۔', en:'All historians and Hadith scholars unanimously agree on the exact 21-generation genealogy from Prophet Muhammad ﷺ back to Adnan, a verified descendant of Ismail (AS).', ar:'أجمع العلماء والمؤرخون على صحة النسب النبوي الشريف إلى عدنان، وأنه من ولد إسماعيل بن إبراهيم عليهما السلام.', id:'Seluruh ulama sepakat atas keabsahan silsilah 21 generasi Nabi ﷺ hingga Adnan, keturunan Nabi Ismail AS.' } },
-  { id:'fihr', parentId:'adnan', cat:'ancestor', ar:'فهر (قريش)',
-    name:{ ur:'فہر (قریش) — 11ویں پشت', en:'Fihr (Quraysh)', ar:'فهر بن مالك (قريش)', id:'Fihr (Quraisy)' },
-    role:{ ur:'قبیلہ قریش کے جدِ امجد', en:'Progenitor of Tribe of Quraysh', ar:'جد قبيلة قريش', id:'Leluhur Suku Quraisy' },
-    meta:{ ur:'معد ← نزار ← مضر ← الیاس ← مدرکہ ← خزیمہ ← کنانہ ← نضر ← مالک', en:'Via Ma\'add → Nizar → Mudar → Ilyas → Mudrikah → Khuzaymah → Kinanah → Nadr → Malik', ar:'عبر معد ← نزار ← مضر ← إلياس ← مدركة ← خزيمة ← كنانة ← النضر ← مالك', id:'Via Ma\'add → Nizar → Mudhar → Ilyas → Mudrikah → Khuzaimah → Kinanah → Nadhr → Malik' },
-    bio:{ ur:'عدنان سے فہر (قریش) تک نو معزز پشتیں گزریں: معد، نزار، مضر، الیاس، مدرکہ، خزیمہ، کنانہ، النضر اور مالک۔ انہی کی نسبت سے مکہ کا معزز قبیلہ قریش کہلایا۔', en:'Nine noble generations connected Adnan to Fihr: Ma\'add, Nizar, Mudar, Ilyas, Mudrikah, Khuzaymah, Kinanah, An-Nadr, and Malik. Fihr unified the noble tribe of Quraysh.', ar:'تربطه بعدنان تسعة أجداد كرام: معد، نزار، مضر، إلياس، مدركة، خزيمة، كنانة، النضر، ومالك؛ وإليه تنتسب قبيلة قريش.', id:'Sembilan generasi mulia menghubungkan Adnan dengan Fihr, cikal bakal kabilah mulia Quraisy.' } },
-  { id:'qusayy', parentId:'fihr', cat:'ancestor', ar:'قصي بن كلاب',
-    name:{ ur:'قصی بن کلاب', en:'Qusayy ibn Kilab', ar:'قصي بن كلاب (مجمع قريش)', id:'Qushay bin Kilab' },
-    role:{ ur:'متولی کعبہ و بانی دار الندوہ', en:'Custodian of Kaaba & Uniter of Quraysh', ar:'سيد مكة ومؤسس دار الندوة', id:'Pemimpin Makkah & Penjaga Ka\'bah' },
-    meta:{ ur:'غالب ← لؤی ← کعب ← مرہ ← کلاب', en:'Via Ghalib → Lu\'ayy → Ka\'b → Murrah → Kilab', ar:'عبر غالب ← لؤي ← كعب ← مرة ← كلاب', id:'Via Ghalib → Lu\'ay → Ka\'ab → Murrah → Kilab' },
-    bio:{ ur:'فہر سے قصی تک غالب، لؤی، کعب، مرہ اور کلاب گزرے۔ قصی نے قریش کو مکہ میں آباد کیا، کعبہ کی خدمت سنبھالی اور مشاورت کے لیے دار الندوہ قائم کیا۔', en:'Descended from Fihr via Ghalib, Lu\'ayy, Ka\'b, Murrah, and Kilab; Qusayy gathered Quraysh in Makkah, established Dar an-Nadwah, and administered the sacred sanctuary.', ar:'جمع قريشاً بمكة المكرمة وتولى سدانة الكعبة وسقاية الحاج وأسس دار الندوة للشورى.', id:'Mempersatukan suku Quraisy di Makkah, mengurus Ka\'bah, serta mendirikan Darun Nadwah.' } },
-  { id:'abd_manaf', parentId:'qusayy', cat:'ancestor', ar:'عبد مناف بن قصي',
-    name:{ ur:'عبد مناف بن قصی', en:'Abd-Manaf ibn Qusayy', ar:'عبد مناف بن قصي', id:'Abdu Manaf bin Qushay' },
-    role:{ ur:'تیسرے جد · سردارِ قریش', en:'3rd Great-Grandfather · Noble Leader', ar:'الجد الثالث للنبي ﷺ', id:'Buyut ke-3 · Tokoh Mulia Quraisy' },
-    meta:{ ur:'قمر البطحاء (مکہ کا چاند)', en:'Renowned for nobility & generosity', ar:'عُرف بالشرف والكرم والجمال', id:'Terkenal mulia & dermawan' },
-    bio:{ ur:'قصی کے سب سے باوقار فرزند جن کا اصل نام المغیرہ تھا؛ اپنے حسنِ اخلاق اور فیاضی کی وجہ سے "قمر البطحاء" کہلاتے تھے۔', en:'Most distinguished son of Qusayy (born Al-Mughirah), famed across Makkah for dignity, statesmanship, and generosity.', ar:'أشرف أبناء قصي واسمه المغيرة، عُرف بالفضل والسيادة والسخاء.', id:'Putra Qushay paling terhormat yang terkenal dengan wibawa dan kedermawanannya.' } },
-  { id:'hashim', parentId:'abd_manaf', cat:'ancestor', ar:'هاشم بن عبد مناف',
-    name:{ ur:'ہاشم بن عبد مناف', en:'Hashim ibn Abd-Manaf', ar:'هاشم بن عبد مناف', id:'Hasyim bin Abdu Manaf' },
-    role:{ ur:'پر دادا · بانی بنو ہاشم', en:'Great-Grandfather · Founder of Banu Hashim', ar:'الجد الثاني ومؤسس بني هاشم', id:'Kakek Buyut · Pendiri Bani Hasyim' },
-    meta:{ ur:'سردی و گرمی کے تجارتی قافلے (قرآن 106)', en:'Winter & Summer Caravans (Quran 106)', ar:'رحلتا الشتاء والصيف (سورة قريش)', id:'Kafilah Dagang Musim Dingin & Panas' },
-    bio:{ ur:'بنو ہاشم کے جدِ امجد جنہوں نے قحط میں اہلِ مکہ کو ثرید کھلایا، حاجیوں کی مہمان نوازی کی اور شام و یمن کے تجارتی معاہدے کیے۔ مدینہ میں سلمیٰ بنت عمرو (بنو نجار) سے نکاح فرمایا۔', en:'Founder of Banu Hashim who fed Makkah during famine (earning the name Hashim), established the trade treaties mentioned in Surah Quraysh, and married Salma of Banu Najjar in Madinah.', ar:'جد بني هاشم الذي أطعم قريشاً في القحط وأسس رحلتي الشتاء والصيف، وتزوج سلمى من بني النجار بالمدينة.', id:'Pendiri Bani Hasyim yang menyelenggarakan kafilah dagang (QS. Quraisy) dan menikahi Salma dari Bani Najjar di Madinah.' } },
-  { id:'abdul_muttalib', parentId:'hashim', cat:'ancestor', ar:'عبد المطلب بن هاشم',
-    name:{ ur:'حضرت عبدالمطلب (شیبہ)', en:'Abdul-Muttalib ibn Hashim', ar:'عبد المطلب (شيبة الحمد)', id:'Abdul Muthalib bin Hasyim' },
-    role:{ ur:'دادا اور شفیق کفیل (تا 8 سال)', en:'Grandfather & Loving Guardian (to Age 8)', ar:'جد النبي ﷺ وكافله حتى الثامنة', id:'Kakek & Pengasuh Nabi ﷺ (Hingga Usia 8)' },
-    meta:{ ur:'زمزم کی بازیافت · عام الفیل', en:'Rediscoverer of Zamzam · Year of Elephant', ar:'حافر زمزم وسيد قريش عام الفيل', id:'Penemu Kembali Zamzam · Tahun Gajah' },
-    bio:{ ur:'مکہ کے معزز سردار جنہیں خواب میں بشارت کے بعد زمزم کا کنواں دوبارہ کھودنے کا شرف ملا۔ عام الفیل میں ابرہہ کے سامنے کعبہ کی حفاظت اللہ کے سپرد کی، اور اپنے پوتے کا نام "محمد ﷺ" رکھا۔', en:'Chief of Makkah honored with rediscovering the Well of Zamzam, confronted Abrahah in the Year of the Elephant trusting Allah to guard His House, named his grandson "Muhammad ﷺ," and cared for him until age 8.', ar:'سيد قريش الذي شرف بإعادة حفر بئر زمزم، ووقف أمام أبرهة قائلاً للبيت رب يحميه، وسمّى حفيده محمداً ﷺ.', id:'Pemimpin Quraisy yang menemukan kembali sumur Zamzam, menamai cucunya Muhammad ﷺ, dan mengasuhnya hingga usia 8 tahun.' } },
-  { id:'abdullah_aminah', parentId:'abdul_muttalib', cat:'parent', ar:'عبد الله بن عبد المطلب وآمنة بنت وهب',
-    name:{ ur:'حضرت عبداللہ و حضرت آمنہ بنت وہب', en:'Abdullah & Aminah bint Wahb', ar:'الوالدان الكريمان: عبد الله وآمنة', id:'Abdullah & Aminah binti Wahb' },
-    role:{ ur:'والدینِ کریمین سیدنا محمد ﷺ', en:'Blessed Father & Mother of Prophet ﷺ', ar:'والدا رسول الله ﷺ', id:'Ayahanda & Ibunda Nabi Muhammad ﷺ' },
+  { id:'ibrahim_ismail', parentId:'', cat:'ancestor', ar:'إبراهيم وإسماعيل عليهما السلام',
+    name:{ ur:'حضرت ابراہیمؑ و حضرت اسماعیلؑ', en:'Prophet Ibrahim & Ismail (AS)', ar:'نبيّا الله إبراهيم وإسماعيل عليهما السلام', id:'Nabi Ibrahim & Ismail AS' },
+    role:{ ur:'جدِ امجد · بانیانِ کعبہ', en:'Prophetic Ancestors · Kaaba Builders', ar:'أصل النسب الشريف · بانيا الكعبة', id:'Leluhur Para Nabi · Pembangun Ka\'bah' },
+    meta:{ ur:'مکہ مکرمہ · زمزم · دعائے ابراہیمی (2:129)', en:'Makkah · Zamzam · Prayer for Final Messenger', ar:'مكة المكرمة · زمزم · الدعوة الإبراهيمية', id:'Makkah · Zamzam · Doa Nabi Ibrahim (2:129)' },
+    bio:{ ur:'ابو الانبیاء حضرت ابراہیم خلیل اللہؑ اور آپ کے فرزند حضرت اسماعیل ذبیح اللہؑ نے خانہ کعبہ تعمیر فرمایا اور دعا کی کہ انہی کی نسلِ پاک سے آخری رسول ﷺ مبعوث ہوں (البقرہ 129)۔ تمام عدنانی عرب اور قریش انہی کی اولاد ہیں۔', en:'Prophet Ibrahim (AS) and his son Prophet Ismail (AS) rebuilt the Holy Kaaba and prayed for the Final Messenger ﷺ to arise from their descendants (Quran 2:129). All Adnanite Arabs and Quraysh descend directly from Ismail (AS).', ar:'رفع إبراهيم وإسماعيل عليهما السلام قواعد البيت الحرام ودعوا الله أن يبعث في ذريتهما خاتم الأنبياء ﷺ (البقرة: 129)، ومن نسلهما قريش والعرب العدنانية.', id:'Nabi Ibrahim AS dan putranya Ismail AS membangun Ka\'bah dan berdoa agar diutus Rasul terakhir dari keturunan mereka (QS. 2:129).' } },
+  { id:'adnan_quraysh', parentId:'ibrahim_ismail', cat:'ancestor', ar:'عدنان ← فهر (قريش) ← قصي ← عبد مناف',
+    name:{ ur:'عدنان تا عبد مناف (قریش)', en:'Adnan → Quraysh → Qusayy → Abd-Manaf', ar:'سلسلة النسب المتفق عليها: عدنان إلى عبد مناف', id:'Adnan → Quraisy → Qushay → Abdu Manaf' },
+    role:{ ur:'متفقہ شجرہ نسب (21 پشتیں)', en:'Verified 21-Generation Lineage', ar:'النسب الصحيح المتفق عليه', id:'Silsilah 21 Generasi Disepakati Ulama' },
+    meta:{ ur:'معد، نزار، مضر، الیاس، کنانہ، فہر، غالب، کعب، قصی', en:'Ma\'add · Nizar · Mudar · Kinanah · Fihr · Qusayy', ar:'معد · نزار · مضر · كنانة · فهر (قريش) · قصي', id:'Ma\'add · Nizar · Mudhar · Kinanah · Fihr · Qushay' },
+    bio:{ ur:'مکمل متفقہ نسب: محمد ﷺ بن عبداللہ بن عبدالمطلب بن ہاشم بن عبدمناف بن قصی بن کلاب بن مرہ بن کعب بن لؤی بن غالب بن فہر (قریش) بن مالک بن نضر بن کنانہ بن خزیمہ بن مدرکہ بن الیاس بن مضر بن نزار بن معد بن عدنان (اولادِ اسماعیلؑ)۔ قصی نے قریش کو مکہ میں جمع کر کے دار الندوہ اور خدمتِ کعبہ کا نظام قائم کیا۔', en:'Complete verified genealogy: Muhammad ﷺ ibn Abdullah ibn Abdul-Muttalib ibn Hashim ibn Abd-Manaf ibn Qusayy ibn Kilab ibn Murrah ibn Ka\'b ibn Lu\'ayy ibn Ghalib ibn Fihr (Quraysh) ibn Malik ibn an-Nadr ibn Kinanah ibn Khuzaymah ibn Mudrikah ibn Ilyas ibn Mudar ibn Nizar ibn Ma\'add ibn Adnan (descendant of Ismail AS).', ar:'النسب الكامل المتفق عليه: محمد ﷺ بن عبد الله بن عبد المطلب بن هاشم بن عبد مناف بن قصي بن كلاب بن مرة بن كعب بن لؤي بن غالب بن فهر (قريش) بن مالك بن النضر بن كنانة بن خزيمة بن مدركة بن إلياس بن مضر بن نزار بن معد بن عدنان.', id:'Silsilah sahih lengkap 21 generasi hingga Adnan (keturunan Ismail AS): Muhammad ﷺ bin Abdullah bin Abdul Muthalib bin Hasyim bin Abdu Manaf bin Qushay bin Kilab hingga Fihr (Quraisy) dan Adnan.' } },
+  { id:'hashim_muttalib', parentId:'adnan_quraysh', cat:'ancestor', ar:'هاشم ← عبد المطلب (شيبة الحمد)',
+    name:{ ur:'ہاشم اور دادا عبدالمطلب', en:'Hashim & Grandfather Abdul-Muttalib', ar:'الجد هاشم والجد عبد المطلب (بنو هاشم)', id:'Hasyim & Kakek Abdul Muthalib' },
+    role:{ ur:'بانی بنو ہاشم اور دادا کفیل', en:'Banu Hashim & Grandfather (Care to Age 8)', ar:'سادات مكة · كافل النبي ﷺ حتى الثامنة', id:'Pendiri Bani Hasyim & Kakek Pengasuh' },
+    meta:{ ur:'بازیافتِ زمزم · عام الفیل · تسمیہ محمد ﷺ', en:'Rediscovered Zamzam · Named Muhammad ﷺ', ar:'إعادة حفر زمزم · عام الفيل · تسمية محمد ﷺ', id:'Penemu Zamzam · Menamai Muhammad ﷺ' },
+    bio:{ ur:'ہاشم بن عبد مناف (پر دادا) نے قریش کے سردی و گرمی کے تجارتی قافلے قائم کیے اور بنو نجار (مدینہ) میں سلمیٰ سے نکاح کیا۔ ان کے فرزند حضرت عبدالمطلب (دادا) نے زمزم دوبارہ کھودا، عام الفیل میں کعبہ کی حفاظت اللہ کے سپرد کی، آپ ﷺ کا نام "محمد" رکھا اور 8 سال کی عمر تک محبت سے پرورش فرمائی۔', en:'Great-grandfather Hashim founded Banu Hashim and the seasonal trade caravans (Surah Quraysh). His son Abdul-Muttalib (grandfather) rediscovered Zamzam, named his grandson "Muhammad ﷺ," and lovingly raised him until age 8.', ar:'هاشم بن عبد مناف مؤسس بني هاشم ورحلتي الشتاء والصيف، وابنه عبد المطلب حافر زمزم وسيد مكة الذي سمّى حفيده محمداً ﷺ وكفله حتى الثامنة.', id:'Buyut beliau Hasyim pendiri Bani Hasyim, dan putranya Abdul Muthalib (kakek) menemukan kembali Zamzam, menamai cucunya Muhammad ﷺ, dan mengasuhnya hingga usia 8 tahun.' } },
+  { id:'abdullah_aminah', parentId:'hashim_muttalib', cat:'parent', ar:'عبد الله بن عبد المطلب وآمنة بنت وهب',
+    name:{ ur:'حضرت عبداللہ اور حضرت آمنہ بنت وہب', en:'Abdullah & Aminah bint Wahb', ar:'الوالدان الكريمان: عبد الله وآمنة', id:'Abdullah & Aminah binti Wahb' },
+    role:{ ur:'والدینِ کریمین سیدنا محمد ﷺ', en:'Blessed Parents of Prophet ﷺ', ar:'والدا رسول الله ﷺ', id:'Ayahanda & Ibunda Nabi ﷺ' },
     meta:{ ur:'بنو ہاشم اور بنو زہرہ (وہب بن عبد مناف)', en:'Banu Hashim & Banu Zuhrah', ar:'بنو هاشم وبنو زهرة', id:'Bani Hasyim & Bani Zuhrah' },
-    bio:{ ur:'والد حضرت عبداللہ، عبدالمطلب کے محبوب ترین فرزند تھے جو ولادتِ نبوی سے چند ماہ قبل 25 سال کی عمر میں مدینہ میں انتقال فرما گئے۔ والدہ حضرت آمنہ بنت وہب بنو زہرہ کی شریف ترین خاتون تھیں جن کا انتقال آپ ﷺ کی 6 سال کی عمر میں ابواء میں ہوا۔', en:'Abdullah (most beloved son of Abdul-Muttalib) passed away in Madinah at age 25 before the Prophet\'s ﷺ birth. Aminah bint Wahb of Banu Zuhrah was the noblest lady of Makkah and passed away at Al-Abwa when the Prophet ﷺ was 6.', ar:'عبد الله أحب أبناء عبد المطلب توفي شاباً بالمدينة قبل المولد، وآمنة بنت وهب من سادات بني زهرة توفيت بالأبواء وعمره ﷺ ست سنوات.', id:'Abdullah wafat di Madinah pada usia 25 tahun sebelum kelahiran Nabi ﷺ; ibunda Aminah binti Wahb wafat di Abwa saat Nabi ﷺ berusia 6 tahun.' } },
-  { id:'grp_uncles', parentId:'abdul_muttalib', cat:'group', ar:'الأعمام والعمات وأبناء العمومة',
+    bio:{ ur:'والد حضرت عبداللہ (عبدالمطلب کے محبوب ترین فرزند) ولادتِ نبوی سے چند ماہ قبل 25 سال کی عمر میں یثرب (مدینہ) میں وفات پا گئے۔ والدہ حضرت آمنہ بنت وہب (بنو زہرہ) نہایت شریف اور پاکیزہ خاتون تھیں جن کا انتقال آپ ﷺ کی 6 سال کی عمر میں مقامِ ابواء پر ہوا۔', en:'Father Abdullah (most beloved son of Abdul-Muttalib) passed away in Yathrib at age 25 before the Prophet\'s ﷺ birth. Mother Aminah bint Wahb of Banu Zuhrah passed away at Al-Abwa when the Prophet ﷺ was 6 years old.', ar:'عبد الله أحب أبناء عبد المطلب توفي شاباً بالمدينة قبل المولد، وآمنة بنت وهب من سادات بني زهرة توفيت بالأبواء وعمره ﷺ ست سنوات.', id:'Ayahanda Abdullah wafat di Yatsrib pada usia 25 tahun sebelum kelahiran Nabi ﷺ; Ibunda Aminah binti Wahb wafat di Abwa saat Nabi ﷺ berusia 6 tahun.' } },
+  { id:'grp_uncles', parentId:'hashim_muttalib', cat:'group', ar:'الأعمام والعمات وأبناء العمومة',
     name:{ ur:'چچا، پھوپھیاں اور چچازاد صحابہؓ', en:'Paternal Uncles, Aunts & Cousins', ar:'الأعمام والعمات وأبناء العمومة', id:'Paman, Bibi & Sepupu Nabi ﷺ' },
-    role:{ ur:'عبدالمطلب کی اولاد (بنو ہاشم)', en:'Siblings of Abdullah · Banu Hashim', ar:'إخوة وأخوات عبد الله', id:'Saudara-Saudari Abdullah' },
-    meta:{ ur:'ابو طالب، حمزہؓ، عباسؓ، صفیہؓ، علیؓ، جعفرؓ، ابن عباسؓ، زبیرؓ', en:'Abu Talib, Hamzah, Abbas, Safiyyah, Ali, Ja\'far, Ibn Abbas, Zubayr', ar:'أبو طالب، حمزة، العباس، صفية، علي، جعفر، ابن عباس، الزبير', id:'Abu Thalib, Hamzah, Abbas, Shafiyyah, Ali, Ja\'far, Ibnu Abbas, Zubair' },
-    bio:{ ur:'حضرت عبدالمطلب کے گیارہ بیٹے اور چھ بیٹیاں تھیں جن میں اسلام کے عظیم سپہ سالار، علماء اور نبی اکرم ﷺ کے محافظین شامل ہیں۔', en:'Abdul-Muttalib\'s sons and daughters included Islam\'s foremost defenders, scholars, martyrs, and lifelong protectors of Prophet Muhammad ﷺ.', ar:'ضم أبناء وبنات عبد المطلب أعظم أنصار النبي ﷺ وعلماء الأمة وشهدائها.', id:'Putra-putri Abdul Muthalib melahirkan para pelindung setia, syuhada, dan ulama besar Islam.' } },
+    role:{ ur:'بنو ہاشم · عبدالمطلب کی اولاد', en:'Siblings of Abdullah · Banu Hashim', ar:'أبناء وبنات عبد المطلب', id:'Putra-Putri Abdul Muthalib' },
+    meta:{ ur:'ابو طالب، حمزہؓ، عباسؓ، صفیہؓ، علیؓ، جعفرؓ، ابن عباسؓ، زبیرؓ', en:'Abu Talib, Hamzah, Abbas, Safiyyah, Ali, Ja\'far, Ibn Abbas, Zubayr', ar:'أبو طالب · حمزة · العباس · صفية · علي · جعفر · ابن عباس · الزبير', id:'Abu Thalib, Hamzah, Abbas, Shafiyyah, Ali, Ja\'far, Ibnu Abbas, Zubair' },
+    bio:{ ur:'حضرت عبدالمطلب کے گیارہ بیٹے اور چھ بیٹیاں تھیں جن میں اسلام کے عظیم سپہ سالار، علماء، شہداء اور نبی اکرم ﷺ کے محسن محافظین شامل ہیں۔', en:'Abdul-Muttalib\'s sons and daughters included Islam\'s foremost protectors, scholars, martyrs, and beloved companions of Prophet Muhammad ﷺ.', ar:'ضمّ أبناء وبنات عبد المطلب أعظم أنصار النبي ﷺ وعلماء الأمة وشهدائها.', id:'Putra-putri Abdul Muthalib melahirkan para pelindung setia, syuhada, dan ulama besar Islam.' } },
   { id:'abu_talib', parentId:'grp_uncles', cat:'uncle', ar:'أبو طالب وفاطمة بنت أسد رضي الله عنها',
     name:{ ur:'ابو طالب و حضرت فاطمہ بنت اسدؓ', en:'Abu Talib & Fatimah bint Asad (RA)', ar:'العم أبو طالب وفاطمة بنت أسد رضي الله عنها', id:'Abu Thalib & Fatimah binti Asad RA' },
     role:{ ur:'چچا، چچی اور 40 سالہ محافظ', en:'Uncle, Aunt & Lifelong Guardians', ar:'كافل النبي ﷺ وحاميه بمكة', id:'Paman, Bibi & Pengasuh Setia' },
-    meta:{ ur:'وفات: 10 نبوی (عام الحزن)', en:'Protected him for 40+ years', ar:'توفي عام الحزن (10 للبعثة)', id:'Melindungi Nabi ﷺ lebih dari 40 tahun' },
+    meta:{ ur:'وفات: 10 نبوی (عام الحزن)', en:'Protected him for 40+ years · Year of Sorrow', ar:'توفي عام الحزن (10 للبعثة)', id:'Melindungi Nabi ﷺ lebih dari 40 tahun' },
     bio:{ ur:'دادا عبدالمطلب کی وفات کے بعد چچا ابو طالب اور ان کی اہلیہ حضرت فاطمہ بنت اسدؓ (جنہوں نے اسلام قبول کیا اور ہجرت کی) نے آپ ﷺ کو اپنی اولاد سے بڑھ کر محبت اور حفاظت میں رکھا۔', en:'After Abdul-Muttalib passed away, Abu Talib and his believing wife Fatimah bint Asad (RA) raised and shielded the Prophet ﷺ above their own children for over forty years.', ar:'كفلا النبي ﷺ منذ الثامنة وأحبّاه أكثر من أبنائهما، وأسلمت فاطمة بنت أسد وهاجرت وتكفل النبي ﷺ بتكفينها بقميصه.', id:'Mengasuh dan melindungi Nabi ﷺ melebihi anak sendiri; Fatimah binti Asad RA memeluk Islam dan turut berhijrah.' } },
   { id:'ali_ra', parentId:'abu_talib', cat:'uncle', ar:'علي بن أبي طالب رضي الله عنه',
     name:{ ur:'حضرت علی المرتضیٰؓ', en:'Ali ibn Abi Talib (RA)', ar:'الإمام علي بن أبي طالب رضي الله عنه', id:'Ali bin Abi Thalib RA' },
-    role:{ ur:'چچازاد · داماد · چوتھے خلیفہ · اہلِ کساء', en:'Cousin · Husband of Fatimah (RA) · 4th Caliph', ar:'ابن العم وصهر النبي ﷺ ورابع الخلفاء وأهل الكساء', id:'Sepupu · Suami Fatimah RA · Khalifah ke-4' },
-    meta:{ ur:'بچوں میں سب سے پہلے ایمان لانے والے', en:'First youth to embrace Islam · Ahl al-Kisa', ar:'أول من أسلم من الصبيان · أهل الكساء', id:'Anak pertama beriman · Ahlul Kisa' },
+    role:{ ur:'چچازاد · داماد · چوتھے خلیفہ', en:'Cousin · Husband of Fatimah · 4th Caliph', ar:'ابن العم وصهر النبي ﷺ ورابع الخلفاء', id:'Sepupu · Suami Fatimah RA · Khalifah ke-4' },
+    meta:{ ur:'بچوں میں اولین مؤمن · اہلِ کساء', en:'First youth to believe · Ahl al-Kisa', ar:'أول من أسلم من الصبيان · أهل الكساء', id:'Anak pertama beriman · Ahlul Kisa' },
     bio:{ ur:'نبی اکرم ﷺ کی آغوش میں پرورش پائی، بچوں میں سب سے پہلے اسلام لائے، شبِ ہجرت بسترِ نبوی پر سوئے، حضرت فاطمہؓ سے نکاح ہوا اور امام حسنؓ و حسینؓ کے والد ہیں۔', en:'Raised in the Prophet\'s ﷺ household, first youth to accept Islam, slept in his bed on the night of Hijrah, wed Fatimah (RA), father of Al-Hasan and Al-Husayn (RA), and 4th Rightly Guided Caliph.', ar:'ربّاه النبي ﷺ في بيته، أول من أسلم من الصبيان، زوج فاطمة الزهراء ووالد الحسن والحسين، ورابع الخلفاء الراشدين.', id:'Dibina di rumah Nabi ﷺ, anak pertama masuk Islam, suami Fatimah RA, ayah Hasan & Husain RA, dan Khalifah ke-4.' } },
   { id:'jafar_ra', parentId:'abu_talib', cat:'uncle', ar:'جعفر الطيار رضي الله عنه',
     name:{ ur:'حضرت جعفر طیارؓ', en:'Ja\'far ibn Abi Talib (RA)', ar:'جعفر بن أبي طالب (ذو الجناحين)', id:'Ja\'far Ath-Thayyar RA' },
-    role:{ ur:'چچازاد · سفیرِ حبشہ · شہیدِ مؤتہ', en:'Cousin · Spokesman in Abyssinia · Martyr of Mu\'tah', ar:'ابن العم · خطيب الهجرة للحبشة · شهيد مؤتة', id:'Sepupu · Jurubicara Habasyah · Syahid Mu\'tah' },
+    role:{ ur:'چچازاد · سفیرِ حبشہ · شہیدِ مؤتہ', en:'Cousin · Abyssinia Spokesman · Mu\'tah', ar:'ابن العم · خطيب الحبشة · شهيد مؤتة', id:'Sepupu · Jurubicara Habasyah · Syahid Mu\'tah' },
     meta:{ ur:'شکل و اخلاق میں نبی ﷺ سے مشابہ', en:'Resembled Prophet ﷺ in looks & character', ar:'أشبه الناس خَلقاً وخُلقاً بالنبي ﷺ', id:'Sangat mirip fisik & akhlak dengan Nabi ﷺ' },
     bio:{ ur:'حبشہ کے بادشاہ نجاشی کے دربار میں اسلام کی تاریخی ترجمانی فرمائی اور غزوہ مؤتہ (8 ہجری) میں شہادت پا کر جنت میں دو پروں (ذو الجناحین) کی بشارت پائی۔', en:'Delivered the eloquent speech before King Negus in Abyssinia and attained martyrdom at Mu\'tah (8 AH), honored with two wings in Paradise (At-Tayyar).', ar:'ألقى خطبة الإسلام البليغة أمام النجاشي واستشهد في غزوة مؤتة سنة 8 هـ فأبدله الله جناحين في الجنة.', id:'Menyampaikan pidato memukau di hadapan Raja Najasyi dan syahid di Perang Mu\'tah (8 H).' } },
-  { id:'aqil_ummhani', parentId:'abu_talib', cat:'uncle', ar:'عقيل وأم هانئ بنت أبي طالب رضي الله عنهما',
-    name:{ ur:'حضرت عقیلؓ اور حضرت ام ہانیؓ', en:'Aqil & Umm Hani bint Abi Talib (RA)', ar:'عقيل وأم هانئ بنت أبي طالب رضي الله عنهما', id:'Aqil & Ummu Hani binti Abi Thalib RA' },
+  { id:'aqil_ummhani', parentId:'abu_talib', cat:'uncle', ar:'عقيل وأم هانئ بنت أبي طالب',
+    name:{ ur:'حضرت عقیلؓ اور حضرت ام ہانیؓ', en:'Aqil & Umm Hani (RA)', ar:'عقيل وأم هانئ بنت أبي طالب رضي الله عنهما', id:'Aqil & Ummu Hani RA' },
     role:{ ur:'چچازاد بھائی و بہن', en:'Paternal Cousins (Siblings of Ali RA)', ar:'أبناء العم أبي طالب', id:'Sepupu (Saudara Ali RA)' },
     meta:{ ur:'شبِ معراج ام ہانیؓ کے گھر سے آغاز', en:'Al-Isra began from Umm Hani\'s home', ar:'انطلق الإسراء من بيت أم هانئ', id:'Isra dimulai dari rumah Ummu Hani RA' },
     bio:{ ur:'حضرت ام ہانیؓ کے گھر سے شبِ معراج کا سفر شروع ہوا اور فتحِ مکہ پر آپ ﷺ نے ان کی امان کو برقرار رکھا۔ حضرت عقیلؓ قریش کے انساب کے بڑے عالم تھے۔', en:'The Night Journey began from Umm Hani\'s (RA) residence and the Prophet ﷺ honored her grant of sanctuary at the Conquest of Makkah. Aqil (RA) was an authority on Quraysh genealogy.', ar:'بدأ الإسراء من دار أم هانئ وأجار ﷺ من أجارت يوم الفتح، وكان عقيل عالماً بأنساب العرب.', id:'Perjalanan Isra dimulai dari rumah Ummu Hani RA, dan Aqil RA terkenal ahli nasab Quraisy.' } },
   { id:'hamzah_ra', parentId:'grp_uncles', cat:'uncle', ar:'حمزة بن عبد المطلب رضي الله عنه',
-    name:{ ur:'حضرت حمزہؓ (سید الشہداء)', en:'Hamzah ibn Abdul-Muttalib (RA)', ar:'حمزة بن عبد المطلب (أسد الله وسيد الشهداء)', id:'Hamzah bin Abdul Muthalib RA' },
-    role:{ ur:'چچا اور رضاعی بھائی · اسد اللہ', en:'Paternal Uncle & Foster Brother · Lion of Allah', ar:'عم النبي ﷺ وأخوه من الرضاعة', id:'Paman & Saudara Sesusuan · Singa Allah' },
+    name:{ ur:'حضرت حمزہؓ (سید الشہداء)', en:'Hamzah ibn Abdul-Muttalib (RA)', ar:'حمزة بن عبد المطلب (أسد الله)', id:'Hamzah bin Abdul Muthalib RA' },
+    role:{ ur:'چچا اور رضاعی بھائی · اسد اللہ', en:'Uncle & Foster Brother · Lion of Allah', ar:'عم النبي ﷺ وسيد الشهداء', id:'Paman & Saudara Sesusuan · Singa Allah' },
     meta:{ ur:'شہادت: غزوہ احد (3 ہجری)', en:'Martyred at Battle of Uhud (3 AH)', ar:'استشهد يوم أحد سنة 3 هـ', id:'Syahid di Perang Uhud (3 H)' },
     bio:{ ur:'اسلام کے عظیم ترین بہادر، چچا اور حضرت ثویبہ کے ذریعے رضاعی بھائی تھے۔ ان کے قبولِ اسلام سے مکہ میں مسلمانوں کو بڑی تقویت ملی اور غزوہ احد میں شہادت پا کر "سید الشہداء" کہلائے۔', en:'Uncle and foster-brother (via Thuwaybah) whose conversion greatly strengthened the early Muslims; martyred at Uhud (3 AH) and honored forever as Sayyidush-Shuhada (Master of Martyrs).', ar:'أسد الله وأسد رسوله، أعز الله بإسلامه المؤمنين في مكة واستشهد في غزوة أحد فلقّبه ﷺ بسيد الشهداء.', id:'Paman sekaligus saudara sesusuan Nabi ﷺ; syahid di Perang Uhud dan digelari Sayyidusy Syuhada.' } },
   { id:'abbas_ra', parentId:'grp_uncles', cat:'uncle', ar:'العباس بن عبد المطلب رضي الله عنه',
@@ -9107,48 +9222,48 @@ const PROPHET_FAMILY_TREE_NODES = [
     meta:{ ur:'بیعتِ عقبہ ثانیہ و غزوہ حنین میں ساتھ', en:'Stood firm at Aqabah & Battle of Hunayn', ar:'شهد بيعة العقبة وثبت يوم حنين', id:'Hadir di Baiat Aqabah & teguh di Hunain' },
     bio:{ ur:'نبی اکرم ﷺ کے شفیق چچا جنہوں نے بیعتِ عقبہ ثانیہ میں انصار سے حفاظت کا عہد لیا، غزوہ حنین میں آپ ﷺ کے ساتھ ڈٹ کر کھڑے رہے اور بلند آواز سے صحابہ کو جمع کیا۔', en:'Devoted uncle who witnessed the Second Pledge of Aqabah, stood steadfast beside the Prophet ﷺ at Hunayn calling back the companions, and served as custodian of Zamzam.', ar:'عم النبي ﷺ الذي شهد بيعة العقبة الثانية وثبت معه يوم حنين، وكان النبي ﷺ يوقره ويقول: عم الرجل صنو أبيه.', id:'Paman tercinta Nabi ﷺ yang menyaksikan Baiat Aqabah II dan teguh mendampingi beliau di Perang Hunain.' } },
   { id:'ibn_abbas_ra', parentId:'abbas_ra', cat:'uncle', ar:'عبد الله بن عباس رضي الله عنهما',
-    name:{ ur:'حضرت عبداللہ بن عباسؓ', en:'Abdullah ibn Abbas (RA)', ar:'حبر الأمة عبد الله بن عباس رضي الله عنهما', id:'Abdullah bin Abbas RA' },
-    role:{ ur:'چچازاد · حبر الامۃ و ترجمان القرآن', en:'Cousin · Master of Quranic Tafsir', ar:'ابن العم وترجمان القرآن', id:'Sepupu · Ahli Tafsir Al-Qur\'an' },
-    meta:{ ur:'نبی اکرم ﷺ کی خصوصی دعائے علم', en:'Blessed by Prophet\'s ﷺ special Dua for wisdom', ar:'دعا له النبي ﷺ بالفقه في الدين والتأويل', id:'Didoakan langsung oleh Nabi ﷺ agar paham agama' },
+    name:{ ur:'حضرت عبداللہ بن عباسؓ', en:'Abdullah ibn Abbas (RA)', ar:'حبر الأمة عبد الله بن عباس', id:'Abdullah bin Abbas RA' },
+    role:{ ur:'چچازاد · ترجمان القرآن', en:'Cousin · Master of Quranic Tafsir', ar:'ابن العم وترجمان القرآن', id:'Sepupu · Ahli Tafsir Al-Qur\'an' },
+    meta:{ ur:'نبی اکرم ﷺ کی خصوصی دعائے علم', en:'Blessed by Prophet\'s ﷺ Dua for wisdom', ar:'دعا له النبي ﷺ بالفقه والتأويل', id:'Didoakan langsung Nabi ﷺ agar paham agama' },
     bio:{ ur:'نبی اکرم ﷺ نے انہیں سینے سے لگا کر دعا فرمائی: "اے اللہ! انہیں دین کی سمجھ اور قرآن کی تاویل عطا فرما۔" امت کے عظیم ترین مفسر اور فقیہ بنے۔', en:'Embraced by the Prophet ﷺ who prayed: "O Allah, grant him deep understanding of the religion and knowledge of interpretation"—becoming the Ummah\'s foremost scholar of Tafsir.', ar:'ضمه النبي ﷺ ودعا له: اللهم فقّهه في الدين وعلمه التأويل؛ فكان أعلم الصحابة بتفسير القرآن.', id:'Dipeluk dan didoakan langsung oleh Nabi ﷺ hingga menjadi ulama tafsir terkemuka di kalangan sahabat.' } },
   { id:'safiyyah_aunt', parentId:'grp_uncles', cat:'uncle', ar:'صفية بنت عبد المطلب رضي الله عنها',
     name:{ ur:'حضرت صفیہ بنت عبدالمطلبؓ', en:'Safiyyah bint Abdul-Muttalib (RA)', ar:'صفية بنت عبد المطلب رضي الله عنها', id:'Shafiyyah binti Abdul Muthalib RA' },
-    role:{ ur:'پھوپھی · ابتدائی مہاجرہ و شجاع صحابیہ', en:'Paternal Aunt · Courageous Early Believer', ar:'عمة النبي ﷺ وشقيقة حمزة', id:'Bibi Nabi ﷺ · Shahabiyah Pemberani' },
-    meta:{ ur:'حضرت حمزہؓ کی حقیقی بہن و زبیرؓ کی والدہ', en:'Full sister of Hamzah (RA) & mother of Zubayr (RA)', ar:'شقيقة حمزة وأم الزبير بن العوام', id:'Saudari Hamzah RA & Ibu Zubair RA' },
+    role:{ ur:'پھوپھی · ابتدائی مہاجرہ', en:'Paternal Aunt · Courageous Believer', ar:'عمة النبي ﷺ وشقيقة حمزة', id:'Bibi Nabi ﷺ · Shahabiyah Pemberani' },
+    meta:{ ur:'حمزہؓ کی شقیقہ و زبیرؓ کی والدہ', en:'Sister of Hamzah & mother of Zubayr (RA)', ar:'شقيقة حمزة وأم الزبير بن العوام', id:'Saudari Hamzah RA & Ibu Zubair RA' },
     bio:{ ur:'ابتدائی اسلام قبول کر کے مدینہ ہجرت کی، غزوہ احد میں بھائی حمزہؓ کی شہادت پر عظیم صبر دکھایا اور غزوہ خندق میں خواتین کے قلعے کا بہادری سے دفاع کیا۔', en:'Early believer and emigrant to Madinah, full sister of Hamzah (RA), displayed extraordinary fortitude at Uhud and courageously defended the women\'s fortress during the Battle of the Trench.', ar:'أسلمت مبكراً وهاجرت إلى المدينة وصبرت يوم أحد ودافعت بشجاعة عن حصن النساء يوم الخندق.', id:'Masuk Islam sejak awal, berhijrah ke Madinah, dan membela benteng kaum wanita dengan gagah berani di Perang Khandaq.' } },
   { id:'zubayr_ra', parentId:'safiyyah_aunt', cat:'uncle', ar:'الزبير بن العوام رضي الله عنه',
-    name:{ ur:'حضرت زبیر بن عوامؓ', en:'Az-Zubayr ibn al-Awwam (RA)', ar:'الزبير بن العوام (حواري رسول الله ﷺ)', id:'Zubair bin Awwam RA' },
-    role:{ ur:'پھوپھی زاد · حواریِ رسول · عشرہ مبشرہ', en:'Cousin · Disciple of Prophet ﷺ · Ten Promised Paradise', ar:'ابن العمة وحواري النبي ﷺ ومن العشرة المبشرين', id:'Sepupu · Pengikut Setia · 10 Dijamin Surga' },
-    meta:{ ur:'اسلام میں سب سے پہلے تلوار سونتنے والے', en:'First to draw sword in defense of Islam', ar:'أول من سلّ سيفاً في سبيل الله', id:'Orang pertama menghunus pedang membela Islam' },
-    bio:{ ur:'حضرت صفیہؓ کے صاحبزادے، حضرت اسماء بنت ابی بکرؓ کے شوہر اور عشرہ مبشرہ میں شامل عظیم مجاہد جنہیں آپ ﷺ نے اپنا "حواری" قرار دیا۔', en:'Son of Safiyyah (RA), husband of Asma bint Abi Bakr (RA), one of the Ten Promised Paradise, titled by the Prophet ﷺ as "my Disciple (Hawari)."', ar:'ابن عمة النبي ﷺ ومن العشرة المبشرين بالجنة، قال فيه ﷺ: لكل نبي حواري وحواريي الزبير.', id:'Putra Shafiyyah RA, termasuk 10 sahabat yang dijamin surga, dan digelari Hawari (pengikut setia) Rasulullah ﷺ.' } },
+    name:{ ur:'حضرت زبیر بن عوامؓ', en:'Az-Zubayr ibn al-Awwam (RA)', ar:'الزبير بن العوام (حواري الرسول ﷺ)', id:'Zubair bin Awwam RA' },
+    role:{ ur:'پھوپھی زاد · حواریِ رسول · عشرہ مبشرہ', en:'Cousin · Disciple of Prophet ﷺ', ar:'ابن العمة ومن العشرة المبشرين بالجنة', id:'Sepupu · Hawari · 10 Dijamin Surga' },
+    meta:{ ur:'اسلام میں اولین تلوار سونتنے والے', en:'First to draw sword in defense of Islam', ar:'أول من سلّ سيفاً في سبيل الله', id:'Orang pertama menghunus pedang membela Islam' },
+    bio:{ ur:'حضرت صفیہؓ کے صاحبزادے، حضرت اسماء بنت ابی بکرؓ کے شوہر اور عشرہ مبشرہ میں شامل عظیم مجاہد جنہیں آپ ﷺ نے اپنا "حواری" قرار دیا۔', en:'Son of Safiyyah (RA), husband of Asma bint Abi Bakr (RA), one of the Ten Promised Paradise, titled by the Prophet ﷺ as "my Disciple (Hawari)."', ar:'ابن عمة النبي ﷺ ومن العشرة المبشرين بالجنة، قال فيه ﷺ: لكل نبي حواري وحواريي الزبير.', id:'Putra Shafiyyah RA, termasuk 10 sahabat yang dijamin surga, dan digelari Hawari Rasulullah ﷺ.' } },
   { id:'other_aunts_uncles', parentId:'grp_uncles', cat:'uncle', ar:'سائر الأعمام والعمات',
     name:{ ur:'دیگر پھوپھیاں اور چچا', en:'Other Paternal Aunts & Uncles', ar:'سائر عمات وأعمام النبي ﷺ', id:'Bibi & Paman Nabi ﷺ Lainnya' },
-    role:{ ur:'امیمہ، عاتکہ، ارویٰ، برہ، ام حکیم · حارث، زبیر وغیرہ', en:'Umaymah, Atikah, Arwa, Barrah, Umm Hakim & Uncles', ar:'أميمة وعاتكة وأروى وبرة وأم حكيم والحارث والزبير', id:'Umaimah, Atikah, Arwa, Barrah, Ummu Hakim & Lainnya' },
-    meta:{ ur:'امیمہؓ: ام المؤمنین زینب بنت جحشؓ کی والدہ', en:'Umaymah: mother of Zaynab bint Jahsh (RA)', ar:'أميمة: والدة أم المؤمنين زينب بنت جحش', id:'Umaimah: Ibu Ummul Mukminin Zainab binti Jahsy RA' },
-    bio:{ ur:'حضرت صفیہؓ کے علاوہ پانچ پھوپھیاں تھیں: امیمہ (ام المؤمنین زینب بنت جحشؓ کی والدہ)، عاتکہ، ارویٰ، برہ اور ام حکیم البیضاء؛ اور دیگر چچاؤں میں الحارث اور الزبیر بن عبدالمطلب (جو حلف الفضول کے بانی تھے) قابلِ ذکر ہیں۔', en:'The Prophet\'s ﷺ other five paternal aunts were Umaymah (mother of Zaynab bint Jahsh RA), Atikah, Arwa, Barrah, and Umm Hakim al-Bayda; other notable uncles included Al-Harith and Az-Zubayr ibn Abdul-Muttalib (initiator of Hilf al-Fudul).', ar:'عماته الأخريات: أميمة (أم زينب بنت جحش) وعاتكة وأروى وبرة وأم حكيم؛ ومن أعمامه الحارث والزبير صاحب فكرة حلف الفضول.', id:'Bibi lainnya adalah Umaimah (ibu Zainab binti Jahsy RA), Atikah, Arwa, Barrah, dan Ummu Hakim; serta paman Al-Harits dan Az-Zubair.' } },
+    role:{ ur:'امیمہ، عاتکہ، ارویٰ، برہ، ام حکیم', en:'Umaymah, Atikah, Arwa, Barrah & Uncles', ar:'أميمة وعاتكة وأروى وبرة وأم حكيم', id:'Umaimah, Atikah, Arwa, Barrah & Lainnya' },
+    meta:{ ur:'امیمہؓ: ام المؤمنین زینب بنت جحشؓ کی والدہ', en:'Umaymah: mother of Zaynab bint Jahsh (RA)', ar:'أميمة: والدة أم المؤمنين زينب بنت جحش', id:'Umaimah: Ibu Zainab binti Jahsy RA' },
+    bio:{ ur:'حضرت صفیہؓ کے علاوہ پانچ پھوپھیاں تھیں: امیمہ (ام المؤمنین زینب بنت جحشؓ کی والدہ)، عاتکہ، ارویٰ، برہ اور ام حکیم البیضاء؛ اور دیگر چچاؤں میں الحارث اور الزبیر بن عبدالمطلب (حلف الفضول کے بانی) قابلِ ذکر ہیں۔', en:'The Prophet\'s ﷺ other five paternal aunts were Umaymah (mother of Zaynab bint Jahsh RA), Atikah, Arwa, Barrah, and Umm Hakim al-Bayda; other notable uncles included Al-Harith and Az-Zubayr ibn Abdul-Muttalib (initiator of Hilf al-Fudul).', ar:'عماته الأخريات: أميمة (أم زينب بنت جحش) وعاتكة وأروى وبرة وأم حكيم؛ ومن أعمامه الحارث والزبير صاحب فكرة حلف الفضول.', id:'Bibi lainnya adalah Umaimah (ibu Zainab binti Jahsy RA), Atikah, Arwa, Barrah, dan Ummu Hakim; serta paman Al-Harits dan Az-Zubair.' } },
   { id:'prophet', parentId:'abdullah_aminah', cat:'prophet', ar:'سيدنا محمد رسول الله ﷺ',
     name:{ ur:'خاتم النبیین سیدنا محمد ﷺ', en:'Prophet Muhammad ﷺ', ar:'خاتم الأنبياء سيدنا محمد ﷺ', id:'Nabi Muhammad Rasulullah ﷺ' },
     role:{ ur:'رحمۃ للعالمین · خاتم النبیین ﷺ', en:'Seal of the Prophets · Mercy to All Worlds', ar:'رحمة للعالمين وخاتم المرسلين ﷺ', id:'Penutup Para Nabi · Rahmatan lil Alamin' },
-    meta:{ ur:'12 ربیع الاول 570ء – 12 ربیع الاول 11ھ (63 قمری سال)', en:'570–632 CE · 63 Lunar Years (40 + 13 + 10)', ar:'570–632م · 63 عاماً هجرياً (40 + 13 + 10)', id:'570–632 M · 63 Tahun Hijriah (40 + 13 + 10)' },
+    meta:{ ur:'12 ربیع الاول 570ء – 11ھ · 63 قمری سال', en:'570–632 CE · 63 Lunar Years (40 + 13 + 10)', ar:'570–632م · 63 عاماً هجرياً (40 + 13 + 10)', id:'570–632 M · 63 Tahun Hijriah (40 + 13 + 10)' },
     bio:{ ur:'اللہ کے آخری رسول اور تمام جہانوں کے لیے رحمت۔ 40 سال کی عمر میں غارِ حرا میں نبوت سے سرفراز ہوئے، 13 سال مکہ مکرمہ اور 10 سال مدینہ منورہ میں دینِ اسلام کی تکمیل فرمائی، اور 63 قمری سال کی عمر میں پیر کے روز وصال فرمایا۔', en:'Final Messenger of Allah and Mercy to all worlds. Born in Makkah in the Year of the Elephant (570 CE), received revelation at age 40 in Cave Hira, preached 13 years in Makkah and 10 years in Madinah, and departed on Monday at 63 lunar years.', ar:'خاتم الأنبياء والمرسلين، وُلد بمكة عام الفيل، وبُعث على رأس الأربعين في غار حراء، وأكمل الله به الدين بعد 13 عاماً بمكة و10 بالمدينة، وتوفي عن 63 عاماً.', id:'Utusan terakhir Allah dan rahmat bagi seluruh alam; lahir di Makkah Tahun Gajah, diangkat menjadi Nabi usia 40 tahun, dan wafat di usia 63 tahun Hijriah.' } },
   { id:'grp_children', parentId:'prophet', cat:'group', ar:'الأبناء والبنات والأسباط (آل البيت)',
-    name:{ ur:'اولادِ اطہار (7) اور نواسے (آلِ نبوی ﷺ)', en:'Blessed Children (7) & Grandchildren', ar:'أبناء وبنات النبي ﷺ والأسباط', id:'7 Putra-Putri & Cucu Nabi ﷺ' },
-    role:{ ur:'3 صاحبزادے · 4 صاحبزادیاں · 7 نواسے نواسیاں', en:'3 Sons · 4 Daughters · 7 Grandchildren', ar:'3 أبناء · 4 بنات · 7 أحفاد', id:'3 Putra · 4 Putri · 7 Cucu' },
-    meta:{ ur:'6 حضرت خدیجہؓ سے اور حضرت ابراہیمؓ ماریہ قبطیہؓ سے', en:'6 via Khadijah (RA) · Ibrahim via Mariyah (RA)', ar:'6 من خديجة رضي الله عنها وإبراهيم من مارية', id:'6 dari Khadijah RA · Ibrahim dari Mariyah RA' },
+    name:{ ur:'اولادِ اطہار (7) اور نواسے', en:'Blessed Children (7) & Grandchildren', ar:'أبناء وبنات النبي ﷺ والأسباط', id:'7 Putra-Putri & Cucu Nabi ﷺ' },
+    role:{ ur:'3 صاحبزادے · 4 صاحبزادیاں · 7 نواسے', en:'3 Sons · 4 Daughters · 7 Grandchildren', ar:'3 أبناء · 4 بنات · 7 أحفاد', id:'3 Putra · 4 Putri · 7 Cucu' },
+    meta:{ ur:'6 حضرت خدیجہؓ سے · ابراہیمؓ ماریہ قبطیہؓ سے', en:'6 via Khadijah (RA) · Ibrahim via Mariyah (RA)', ar:'6 من خديجة رضي الله عنها وإبراهيم من مارية', id:'6 dari Khadijah RA · Ibrahim dari Mariyah RA' },
     bio:{ ur:'نبی اکرم ﷺ کی کل سات اولادیں ہوئیں: تین صاحبزادے (قاسم، عبداللہ، ابراہیم) اور چار صاحبزادیاں (زینب، رقیہ، ام کلثوم، فاطمۃ الزہراؓ)۔ حضرت فاطمہؓ اور حضرت علیؓ سے آپ کی نسلِ مبارک جاری رہی۔', en:'Prophet Muhammad ﷺ was blessed with seven children: three sons (Al-Qasim, Abdullah, Ibrahim) and four daughters (Zaynab, Ruqayyah, Umm Kulthum, Fatimah RA), through whom his lineage continued via Fatimah and Ali (RA).', ar:'رُزق ﷺ بسبعة أولاد: ثلاثة أبناء وأربع بنات، واستمر نسله الشريف من السيدة فاطمة الزهراء رضي الله عنها.', id:'Nabi ﷺ dikaruniai tujuh anak: tiga putra dan empat putri; keturunan mulia beliau berlanjut melalui Fatimah Az-Zahra RA.' } },
   { id:'qasim', parentId:'grp_children', cat:'child', ar:'القاسم بن محمد ﷺ',
     name:{ ur:'حضرت قاسمؓ (ابوالقاسم)', en:'Al-Qasim ibn Muhammad (RA)', ar:'القاسم بن رسول الله ﷺ', id:'Al-Qasim bin Muhammad RA' },
-    role:{ ur:'سب سے بڑے صاحبزادے', en:'Eldest Son · Origin of Kunyah Abul-Qasim', ar:'أكبر أبناء النبي ﷺ', id:'Putra Sulung · Asal Kunyah Abul Qasim' },
+    role:{ ur:'سب سے بڑے صاحبزادے', en:'Eldest Son · Kunyah Abul-Qasim', ar:'أكبر أبناء النبي ﷺ', id:'Putra Sulung · Kunyah Abul Qasim' },
     meta:{ ur:'والدہ: حضرت خدیجہؓ · مکہ مکرمہ', en:'Mother: Khadijah (RA) · Passed in infancy', ar:'الأم: خديجة رضي الله عنها · توفي صغيراً', id:'Ibu: Khadijah RA · Wafat saat balita' },
     bio:{ ur:'نبی اکرم ﷺ کے سب سے پہلے صاحبزادے جو بعثت سے قبل مکہ میں پیدا ہوئے؛ انہی کی نسبت سے آپ ﷺ کی کنیت "ابوالقاسم" تھی۔ تقریباً دو سال کی عمر میں وصال فرمایا۔', en:'Firstborn son of Prophet Muhammad ﷺ and Lady Khadijah (RA) in Makkah before Prophethood; gave the Prophet ﷺ his Kunyah "Abul-Qasim." Passed away around age two.', ar:'أول أبنائه ﷺ من السيدة خديجة وباسمه كُنّي أبا القاسم؛ توفي صغيراً بمكة قبل البعثة.', id:'Putra pertama Nabi ﷺ dari Khadijah RA sebelum kenabian yang menjadi asal kunyah Abul Qasim; wafat sekitar usia 2 tahun.' } },
   { id:'abdullah_son', parentId:'grp_children', cat:'child', ar:'عبد الله (الطيب الطاهر)',
-    name:{ ur:'حضرت عبداللہؓ (طیب و طاہر)', en:'Abdullah — At-Tayyib & At-Tahir (RA)', ar:'عبد الله بن محمد ﷺ (الطيب الطاهر)', id:'Abdullah RA (Ath-Thayyib & Ath-Thahir)' },
-    role:{ ur:'صاحبزادے · طیب اور طاہر', en:'Son · Titled At-Tayyib & At-Tahir', ar:'ابن النبي ﷺ الملقب بالطيب والطاهر', id:'Putra Nabi ﷺ · Bergelar Ath-Thayyib & Ath-Thahir' },
-    meta:{ ur:'والدہ: حضرت خدیجہؓ · سورۃ الکوثر کا پس منظر', en:'Mother: Khadijah (RA) · Surah Al-Kawthar context', ar:'الأم: خديجة رضي الله عنها · نزلت سورة الكوثر بعد وفاته', id:'Ibu: Khadijah RA · Latar turunnya QS. Al-Kautsar' },
+    name:{ ur:'حضرت عبداللہؓ (طیب و طاہر)', en:'Abdullah (At-Tayyib & At-Tahir)', ar:'عبد الله بن محمد ﷺ (الطيب الطاهر)', id:'Abdullah RA (Ath-Thayyib)' },
+    role:{ ur:'صاحبزادے · طیب اور طاہر', en:'Son · At-Tayyib & At-Tahir', ar:'ابن النبي ﷺ الملقب بالطيب والطاهر', id:'Putra Nabi ﷺ · Ath-Thayyib & Ath-Thahir' },
+    meta:{ ur:'والدہ: حضرت خدیجہؓ · سورۃ الکوثر', en:'Mother: Khadijah (RA) · Surah Al-Kawthar', ar:'الأم: خديجة · نزلت سورة الكوثر بعد وفاته', id:'Ibu: Khadijah RA · QS. Al-Kautsar' },
     bio:{ ur:'بعثت کے بعد مکہ میں پیدا ہونے کی بنا پر طیب و طاہر کہلائے؛ بچپن میں انتقال پر کفار کے طعنے کے جواب میں اللہ تعالیٰ نے سورۃ الکوثر نازل فرمائی۔', en:'Born to Khadijah (RA) after Prophethood, titled At-Tayyib (the Good) and At-Tahir (the Pure); after his passing in childhood, Allah revealed Surah Al-Kawthar comforting the Prophet ﷺ.', ar:'وُلد في الإسلام فسمي الطيب والطاهر، وتوفي صغيراً بمكة فنزلت سورة الكوثر تسليةً للنبي ﷺ.', id:'Lahir setelah kenabian di Makkah dan wafat saat kecil; setelah itu Allah menurunkan Surah Al-Kautsar.' } },
   { id:'zaynab_d', parentId:'grp_children', cat:'child', ar:'زينب الكبرى بنت محمد ﷺ',
     name:{ ur:'حضرت زینبؓ', en:'Zaynab bint Muhammad (RA)', ar:'السيدة زينب بنت رسول الله ﷺ', id:'Zainab binti Muhammad RA' },
-    role:{ ur:'سب سے بڑی صاحبزادی', en:'Eldest Daughter · Husband: Abul-As (RA)', ar:'كبرى بنات النبي ﷺ · زوجها أبو العاص', id:'Putri Sulung · Suami: Abul Ash RA' },
+    role:{ ur:'سب سے بڑی صاحبزادی', en:'Eldest Daughter · Husband: Abul-As', ar:'كبرى بنات النبي ﷺ · زوجها أبو العاص', id:'Putri Sulung · Suami: Abul Ash RA' },
     meta:{ ur:'والدہ: حضرت خدیجہؓ · وفات: 8 ہجری', en:'Mother: Khadijah (RA) · Passed away 8 AH', ar:'الأم: خديجة رضي الله عنها · توفيت سنة 8 هـ', id:'Ibu: Khadijah RA · Wafat 8 H' },
     bio:{ ur:'سب سے بڑی صاحبزادی جن کا نکاح خالہ زاد حضرت ابوالعاص بن ربیعؓ سے ہوا۔ ہجرتِ مدینہ میں شدید تکلیف اٹھائی، بعد میں حضرت ابوالعاصؓ نے اسلام قبول فرمایا۔ 8 ہجری میں وصال ہوا۔', en:'Eldest daughter, married to Abul-As ibn ar-Rabi\' (RA) who later embraced Islam and rejoined her in Madinah; mother of Ali and Umamah (RA). Passed away in 8 AH.', ar:'أكبر بناته ﷺ، تزوجت أبا العاص بن الربيع رضي الله عنه وهاجرت للمدينة؛ أم علي وأمامة وتوفيت سنة 8 هـ.', id:'Putri sulung Nabi ﷺ yang menikah dengan Abul Ash bin Rabi\' RA; ibu dari Ali dan Umamah RA; wafat tahun 8 H.' } },
   { id:'ali_abil_as', parentId:'zaynab_d', cat:'grandchild', ar:'علي بن أبي العاص رضي الله عنه',
@@ -9158,148 +9273,148 @@ const PROPHET_FAMILY_TREE_NODES = [
     bio:{ ur:'حضرت زینبؓ کے صاحبزادے جنہیں نبی اکرم ﷺ نے فتحِ مکہ کے دن اپنی اونٹنی پر پیچھے بٹھایا؛ کم عمری میں بلوغت کے قریب وصال ہوا۔', en:'Son of Zaynab (RA) whom the Prophet ﷺ lovingly seated behind him on his mount entering Makkah; passed away in youth.', ar:'ابن السيدة زينب رضي الله عنها؛ أردفه النبي ﷺ يوم فتح مكة وتوفي قبل الحلم.', id:'Putra Zainab RA yang dibonceng Nabi ﷺ saat memasuki Makkah dan wafat di usia belia.' } },
   { id:'umamah', parentId:'zaynab_d', cat:'grandchild', ar:'أمامة بنت أبي العاص رضي الله عنها',
     name:{ ur:'حضرت امامہ بنت ابی العاصؓ', en:'Umamah bint Abil-As (RA)', ar:'أمامة بنت أبي العاص رضي الله عنها', id:'Umamah binti Abil Ash RA' },
-    role:{ ur:'نواسی (صاحبزادیِ زینبؓ)', en:'Beloved Granddaughter (Daughter of Zaynab RA)', ar:'حفيدة النبي ﷺ المحبوبة', id:'Cucu Perempuan Kesayangan Nabi ﷺ' },
-    meta:{ ur:'نماز میں آپ ﷺ انہیں کندھے پر بٹھاتے', en:'Carried on his shoulder during Salah (Bukhari 516)', ar:'كان ﷺ يحملها على عاتقه في الصلاة', id:'Digendong Nabi ﷺ saat sholat (Bukhari 516)' },
+    role:{ ur:'نواسی (صاحبزادیِ زینبؓ)', en:'Granddaughter (Daughter of Zaynab)', ar:'حفيدة النبي ﷺ المحبوبة', id:'Cucu Perempuan Kesayangan Nabi ﷺ' },
+    meta:{ ur:'نماز میں آپ ﷺ انہیں کندھے پر بٹھاتے', en:'Carried on his shoulder during Salah', ar:'كان ﷺ يحملها على عاتقه في الصلاة', id:'Digendong Nabi ﷺ saat sholat (Bukhari 516)' },
     bio:{ ur:'نبی اکرم ﷺ کی بے حد لاڈلی نواسی جنہیں آپ ﷺ فرض نماز میں اٹھا لیتے اور سجدے کے وقت نیچے بٹھا دیتے (صحیح بخاری 516)۔ بعد میں حضرت فاطمہؓ کی وصیت پر حضرت علیؓ سے نکاح ہوا۔', en:'Cherished granddaughter whom the Prophet ﷺ lovingly held on his shoulder while standing in Salah and gently set down during prostration (Sahih Bukhari 516).', ar:'أحب حفيداته إليه كان يحملها في الصلاة فإذا سجد وضعها وإذا قام حملها (صحيح البخاري 516).', id:'Cucu tercinta yang digendong Nabi ﷺ saat berdiri sholat dan diletakkan saat sujud (Shahih Bukhari 516).' } },
   { id:'ruqayyah', parentId:'grp_children', cat:'child', ar:'رقية بنت محمد ﷺ',
     name:{ ur:'حضرت رقیہؓ', en:'Ruqayyah bint Muhammad (RA)', ar:'السيدة رقية بنت رسول الله ﷺ', id:'Ruqayyah binti Muhammad RA' },
-    role:{ ur:'صاحبزادی · زوجہ عثمان غنیؓ', en:'Daughter · Wife of Uthman ibn Affan (RA)', ar:'ابنة النبي ﷺ وزوجة عثمان بن عفان', id:'Putri Nabi ﷺ · Istri Utsman bin Affan RA' },
-    meta:{ ur:'ہجرتِ حبشہ و مدینہ · وفات: بدر 2 ہجری', en:'Migrated to Abyssinia & Madinah · Passed 2 AH', ar:'صاحبة الهجرتين · توفيت يوم بدر 2 هـ', id:'Hijrah ke Habasyah & Madinah · Wafat 2 H' },
+    role:{ ur:'صاحبزادی · زوجہ عثمان غنیؓ', en:'Daughter · Wife of Uthman (RA)', ar:'ابنة النبي ﷺ وزوجة عثمان بن عفان', id:'Putri Nabi ﷺ · Istri Utsman RA' },
+    meta:{ ur:'ہجرتِ حبشہ و مدینہ · وفات: 2 ہجری', en:'Migrated to Abyssinia & Madinah · 2 AH', ar:'صاحبة الهجرتين · توفيت يوم بدر 2 هـ', id:'Hijrah ke Habasyah & Madinah · Wafat 2 H' },
     bio:{ ur:'حضرت عثمان بن عفانؓ سے نکاح ہوا اور دونوں نے حبشہ اور مدینہ دونوں ہجرتیں کیں (صاحبۃ الہجرتین)۔ غزوہ بدر کے دن مدینہ میں وصال فرمایا۔', en:'Married to Uthman ibn Affan (RA), migrating with him to both Abyssinia and Madinah; passed away in Madinah on the day of the victory of Badr (2 AH).', ar:'تزوجت عثمان بن عفان وهاجرت معه إلى الحبشة ثم المدينة، وتوفيت يوم غزوة بدر سنة 2 هـ.', id:'Menikah dengan Utsman bin Affan RA, ikut dua kali hijrah (Habasyah & Madinah), dan wafat bertepatan hari Perang Badar (2 H).' } },
   { id:'abdullah_uthman', parentId:'ruqayyah', cat:'grandchild', ar:'عبد الله بن عثمان رضي الله عنه',
     name:{ ur:'حضرت عبداللہ بن عثمانؓ', en:'Abdullah ibn Uthman (RA)', ar:'عبد الله بن عثمان بن عفان', id:'Abdullah bin Utsman RA' },
-    role:{ ur:'نواسے (فرزندِ رقیہؓ و عثمانؓ)', en:'Grandson (Son of Ruqayyah & Uthman RA)', ar:'حفيد النبي ﷺ (ابن رقية وعثمان)', id:'Cucu Nabi ﷺ (Putra Ruqayyah & Utsman RA)' },
+    role:{ ur:'نواسے (فرزندِ رقیہؓ و عثمانؓ)', en:'Grandson (Ruqayyah & Uthman RA)', ar:'حفيد النبي ﷺ (ابن رقية وعثمان)', id:'Cucu Nabi ﷺ (Putra Ruqayyah & Utsman)' },
     meta:{ ur:'پیدائش: حبشہ · وفات: 4 ہجری (6 سال)', en:'Born in Abyssinia · Passed at age 6 (4 AH)', ar:'وُلد بالحبشة وتوفي وعمره 6 سنوات (4 هـ)', id:'Lahir di Habasyah · Wafat usia 6 tahun (4 H)' },
     bio:{ ur:'حبشہ میں حضرت رقیہؓ اور حضرت عثمانؓ کے ہاں پیدا ہوئے؛ انہی کی نسبت سے حضرت عثمانؓ کی کنیت ابو عبداللہ تھی۔ 4 ہجری میں 6 سال کی عمر میں وصال ہوا اور نبی اکرم ﷺ نے نمازِ جنازہ پڑھائی۔', en:'Born in Abyssinia to Ruqayyah and Uthman (RA); passed away at age six in Madinah (4 AH) with the Prophet ﷺ personally leading his funeral prayer.', ar:'وُلد بالحبشة وبه كُنّي عثمان أبا عبد الله؛ توفي سنة 4 هـ وصلى عليه النبي ﷺ.', id:'Lahir di Habasyah dari Ruqayyah & Utsman RA dan wafat usia 6 tahun di Madinah (4 H).' } },
   { id:'umm_kulthum_d', parentId:'grp_children', cat:'child', ar:'أم كلثوم بنت محمد ﷺ',
     name:{ ur:'حضرت ام کلثومؓ', en:'Umm Kulthum bint Muhammad (RA)', ar:'السيدة أم كلثوم بنت رسول الله ﷺ', id:'Ummu Kultsum binti Muhammad RA' },
-    role:{ ur:'صاحبزادی · زوجہ عثمان غنیؓ (ذوالنورین)', en:'Daughter · Wife of Uthman (RA) (Dhun-Nurayn)', ar:'ابنة النبي ﷺ وزوجة ذي النورين عثمان', id:'Putri Nabi ﷺ · Istri Utsman RA (Dzun Nurain)' },
-    meta:{ ur:'والدہ: حضرت خدیجہؓ · وفات: شعبان 9 ہجری', en:'Mother: Khadijah (RA) · Passed away 9 AH', ar:'الأم: خديجة رضي الله عنها · توفيت سنة 9 هـ', id:'Ibu: Khadijah RA · Wafat Syaban 9 H' },
+    role:{ ur:'صاحبزادی · زوجہ ذوالنورینؓ', en:'Daughter · Wife of Uthman (RA)', ar:'ابنة النبي ﷺ وزوجة ذي النورين', id:'Putri Nabi ﷺ · Istri Utsman RA' },
+    meta:{ ur:'والدہ: حضرت خدیجہؓ · وفات: 9 ہجری', en:'Mother: Khadijah (RA) · Passed away 9 AH', ar:'الأم: خديجة رضي الله عنها · توفيت سنة 9 هـ', id:'Ibu: Khadijah RA · Wafat Syaban 9 H' },
     bio:{ ur:'حضرت رقیہؓ کی وفات کے بعد 3 ہجری میں آپ ﷺ نے ان کا نکاح حضرت عثمانؓ سے فرمایا (جس پر عثمانؓ "ذوالنورین" کہلائے)۔ شعبان 9 ہجری میں مدینہ میں وصال ہوا۔', en:'Wed to Uthman ibn Affan (RA) in 3 AH after Ruqayyah\'s passing—earning Uthman the title Dhun-Nurayn (Possessor of Two Lights). Passed away in Sha\'ban 9 AH.', ar:'تزوجها عثمان سنة 3 هـ بعد رقية فلُقّب بذي النورين، وتوفيت في شعبان سنة 9 هـ.', id:'Dinikahkan dengan Utsman bin Affan RA pada 3 H sehingga beliau bergelar Dzun Nurain; wafat pada 9 H.' } },
   { id:'fatimah', parentId:'grp_children', cat:'child', ar:'فاطمة الزهراء رضي الله عنها',
-    name:{ ur:'حضرت فاطمۃ الزہراؓ', en:'Fatimah az-Zahra (RA)', ar:'السيدة فاطمة الزهراء سيدة نساء أهل الجنة', id:'Fatimah Az-Zahra RA' },
-    role:{ ur:'سردارِ خواتینِ جنت · اہلِ کساء', en:'Leader of Women of Paradise · Ahl al-Kisa', ar:'سيدة نساء العالمين · أهل الكساء · بضعة الرسول ﷺ', id:'Pemimpin Wanita Surga · Ahlul Kisa' },
-    meta:{ ur:'شوہر: حضرت علیؓ · نسلِ نبوی کا تسلسل · وفات: 11ھ', en:'Husband: Ali (RA) · Continuation of Lineage · 11 AH', ar:'زوجها علي رضي الله عنه · استمر منها النسل · 11 هـ', id:'Suami: Ali RA · Penerus Nasab Mulia · 11 H' },
+    name:{ ur:'حضرت فاطمۃ الزہراؓ', en:'Fatimah az-Zahra (RA)', ar:'السيدة فاطمة الزهراء رضي الله عنها', id:'Fatimah Az-Zahra RA' },
+    role:{ ur:'سردارِ خواتینِ جنت · اہلِ کساء', en:'Leader of Women of Paradise · Ahl al-Kisa', ar:'سيدة نساء العالمين · أهل الكساء', id:'Pemimpin Wanita Surga · Ahlul Kisa' },
+    meta:{ ur:'شوہر: حضرت علیؓ · نسلِ نبوی کا تسلسل', en:'Husband: Ali (RA) · Continuation of Lineage', ar:'زوجها علي رضي الله عنه · استمر منها النسل', id:'Suami: Ali RA · Penerus Nasab Mulia' },
     bio:{ ur:'سب سے لاڈلی صاحبزادی جن کے بارے میں فرمایا: "فاطمہ میرے جگر کا ٹکڑا ہے"۔ چال ڈھال اور گفتگو میں رسول اللہ ﷺ سے سب سے زیادہ مشابہ تھیں۔ انہی سے نسلِ نبوی جاری رہی اور وصالِ نبوی کے چھ ماہ بعد وصال فرمایا۔', en:'Most beloved daughter ("Fatimah is a part of me"), closest to the Prophet ﷺ in speech and grace, married Ali (RA) in 2 AH, mother of Hasan & Husayn (RA), and joined her father six months after his passing in 11 AH.', ar:'أحب بناته إليه وأشبههن به هدياً وسمتاً، زوجة علي وأم السبطين الحسن والحسين، ولحقت بأبيها بعد ستة أشهر.', id:'Putri bungsu tercinta yang paling mirip akhlak dan tutur katanya dengan Nabi ﷺ; istri Ali RA dan penerus nasab mulia.' } },
   { id:'hasan', parentId:'fatimah', cat:'grandchild', ar:'الإمام الحسن بن علي رضي الله عنهما',
     name:{ ur:'حضرت امام حسن مجتبیٰؓ', en:'Imam Al-Hasan ibn Ali (RA)', ar:'الإمام الحسن السبط رضي الله عنه', id:'Imam Hasan bin Ali RA' },
-    role:{ ur:'سردارِ جوانانِ جنت · اہلِ کساء', en:'Leader of Youth of Paradise · Ahl al-Kisa', ar:'سيد شباب أهل الجنة وريحانة النبي ﷺ', id:'Pemimpin Pemuda Surga · Ahlul Kisa' },
-    meta:{ ur:'3 ہجری – 50 ہجری · عام الجماعۃ (41ھ)', en:'3–50 AH · Reconciler of the Ummah (41 AH)', ar:'3–50 هـ · أصلح الله به بين المسلمين', id:'3–50 H · Pemersatu Umat Islam (41 H)' },
+    role:{ ur:'سردارِ جوانانِ جنت · اہلِ کساء', en:'Leader of Youth of Paradise', ar:'سيد شباب أهل الجنة · أهل الكساء', id:'Pemimpin Pemuda Surga · Ahlul Kisa' },
+    meta:{ ur:'3–50 ہجری · عام الجماعۃ (41ھ)', en:'3–50 AH · Reconciler of Ummah (41 AH)', ar:'3–50 هـ · أصلح الله به بين المسلمين', id:'3–50 H · Pemersatu Umat Islam (41 H)' },
     bio:{ ur:'رمضان 3 ہجری میں پیدا ہوئے، چہرے اور اخلاق میں نبی اکرم ﷺ سے نہایت مشابہ تھے۔ 41 ہجری میں امت کی وحدت کے لیے خلافت سے دستبردار ہو کر نبوی پیش گوئی پوری فرمائی (بخاری 2704)۔', en:'Born Ramadan 3 AH, closely resembled the Prophet ﷺ in appearance; honored as Leader of the Youth of Paradise and fulfilled the Prophet\'s ﷺ prophecy by uniting two great Muslim groups in 41 AH (Bukhari 2704).', ar:'وُلد في رمضان 3 هـ وكان أشبه الناس بالنبي ﷺ، وحقق بشارته بالإصلاح بين فئتين عظيمتين عام الجماعة (البخاري 2704).', id:'Lahir Ramadan 3 H, sangat mirip dengan Nabi ﷺ, Pemimpin Pemuda Surga, dan pemersatu umat pada Tahun Persatuan (41 H).' } },
   { id:'husayn', parentId:'fatimah', cat:'grandchild', ar:'الإمام الحسين بن علي رضي الله عنهما',
-    name:{ ur:'حضرت امام حسینؓ', en:'Imam Al-Husayn ibn Ali (RA)', ar:'الإمام الحسين السبط الشهيد رضي الله عنه', id:'Imam Husain bin Ali RA' },
-    role:{ ur:'سردارِ جوانانِ جنت · اہلِ کساء · سید الشہداء', en:'Leader of Youth of Paradise · Ahl al-Kisa', ar:'سيد شباب أهل الجنة وريحانة النبي ﷺ', id:'Pemimpin Pemuda Surga · Ahlul Kisa' },
-    meta:{ ur:'4 ہجری – 10 محرم 61 ہجری (کربلا)', en:'4–61 AH · Martyred at Karbala', ar:'4–61 هـ · شهيد كربلاء', id:'4–61 H · Syahid di Karbala' },
+    name:{ ur:'حضرت امام حسینؓ', en:'Imam Al-Husayn ibn Ali (RA)', ar:'الإمام الحسين السبط الشهيد', id:'Imam Husain bin Ali RA' },
+    role:{ ur:'سردارِ جوانانِ جنت · اہلِ کساء', en:'Leader of Youth of Paradise', ar:'سيد شباب أهل الجنة · أهل الكساء', id:'Pemimpin Pemuda Surga · Ahlul Kisa' },
+    meta:{ ur:'4–61 ہجری · شہیدِ کربلا', en:'4–61 AH · Martyred at Karbala', ar:'4–61 هـ · شهيد كربلاء', id:'4–61 H · Syahid di Karbala' },
     bio:{ ur:'شعبان 4 ہجری میں پیدا ہوئے؛ آپ ﷺ فرماتے: "حسین مجھ سے ہے اور میں حسین سے ہوں، اللہ اس سے محبت کرے جو حسین سے محبت کرے" (ترمذی 3775)۔ 61 ہجری میں حق و استقامت پر شہید ہوئے۔', en:'Born Sha\'ban 4 AH; of whom the Prophet ﷺ declared, "Husayn is from me and I am from Husayn; may Allah love whoever loves Husayn" (Tirmidhi 3775). Martyred standing for truth in 61 AH.', ar:'وُلد في شعبان 4 هـ؛ قال ﷺ: حسين مني وأنا من حسين أحب الله من أحب حسيناً (الترمذي 3775)؛ استشهد سنة 61 هـ.', id:'Lahir Syaban 4 H; disebut Nabi ﷺ sebagai dua bunga harumnya di dunia bersama Hasan RA; syahid di Karbala (61 H).' } },
   { id:'zaynab_ali', parentId:'fatimah', cat:'grandchild', ar:'زينب بنت علي رضي الله عنهما',
     name:{ ur:'حضرت زینب بنت علیؓ', en:'Zaynab bint Ali (RA)', ar:'السيدة زينب بنت علي رضي الله عنهما', id:'Zainab binti Ali RA' },
-    role:{ ur:'نواسی (صاحبزادیِ فاطمہؓ و علیؓ)', en:'Granddaughter (Daughter of Fatimah & Ali RA)', ar:'حفيدة النبي ﷺ (ابنة فاطمة وعلي)', id:'Cucu Nabi ﷺ (Putri Fatimah & Ali RA)' },
-    meta:{ ur:'عقیلۃ بنی ہاشم · فصاحت و صبر کی پیکر', en:'Renowned for eloquence, wisdom & fortitude', ar:'عقيلة بني هاشم وذات الفصاحة والصبر', id:'Terkenal akan kefasihan & keteguhan hati' },
+    role:{ ur:'نواسی (صاحبزادیِ فاطمہؓ و علیؓ)', en:'Granddaughter (Fatimah & Ali RA)', ar:'حفيدة النبي ﷺ (ابنة فاطمة وعلي)', id:'Cucu Nabi ﷺ (Putri Fatimah & Ali RA)' },
+    meta:{ ur:'عقیلۃ بنی ہاشم · فصاحت و صبر', en:'Renowned for eloquence & fortitude', ar:'عقيلة بني هاشم · الفصاحة والصبر', id:'Terkenal akan kefasihan & keteguhan' },
     bio:{ ur:'حضرت فاطمہؓ و علیؓ کی صاحبزادی، حضرت عبداللہ بن جعفرؓ سے نکاح ہوا؛ اپنی بے مثال بصیرت، عبادت اور کربلا کے بعد صبر و شجاعت کے لیے معروف ہیں۔', en:'Noble daughter of Fatimah and Ali (RA), wed to Abdullah ibn Ja\'far (RA); celebrated throughout Islamic history for wisdom, eloquence, and steadfast courage.', ar:'ابنة فاطمة وعلي رضي الله عنهم وزوجة عبد الله بن جعفر؛ اشتهرت بالبصيرة والفصاحة والصبر العظيم.', id:'Putri Fatimah dan Ali RA yang terkenal dengan kefasihan, hikmah, serta kesabaran luar biasa.' } },
   { id:'umm_kulthum_ali', parentId:'fatimah', cat:'grandchild', ar:'أم كلثوم بنت علي رضي الله عنهما',
     name:{ ur:'حضرت ام کلثوم بنت علیؓ', en:'Umm Kulthum bint Ali (RA)', ar:'أم كلثوم بنت علي رضي الله عنهما', id:'Ummu Kultsum binti Ali RA' },
-    role:{ ur:'نواسی (صاحبزادیِ فاطمہؓ و علیؓ)', en:'Granddaughter (Daughter of Fatimah & Ali RA)', ar:'حفيدة النبي ﷺ (ابنة فاطمة وعلي)', id:'Cucu Nabi ﷺ (Putri Fatimah & Ali RA)' },
-    meta:{ ur:'نیک سیرت و عابدہ صحابیہ', en:'Devoted granddaughter of the Prophet ﷺ', ar:'ابنة السيدة فاطمة الصغرى', id:'Cucu mulia Nabi Muhammad ﷺ' },
+    role:{ ur:'نواسی (صاحبزادیِ فاطمہؓ و علیؓ)', en:'Granddaughter (Fatimah & Ali RA)', ar:'حفيدة النبي ﷺ (ابنة فاطمة وعلي)', id:'Cucu Nabi ﷺ (Putri Fatimah & Ali RA)' },
+    meta:{ ur:'نیک سیرت و عابدہ صحابیہ', en:'Devoted granddaughter of Prophet ﷺ', ar:'ابنة السيدة فاطمة الصغرى', id:'Cucu mulia Nabi Muhammad ﷺ' },
     bio:{ ur:'حضرت فاطمہؓ و علیؓ کی چھوٹی صاحبزادی جن کی ولادت حیاتِ نبوی میں ہوئی اور جن کا نکاح حضرت عمر بن خطابؓ (اور بعد میں بنو جعفر) سے ہوا۔', en:'Younger daughter of Fatimah and Ali (RA), born during the lifetime of the Prophet ﷺ and later wed to Caliph Umar ibn al-Khattab (RA).', ar:'ابنة فاطمة وعلي رضي الله عنهم الصغرى؛ وُلدت في حياة النبي ﷺ وتزوجها الخليفة عمر بن الخطاب رضي الله عنه.', id:'Putri bungsu Fatimah dan Ali RA yang lahir di masa Nabi ﷺ dan kemudian menikah dengan Khalifah Umar bin Khattab RA.' } },
   { id:'ibrahim_son', parentId:'grp_children', cat:'child', ar:'إبراهيم بن محمد ﷺ',
     name:{ ur:'حضرت ابراہیمؓ', en:'Ibrahim ibn Muhammad (RA)', ar:'إبراهيم بن رسول الله ﷺ', id:'Ibrahim bin Muhammad RA' },
     role:{ ur:'سب سے چھوٹے صاحبزادے', en:'Youngest Son · Born in Madinah (8 AH)', ar:'أصغر أبناء النبي ﷺ بالمدينة', id:'Putra Bungsu · Lahir di Madinah (8 H)' },
-    meta:{ ur:'والدہ: حضرت ماریہ قبطیہؓ · وفات: 10 ہجری (18 ماہ)', en:'Mother: Mariyah (RA) · Passed at ~18 months (10 AH)', ar:'الأم: مارية القبطية · توفي عن 18 شهراً (10 هـ)', id:'Ibu: Mariyah RA · Wafat usia 18 bulan (10 H)' },
+    meta:{ ur:'والدہ: ماریہ قبطیہؓ · وفات: 10ھ (18 ماہ)', en:'Mother: Mariyah (RA) · Passed at ~18 mos', ar:'الأم: مارية القبطية · توفي عن 18 شهراً', id:'Ibu: Mariyah RA · Wafat usia 18 bulan' },
     bio:{ ur:'ذوالحجہ 8 ہجری میں مدینہ میں پیدا ہوئے اور 18 ماہ کی عمر میں وصال فرمایا؛ آپ ﷺ کی آنکھیں اشکبار ہوئیں اور فرمایا: "ہم وہی کہتے ہیں جس سے رب راضی ہو" اور اسی دن سورج گرہن لگا۔', en:'Born in Madinah (8 AH) to Mariyah al-Qibtiyyah (RA) and passed away at ~18 months (10 AH); the Prophet ﷺ shed compassionate tears, and a solar eclipse occurred that day (Bukhari 1043).', ar:'وُلد بالمدينة سنة 8 هـ من مارية القبطية وتوفي عن 18 شهراً فدمعت عيناه ﷺ، وكسفت الشمس يوم وفاته (البخاري 1043).', id:'Lahir di Madinah (8 H) dari Mariyah RA dan wafat usia sekitar 18 bulan bertepatan dengan gerhana matahari.' } },
   { id:'grp_wives', parentId:'prophet', cat:'group', ar:'أمهات المؤمنين (11) ومارية القبطية',
-    name:{ ur:'امہات المؤمنین (11) اور ماریہ قبطیہؓ', en:'Mothers of the Believers (11) & Mariyah', ar:'أمهات المؤمنين رضي الله عنهن', id:'Ummahatul Mukminin (11) & Mariyah RA' },
-    role:{ ur:'ازواجِ مطہرات · قرآن 33:6', en:'Pure Consorts · Honored in Quran 33:6', ar:'أزواجه أمهات المؤمنين (الأحزاب: 6)', id:'Istri-Istri Mulia · QS. Al-Ahzab: 6' },
-    meta:{ ur:'کلک کر کے تمام 12 ہستیوں کو دیکھیں', en:'Expand to explore all 12 noble ladies', ar:'افتح لعرض جميع أمهات المؤمنين', id:'Klik untuk melihat ke-12 sosok mulia' },
+    name:{ ur:'امہات المؤمنین (11) اور ماریہ قبطیہؓ', en:'Mothers of Believers (11) & Mariyah', ar:'أمهات المؤمنين رضي الله عنهن', id:'Ummahatul Mukminin (11) & Mariyah' },
+    role:{ ur:'ازواجِ مطہرات · قرآن 33:6', en:'Pure Consorts · Quran 33:6', ar:'أزواجه أمهات المؤمنين (الأحزاب: 6)', id:'Istri-Istri Mulia · QS. Al-Ahzab: 6' },
+    meta:{ ur:'خدیجہ، سودہ، عائشہ، حفصہ، ام سلمہ، زینب، صفیہؓ...', en:'Khadijah, Sawdah, Aishah, Hafsah, Umm Salamah...', ar:'خديجة · سودة · عائشة · حفصة · أم سلمة · زينب...', id:'Khadijah, Saudah, Aisyah, Hafshah, Ummu Salamah...' },
     bio:{ ur:'قرآنِ مجید (الاحزاب 6) میں نبی اکرم ﷺ کی ازواجِ مطہرات کو تمام مؤمنوں کی مائیں قرار دیا گیا، جنہوں نے امت تک ہزاروں احادیث، گھریلو سنتیں اور علمِ دین پہنچایا۔', en:'Honored in Quran 33:6 as the Mothers of all Believers, they preserved and transmitted thousands of Hadiths, domestic Sunnahs, and legal wisdom to the entire Ummah.', ar:'شرّفهن الله في سورة الأحزاب بلقب أمهات المؤمنين، ونقلن للأمة كنوز السنة النبوية والهدي الأسري.', id:'Dimuliakan dalam QS. Al-Ahzab: 6 sebagai Ibu kaum mukminin yang mewariskan ribuan hadits dan teladan rumah tangga Nabi ﷺ.' } },
   { id:'khadijah', parentId:'grp_wives', cat:'wife', ar:'خديجة بنت خويلد رضي الله عنها',
-    name:{ ur:'1. حضرت خدیجہ الکبریٰؓ', en:'1. Khadijah bint Khuwaylid (RA)', ar:'1. السيدة خديجة بنت خويلد رضي الله عنها', id:'1. Khadijah binti Khuwailid RA' },
-    role:{ ur:'اولین مؤمنہ · 25 سالہ واحد رفیقہ حیات', en:'First Believer · Sole Wife for 25 Years', ar:'أول من آمن · أم أولاده الستة', id:'Orang Pertama Beriman · 25 Tahun Setia' },
-    meta:{ ur:'595–619ء · والدہ قاسم، عبداللہ، زینب، رقیہ، ام کلثوم، فاطمہؓ', en:'Mother of 6 children · Passed in Year of Sorrow', ar:'أم 6 من أولاده · توفيت عام الحزن', id:'Ibu 6 putra-putri · Wafat Tahun Kesedihan' },
+    name:{ ur:'1. حضرت خدیجہ الکبریٰؓ', en:'1. Khadijah bint Khuwaylid (RA)', ar:'1. السيدة خديجة بنت خويلد', id:'1. Khadijah binti Khuwailid RA' },
+    role:{ ur:'اولین مؤمنہ · 25 سالہ واحد زوجہ', en:'First Believer · Sole Wife 25 Yrs', ar:'أول من آمن · أم أولاده الستة', id:'Orang Pertama Beriman · 25 Thn Setia' },
+    meta:{ ur:'6 اولاد کی والدہ · عام الحزن میں وصال', en:'Mother of 6 children · Year of Sorrow', ar:'أم 6 من أولاده · توفيت عام الحزن', id:'Ibu 6 putra-putri · Tahun Kesedihan' },
     bio:{ ur:'مکہ کی معزز خاتون جنہوں نے سب سے پہلے اسلام قبول کیا، تمام مال دین پر نثار کیا، 25 سال تک واحد زوجہ رہیں اور جنت میں موتی کے محل کی بشارت پائی۔', en:'First person to believe in Islam, supported the Prophet ﷺ emotionally and financially for 25 years as his sole wife, mother of six of his children, and promised a palace of pearl in Paradise.', ar:'أول من آمن وآزرت النبي ﷺ بنفسها ومالها 25 عاماً وبُشّرت ببيت في الجنة من قصب لا صخب فيه ولا نصب.', id:'Wanita pertama yang beriman, mendampingi Nabi ﷺ selama 25 tahun, ibu dari 6 putra-putrinya, dan dijanjikan istana di surga.' } },
   { id:'sawdah', parentId:'grp_wives', cat:'wife', ar:'سودة بنت زمعة رضي الله عنها',
-    name:{ ur:'2. حضرت سودہ بنت زمعہؓ', en:'2. Sawdah bint Zam\'ah (RA)', ar:'2. السيدة سودة بنت زمعة رضي الله عنها', id:'2. Saudah binti Zam\'ah RA' },
+    name:{ ur:'2. حضرت سودہ بنت زمعہؓ', en:'2. Sawdah bint Zam\'ah (RA)', ar:'2. السيدة سودة بنت زمعة', id:'2. Saudah binti Zam\'ah RA' },
     role:{ ur:'ام المؤمنین · حبشہ کی مہاجرہ', en:'Mother of Believers · Early Emigrant', ar:'أم المؤمنين · المهاجرة للحبشة', id:'Ummul Mukminin · Muhajirah Habasyah' },
-    meta:{ ur:'نکاح: 10 نبوی · سخاوت و ایثار کی پیکر', en:'Married 10th yr Prophethood · Renowned generosity', ar:'زواج: 10 للبعثة · اشتهرت بالسخاء والإيثار', id:'Menikah tahun 10 kenabian · Sangat dermawan' },
+    meta:{ ur:'نکاح: 10 نبوی · سخاوت و ایثار', en:'Married 10th yr Prophethood · Generous', ar:'زواج: 10 للبعثة · السخاء والإيثار', id:'Menikah tahun 10 kenabian · Dermawan' },
     bio:{ ur:'حضرت خدیجہؓ کے بعد آپ ﷺ نے اس بیوہ مہاجرہ سے نکاح کر کے ان کی سرپرستی فرمائی؛ نہایت سخی، خوش مزاج اور ایثار پیشہ تھیں۔', en:'Widowed Abyssinian emigrant honored by the Prophet ﷺ after Khadijah\'s passing to care for his children and household; celebrated for generosity and warmth.', ar:'أرملة مهاجرة تزوجها ﷺ بعد خديجة رعايةً لها ولأبنائه، واشتهرت بالكرم والإيثار.', id:'Janda muhajirah Habasyah yang dinikahi Nabi ﷺ setelah wafatnya Khadijah RA; terkenal sangat dermawan.' } },
   { id:'aishah', parentId:'grp_wives', cat:'wife', ar:'عائشة الصديقة رضي الله عنها',
-    name:{ ur:'3. حضرت عائشہ صدیقہؓ', en:'3. Aishah bint Abi Bakr (RA)', ar:'3. السيدة عائشة بنت أبي بكر الصديق', id:'3. Aisyah binti Abu Bakar RA' },
-    role:{ ur:'ام المؤمنین · عظیم فقیہہ و محدثہ', en:'Foremost Jurist & Scholar · 2,210 Hadiths', ar:'أفقه نساء الأمة · راوية 2210 أحاديث', id:'Ahli Fikih & Perawi 2.210 Hadits' },
-    meta:{ ur:'بنتِ صدیقؓ · حجرہ مبارک میں تدفینِ نبوی', en:'Daughter of Abu Bakr (RA) · Surahs & Fiqh', ar:'ابنة الصديق · دُفن ﷺ في حجرتها', id:'Putri Abu Bakar RA · Kamar wafat Nabi ﷺ' },
+    name:{ ur:'3. حضرت عائشہ صدیقہؓ', en:'3. Aishah bint Abi Bakr (RA)', ar:'3. السيدة عائشة الصديقة', id:'3. Aisyah binti Abu Bakar RA' },
+    role:{ ur:'ام المؤمنین · فقیہہ · 2,210 احادیث', en:'Foremost Scholar · 2,210 Hadiths', ar:'أفقه نساء الأمة · 2210 أحاديث', id:'Ahli Fikih · Perawi 2.210 Hadits' },
+    meta:{ ur:'بنتِ صدیقؓ · حجرہ مبارک میں تدفین', en:'Daughter of Abu Bakr (RA)', ar:'ابنة الصديق · دُفن ﷺ في حجرتها', id:'Putri Abu Bakar RA · Kamar wafat Nabi ﷺ' },
     bio:{ ur:'حضرت ابوبکر صدیقؓ کی صاحبزادی، 2,210 احادیث کی راویہ، سورۃ النور میں براءت نازل ہوئی اور انہی کے حجرے میں نبی اکرم ﷺ کا وصال اور تدفین ہوئی۔', en:'Daughter of Abu Bakr (RA), foremost jurist and teacher who narrated 2,210 Hadiths, vindicated in Surah An-Nur, and in whose chamber the Prophet ﷺ passed away and was buried.', ar:'ابنة أبي بكر الصديق، من أعلم الصحابة وأفقههم، روت 2210 أحاديث، وفي حجرتها توفي النبي ﷺ ودُفن.', id:'Putri Abu Bakar RA, ulama besar perawi 2.210 hadits; di kamarnya Nabi ﷺ wafat dan dimakamkan.' } },
   { id:'hafsah', parentId:'grp_wives', cat:'wife', ar:'حفصة بنت عمر رضي الله عنهما',
-    name:{ ur:'4. حضرت حفصہ بنت عمرؓ', en:'4. Hafsah bint Umar (RA)', ar:'4. السيدة حفصة بنت عمر بن الخطاب', id:'4. Hafshah binti Umar RA' },
-    role:{ ur:'ام المؤمنین · محافظِ مصحفِ اول', en:'Custodian of the First Compiled Quran', ar:'حافظة النسخة الأولى للمصحف الشريف', id:'Penjaga Naskah Mushaf Pertama' },
-    meta:{ ur:'بنتِ فاروقؓ · صوامہ و قوامہ', en:'Daughter of Umar (RA) · Devoted in fasting & prayer', ar:'ابنة الفاروق · الصوامة القوامة', id:'Putri Umar RA · Rajin puasa & sholat malam' },
+    name:{ ur:'4. حضرت حفصہ بنت عمرؓ', en:'4. Hafsah bint Umar (RA)', ar:'4. السيدة حفصة بنت عمر', id:'4. Hafshah binti Umar RA' },
+    role:{ ur:'ام المؤمنین · محافظِ مصحفِ اول', en:'Custodian of First Compiled Quran', ar:'حافظة النسخة الأولى للمصحف', id:'Penjaga Naskah Mushaf Pertama' },
+    meta:{ ur:'بنتِ فاروقؓ · صوامہ و قوامہ', en:'Daughter of Umar (RA) · Devoted', ar:'ابنة الفاروق · الصوامة القوامة', id:'Putri Umar RA · Rajin puasa & tahajud' },
     bio:{ ur:'حضرت عمر فاروقؓ کی صاحبزادی، غزوہ بدر کے شہید کی بیوہ، کثرت سے روزہ و تہجد کی پابند اور اولین مصحفِ قرآن کی امین و محافظ تھیں۔', en:'Daughter of Umar (RA), famed for fasting and night devotion, and honored as the custodian of the first compiled master Mushaf of the Noble Quran.', ar:'ابنة عمر بن الخطاب الصوامة القوامة وحافظة النسخة الجامعة الأولى للقرآن الكريم.', id:'Putri Umar RA yang sangat tekun berpuasa dan sholat malam serta pemegang amanah Mushaf Al-Qur\'an pertama.' } },
   { id:'zaynab_khuz', parentId:'grp_wives', cat:'wife', ar:'زينب بنت خزيمة (أم المساكين)',
-    name:{ ur:'5. حضرت زینب بنت خزیمہؓ', en:'5. Zaynab bint Khuzaymah (RA)', ar:'5. السيدة زينب بنت خزيمة (أم المساكين)', id:'5. Zainab binti Khuzaimah RA' },
-    role:{ ur:'ام المؤمنین · ام المساکین', en:'Mother of the Poor (Umm al-Masakin)', ar:'أم المساكين لكثرة صدقتها', id:'Ummul Masakin (Ibu Kaum Miskin)' },
-    meta:{ ur:'نکاح: 4 ہجری · بے مثال سخاوت', en:'Married 4 AH · Extraordinary charity', ar:'زواج: 4 هـ · اشتهرت بإطعام الفقراء', id:'Menikah 4 H · Kedermawanan luar biasa' },
+    name:{ ur:'5. حضرت زینب بنت خزیمہؓ', en:'5. Zaynab bint Khuzaymah (RA)', ar:'5. زينب بنت خزيمة (أم المساكين)', id:'5. Zainab binti Khuzaimah RA' },
+    role:{ ur:'ام المؤمنین · ام المساکین', en:'Mother of the Poor', ar:'أم المساكين لكثرة صدقتها', id:'Ummul Masakin (Ibu Kaum Miskin)' },
+    meta:{ ur:'نکاح: 4 ہجری · بے مثال سخاوت', en:'Married 4 AH · Extraordinary charity', ar:'زواج: 4 هـ · إطعام الفقراء', id:'Menikah 4 H · Sangat dermawan' },
     bio:{ ur:'غریبوں اور مسکینوں کو کھانا کھلانے اور خدمت کی بنا پر "ام المساکین" کہلاتی تھیں؛ نکاح کے چند ماہ بعد وصال فرمایا۔', en:'Affectionately called "Mother of the Poor" for her remarkable generosity toward the needy; passed away a few months after marrying the Prophet ﷺ.', ar:'لُقبت بأم المساكين لكثرة إحسانها للفقراء وتوفيت بعد أشهر من زواجها.', id:'Digelari Ibu Kaum Miskin karena kedermawanannya; wafat beberapa bulan setelah menikah.' } },
-  { id:'umm_salamah', parentId:'grp_wives', cat:'wife', ar:'أم سلمة هند بنت أبي أمية رضي الله عنها',
-    name:{ ur:'6. حضرت ام سلمہؓ', en:'6. Umm Salamah Hind (RA)', ar:'6. السيدة أم سلمة هند المخزومية', id:'6. Ummu Salamah Hindun RA' },
-    role:{ ur:'ام المؤمنین · حکمت و تدبر · 378 احادیث', en:'Renowned Wisdom · 378 Hadiths Narrated', ar:'ذات الرأي السديد · 378 حديثاً', id:'Penasihat Bijak · Perawi 378 Hadits' },
-    meta:{ ur:'صلحِ حدیبیہ کا تاریخ ساز مشورہ · وفات: 62ھ', en:'Decisive counsel at Hudaybiyyah · Passed 62 AH', ar:'مشورتها يوم الحديبية · آخرهن وفاةً (62 هـ)', id:'Saran bijak di Hudaibiyah · Wafat 62 H' },
+  { id:'umm_salamah', parentId:'grp_wives', cat:'wife', ar:'أم سلمة هند بنت أبي أمية',
+    name:{ ur:'6. حضرت ام سلمہؓ', en:'6. Umm Salamah Hind (RA)', ar:'6. السيدة أم سلمة المخزومية', id:'6. Ummu Salamah Hindun RA' },
+    role:{ ur:'ام المؤمنین · حکمت · 378 احادیث', en:'Renowned Wisdom · 378 Hadiths', ar:'ذات الرأي السديد · 378 حديثاً', id:'Penasihat Bijak · 378 Hadits' },
+    meta:{ ur:'صلحِ حدیبیہ کا مشورہ · وفات: 62ھ', en:'Hudaybiyyah counsel · Passed 62 AH', ar:'مشورتها يوم الحديبية · آخرهن وفاةً', id:'Saran bijak Hudaibiyah · Wafat 62 H' },
     bio:{ ur:'عظیم فقیہہ اور مدبر خاتون جن کے مشورے نے صلحِ حدیبیہ کے نازک مرحلے کو بخوبی حل کرایا؛ 378 احادیث روایت کیں اور سب سے آخر میں وصال فرمایا۔', en:'Celebrated for profound wisdom—her advice resolved the tense moment at the Treaty of Hudaybiyyah—narrated 378 Hadiths, and was the last of the Mothers of Believers to pass away.', ar:'ذات حكمة وفقه بالغ، أنقذت مشورتها الموقف في الحديبية وروت 378 حديثاً.', id:'Sosok cerdas yang sarannya menuntaskan krisis Hudaibiyah dan meriwayatkan 378 hadits.' } },
   { id:'zaynab_jahsh', parentId:'grp_wives', cat:'wife', ar:'زينب بنت جحش رضي الله عنها',
-    name:{ ur:'7. حضرت زینب بنت جحشؓ', en:'7. Zaynab bint Jahsh (RA)', ar:'7. السيدة زينب بنت جحش رضي الله عنها', id:'7. Zainab binti Jahsy RA' },
-    role:{ ur:'ام المؤمنین · پھوپھی زاد · قرآن 33:37', en:'Paternal Cousin · Marriage in Quran 33:37', ar:'ابنة عمته · زوّجها الله إياه (الأحزاب: 37)', id:'Sepupu Nabi ﷺ · QS. Al-Ahzab: 37' },
-    meta:{ ur:'اپنے ہاتھ کی کمائی صدقہ کرنے والی · وفات: 20ھ', en:'Gave all hand-earned income in charity', ar:'أطولهن يداً في الصدقة · أولهن لحوقاً به', id:'Gemar berkarya dan bersedekah penuh' },
+    name:{ ur:'7. حضرت زینب بنت جحشؓ', en:'7. Zaynab bint Jahsh (RA)', ar:'7. السيدة زينب بنت جحش', id:'7. Zainab binti Jahsy RA' },
+    role:{ ur:'ام المؤمنین · پھوپھی زاد · 33:37', en:'Cousin · Marriage in Quran 33:37', ar:'ابنة عمته · الأحزاب: 37', id:'Sepupu Nabi ﷺ · QS. 33:37' },
+    meta:{ ur:'ہاتھ کی کمائی صدقہ کرنے والی · 20ھ', en:'Gave all earned income in charity', ar:'أطولهن يداً في الصدقة · أولهن لحوقاً به', id:'Gemar berkarya dan bersedekah penuh' },
     bio:{ ur:'نبی اکرم ﷺ کی پھوپھی امیمہ کی صاحبزادی؛ اللہ تعالیٰ نے سورۃ الاحزاب (33:37) میں ان کا نکاح مقرر فرمایا اور وصالِ نبوی کے بعد سب سے پہلے آپ سے جا ملیں۔', en:'Prophet\'s paternal cousin whose marriage was decreed in Quran 33:37; famously generous from her own handiwork and the first wife to join the Prophet ﷺ after his passing.', ar:'ابنة عمته أميمة، عُرفت بالزهد والصدقة من عمل يدها وكانت أول أزواجه لحوقاً به ﷺ.', id:'Sepupu Nabi ﷺ yang pernikahannya ditetapkan langsung dalam QS. Al-Ahzab: 37 dan sangat gemar bersedekah.' } },
   { id:'juwayriyah', parentId:'grp_wives', cat:'wife', ar:'جويرية بنت الحارث رضي الله عنها',
-    name:{ ur:'8. حضرت جویریہ بنت الحارثؓ', en:'8. Juwayriyah bint al-Harith (RA)', ar:'8. السيدة جويرية بنت الحارث رضي الله عنها', id:'8. Juwairiyah binti Al-Harits RA' },
-    role:{ ur:'ام المؤمنین · قوم کے لیے باعثِ برکت', en:'Blessing for Her Entire Tribe (100 Families Freed)', ar:'أعظم امرأة بركة على قومها', id:'Pembawa Berkah bagi Seluruh Kaumnya' },
-    meta:{ ur:'نکاح: 5 ہجری · بنو مصطلق کا قبولِ اسلام', en:'Married 5 AH · Banu al-Mustaliq embraced Islam', ar:'زواج: 5 هـ · عتق 100 أهل بيت وإسلام قومها', id:'Menikah 5 H · 100 keluarga dibebaskan' },
+    name:{ ur:'8. حضرت جویریہ بنت الحارثؓ', en:'8. Juwayriyah bint al-Harith (RA)', ar:'8. السيدة جويرية بنت الحارث', id:'8. Juwairiyah binti Al-Harits RA' },
+    role:{ ur:'ام المؤمنین · قوم کے لیے برکت', en:'Blessing for Her Tribe (100 Freed)', ar:'أعظم امرأة بركة على قومها', id:'Pembawa Berkah bagi Kaumnya' },
+    meta:{ ur:'نکاح: 5 ہجری · بنو مصطلق کا اسلام', en:'Married 5 AH · Banu al-Mustaliq', ar:'زواج: 5 هـ · عتق 100 أهل بيت', id:'Menikah 5 H · 100 keluarga bebas' },
     bio:{ ur:'قبیلہ بنو مصطلق کے سردار کی بیٹی؛ ان سے نکاح کی برکت سے صحابہ نے ان کے قبیلے کے 100 گھرانوں کو آزاد کر دیا اور پورا قبیلہ ایمان لے آیا۔', en:'Daughter of the chief of Banu al-Mustaliq; her marriage inspired companions to free 100 captive families of her tribe, leading the whole tribe to embrace Islam.', ar:'بسبب زواجها أعتق الصحابة مئة أهل بيت من بني المصطلق فأسلموا جميعاً، وكانت كثيرة الذكر.', id:'Pernikahannya membawa berkah pembebasan 100 keluarga kaumnya hingga seluruh kabilah memeluk Islam.' } },
-  { id:'umm_habibah', parentId:'grp_wives', cat:'wife', ar:'أم حبيبة رملة بنت أبي سفيان رضي الله عنها',
+  { id:'umm_habibah', parentId:'grp_wives', cat:'wife', ar:'أم حبيبة رملة بنت أبي سفيان',
     name:{ ur:'9. حضرت ام حبیبہؓ', en:'9. Umm Habibah Ramlah (RA)', ar:'9. السيدة أم حبيبة بنت أبي سفيان', id:'9. Ummu Habibah Ramlah RA' },
-    role:{ ur:'ام المؤمنین · حبشہ میں استقامت', en:'Steadfast Emigrant · Officiated by King Negus', ar:'ثبتت على الإسلام بالحبشة وعقد لها النجاشي', id:'Teguh Beriman di Habasyah' },
-    meta:{ ur:'نکاح: 7 ہجری · 65 احادیث کی راویہ', en:'Married 7 AH · Narrated 65 Hadiths', ar:'زواج: 7 هـ · روت 65 حديثاً', id:'Menikah 7 H · Perawi 65 Hadits' },
+    role:{ ur:'ام المؤمنین · حبشہ میں استقامت', en:'Steadfast · Officiated by Negus', ar:'ثبتت بالحبشة · عقد لها النجاشي', id:'Teguh Beriman di Habasyah' },
+    meta:{ ur:'نکاح: 7 ہجری · 65 احادیث کی راویہ', en:'Married 7 AH · 65 Hadiths narrated', ar:'زواج: 7 هـ · روت 65 حديثاً', id:'Menikah 7 H · Perawi 65 Hadits' },
     bio:{ ur:'ابو سفیان کی صاحبزادی جنہوں نے ابتدائی اسلام قبول کر کے حبشہ میں استقامت دکھائی؛ نجاشی نے بطور وکیل آپ ﷺ سے نکاح کرایا۔', en:'Daughter of Abu Sufyan who stayed steadfast in faith in Abyssinia; King Negus personally officiated her marriage to Prophet Muhammad ﷺ and paid her dowry.', ar:'ابنة أبي سفيان التي ثبتت على إسلامها بالحبشة وتولى النجاشي عقد زواجها وأصدقها.', id:'Putri Abu Sufyan yang teguh beriman di Habasyah; pernikahannya diwakilkan langsung oleh Raja Najasyi.' } },
   { id:'safiyyah_w', parentId:'grp_wives', cat:'wife', ar:'صفية بنت حيي رضي الله عنها',
-    name:{ ur:'10. حضرت صفیہ بنت حییؓ', en:'10. Safiyyah bint Huyayy (RA)', ar:'10. السيدة صفية بنت حيي رضي الله عنها', id:'10. Shafiyyah binti Huyay RA' },
+    name:{ ur:'10. حضرت صفیہ بنت حییؓ', en:'10. Safiyyah bint Huyayy (RA)', ar:'10. السيدة صفية بنت حيي', id:'10. Shafiyyah binti Huyay RA' },
     role:{ ur:'ام المؤمنین · نسلِ حضرت ہارونؑ', en:'Descendant of Prophet Harun (AS)', ar:'من ذرية نبي الله هارون عليه السلام', id:'Keturunan Nabi Harun AS' },
-    meta:{ ur:'نکاح: خیبر 7 ہجری · حلم، وقار اور سخاوت', en:'Married at Khaybar 7 AH · Dignity & gentleness', ar:'زواج: خيبر 7 هـ · اشتهرت بالحلم والوقار', id:'Menikah di Khaibar 7 H · Lembut & berwibawa' },
+    meta:{ ur:'نکاح: خیبر 7 ہجری · حلم و وقار', en:'Married at Khaybar 7 AH · Dignity', ar:'زواج: خيبر 7 هـ · الحلم والوقار', id:'Menikah di Khaibar 7 H · Berwibawa' },
     bio:{ ur:'حضرت ہارونؑ کی نسل سے، فتحِ خیبر (7 ہجری) پر اسلام لائیں اور آزاد ہو کر نکاحِ نبوی کے شرف سے مشرف ہوئیں؛ نہایت حلیم، عقلمند اور سخی تھیں۔', en:'Descendant of Prophet Harun (AS) who embraced Islam at Khaybar (7 AH) and was freed and honored with marriage; renowned for wisdom, composure, and kindness.', ar:'أسلمت يوم خيبر فأعتقها ﷺ وتزوجها، واشتهرت بالذكاء والحلم والصدق والكرم.', id:'Keturunan Nabi Harun AS yang memeluk Islam di Khaibar; dikenal cerdas, penyabar, dan dermawan.' } },
   { id:'maymunah', parentId:'grp_wives', cat:'wife', ar:'ميمونة بنت الحارث رضي الله عنها',
-    name:{ ur:'11. حضرت میمونہ بنت الحارثؓ', en:'11. Maymunah bint al-Harith (RA)', ar:'11. السيدة ميمونة بنت الحارث رضي الله عنها', id:'11. Maimunah binti Al-Harits RA' },
-    role:{ ur:'ام المؤمنین · تقویٰ و صلہ رحمی', en:'Last Marriage · Renowned Piety & Kinship', ar:'آخر أمهات المؤمنين زواجاً · أتقاهن وأوصلهن للرحم', id:'Istri Terakhir · Sangat Bertakwa & Menjaga Silaturahmi' },
-    meta:{ ur:'نکاح: عمرۃ القضاء 7 ہجری · خالہ ابن عباسؓ و خالدؓ', en:'Married 7 AH · Aunt of Ibn Abbas & Khalid (RA)', ar:'عمرة القضاء 7 هـ · خالة ابن عباس وخالد بن الوليد', id:'Umrah Qadha 7 H · Bibi Ibnu Abbas & Khalid RA' },
+    name:{ ur:'11. حضرت میمونہ بنت الحارثؓ', en:'11. Maymunah bint al-Harith (RA)', ar:'11. السيدة ميمونة بنت الحارث', id:'11. Maimunah binti Al-Harits RA' },
+    role:{ ur:'ام المؤمنین · تقویٰ و صلہ رحمی', en:'Last Marriage · Piety & Kinship', ar:'آخر أمهات المؤمنين زواجاً', id:'Istri Terakhir · Sangat Bertakwa' },
+    meta:{ ur:'عمرۃ القضاء 7ھ · خالہ ابن عباسؓ و خالدؓ', en:'Married 7 AH · Aunt of Ibn Abbas & Khalid', ar:'عمرة القضاء 7 هـ · خالة ابن عباس وخالد', id:'Umrah Qadha 7 H · Bibi Ibnu Abbas RA' },
     bio:{ ur:'عمرۃ القضاء (7 ہجری) میں آپ ﷺ کا آخری نکاح ان سے ہوا؛ حضرت عائشہؓ نے فرمایا: "وہ ہم سب میں سب سے زیادہ پرہیزگار اور صلہ رحمی کرنے والی تھیں۔"', en:'Last marriage of Prophet Muhammad ﷺ (7 AH); maternal aunt of Ibn Abbas and Khalid ibn al-Walid (RA). Aishah (RA) praised her as the most God-fearing and attentive to family ties.', ar:'آخر من تزوجها ﷺ سنة 7 هـ، شهدت لها عائشة بأنها أتقاهن لله وأوصلهن للرحم.', id:'Istri terakhir yang dinikahi Nabi ﷺ (7 H); dipuji Aisyah RA sebagai yang paling bertakwa dan menyambung silaturahmi.' } },
   { id:'mariyah', parentId:'grp_wives', cat:'wife', ar:'مارية القبطية رضي الله عنها',
-    name:{ ur:'حضرت ماریہ قبطیہؓ', en:'Mariyah al-Qibtiyyah (RA)', ar:'السيدة مارية القبطية رضي الله عنها', id:'Mariyah Al-Qibthiyah RA' },
+    name:{ ur:'حضرت ماریہ قبطیہؓ', en:'Mariyah al-Qibtiyyah (RA)', ar:'السيدة مارية القبطية', id:'Mariyah Al-Qibthiyah RA' },
     role:{ ur:'والدہ حضرت ابراہیمؓ · مصر سے آمد', en:'Mother of Ibrahim (RA) · From Egypt', ar:'والدة إبراهيم بن رسول الله ﷺ', id:'Ibunda Ibrahim bin Muhammad RA' },
-    meta:{ ur:'7 ہجری · وفات: 16 ہجری (بقیع)', en:'Embraced Islam 7 AH · Buried in Al-Baqi (16 AH)', ar:'أسلمت سنة 7 هـ · دُفنت بالبقيع سنة 16 هـ', id:'Masuk Islam 7 H · Dimakamkan di Baqi (16 H)' },
+    meta:{ ur:'7 ہجری · وفات: 16 ہجری (بقیع)', en:'Embraced Islam 7 AH · Al-Baqi (16 AH)', ar:'أسلمت سنة 7 هـ · البقيع (16 هـ)', id:'Masuk Islam 7 H · Baqi (16 H)' },
     bio:{ ur:'مصر کے حاکم مقوقس کی جانب سے 7 ہجری میں آئیں، اخلاص سے اسلام قبول کیا اور مدینہ میں آپ ﷺ کے سب سے چھوٹے صاحبزادے حضرت ابراہیمؓ کی والدہ بنیں۔', en:'Arrived from Egypt in 7 AH, embraced Islam sincerely, and was honored as the mother of the Prophet\'s ﷺ youngest son, Ibrahim (RA).', ar:'قدمت من مصر سنة 7 هـ وأسلمت وشُرّفت بأمومة إبراهيم بن رسول الله ﷺ.', id:'Tiba dari Mesir tahun 7 H, masuk Islam dengan tulus, dan melahirkan putra bungsu Nabi ﷺ, Ibrahim RA.' } },
   { id:'grp_foster', parentId:'prophet', cat:'group', ar:'أسرة الرضاعة والحضانة الشريفة',
-    name:{ ur:'رضاعی والدہ، دائیہ اور رضاعی خاندان', en:'Foster Mothers, Nursemaid & Milk-Kin', ar:'المرضعات والحاضنة وإخوة الرضاعة', id:'Ibu Susuan, Pengasuh & Keluarga Susuan' },
-    role:{ ur:'ثویبہ · حلیمہ سعدیہ · ام ایمنؓ', en:'Thuwaybah · Halimah · Umm Ayman (RA)', ar:'ثويبة وحليمة السعدية وأم أيمن بركة', id:'Tsuwaibah · Halimah · Ummu Aiman RA' },
-    meta:{ ur:'بچپن کی پرورش اور وفاداری کا رشتہ', en:'Beloved childhood caregivers honored for life', ar:'أكرمهم النبي ﷺ ووفّى لهم طوال حياته', id:'Dimuliakan Nabi ﷺ sepanjang hayatnya' },
+    name:{ ur:'رضاعی والدہ، دائیہ اور رضاعی خاندان', en:'Foster Mothers & Nursemaid', ar:'المرضعات والحاضنة وإخوة الرضاعة', id:'Ibu Susuan & Pengasuh Nabi ﷺ' },
+    role:{ ur:'ثویبہ · حلیمہ سعدیہ · ام ایمنؓ', en:'Thuwaybah · Halimah · Umm Ayman', ar:'ثويبة · حليمة السعدية · أم أيمن', id:'Tsuwaibah · Halimah · Ummu Aiman' },
+    meta:{ ur:'بچپن کی پرورش اور زندگی بھر اکرام', en:'Beloved caregivers honored for life', ar:'أكرمهم النبي ﷺ طوال حياته', id:'Dimuliakan Nabi ﷺ sepanjang hayatnya' },
     bio:{ ur:'نبی اکرم ﷺ زندگی بھر اپنی رضاعی ماؤں، دائیہ اور رضاعی بہن بھائیوں کا غیر معمولی احترام اور اکرام فرماتے رہے۔', en:'Throughout his entire life, Prophet Muhammad ﷺ showed deep love, gratitude, and extraordinary honor toward his foster mothers, nursemaid, and milk-siblings.', ar:'ظل النبي ﷺ طوال حياته يبرّ مرضعاته وحاضنته وإخوته من الرضاعة بأعظم الوفاء.', id:'Sepanjang hidupnya Nabi ﷺ senantiasa memuliakan ibu susuan, pengasuh, dan saudara sesusuannya.' } },
   { id:'thuwaybah', parentId:'grp_foster', cat:'foster', ar:'ثويبة الأسلمية',
     name:{ ur:'ثویبہ (پہلی رضاعی والدہ)', en:'Thuwaybah (First Foster Mother)', ar:'ثويبة أول مرضعة بعد أمه آمنة', id:'Tsuwaibah (Ibu Susuan Pertama)' },
-    role:{ ur:'چند روزہ رضاعت · مکہ مکرمہ', en:'Nursed Prophet ﷺ & Uncle Hamzah (RA)', ar:'أرضعته ﷺ أياماً وأرضعت عمه حمزة', id:'Menyusui Nabi ﷺ & Paman Hamzah RA' },
-    meta:{ ur:'مدینہ سے بھی آپ ﷺ ان کی خبرگیری فرماتے', en:'Prophet ﷺ sent her gifts even from Madinah', ar:'كان ﷺ يبعث لها بالصلة والكسوة من المدينة', id:'Nabi ﷺ rutin mengirim hadiah dari Madinah' },
+    role:{ ur:'چند روزہ رضاعت · مکہ مکرمہ', en:'Nursed Prophet ﷺ & Hamzah (RA)', ar:'أرضعته ﷺ وأرضعت عمه حمزة', id:'Menyusui Nabi ﷺ & Hamzah RA' },
+    meta:{ ur:'مدینہ سے بھی آپ ﷺ خبرگیری فرماتے', en:'Prophet ﷺ sent her gifts from Madinah', ar:'كان ﷺ يبعث لها بالصلة من المدينة', id:'Nabi ﷺ rutin mengirim hadiah' },
     bio:{ ur:'والدہ حضرت آمنہ کے بعد سب سے پہلے ثویبہ نے آپ ﷺ کو دودھ پلایا، جس سے حضرت حمزہؓ اور حضرت ابوسلمہؓ آپ کے رضاعی بھائی بنے۔', en:'First to nurse the Prophet ﷺ after his mother Aminah, making his uncle Hamzah (RA) and Abu Salamah (RA) his foster-brothers; he sent her clothing and gifts until her passing.', ar:'أول من أرضعته ﷺ بعد أمه آمنة فأصبح حمزة وأبو سلمة أخويه من الرضاعة.', id:'Orang pertama yang menyusui Nabi ﷺ setelah ibunda Aminah sehingga Hamzah RA menjadi saudara sesusuannya.' } },
   { id:'halimah', parentId:'grp_foster', cat:'foster', ar:'حليمة السعدية وزوجها الحارث',
-    name:{ ur:'حضرت حلیمہ سعدیہ و حارث بن عبدالعزیٰ', en:'Halimah al-Sa\'diyyah & Al-Harith', ar:'حليمة السعدية (بادية بني سعد)', id:'Halimah As-Sa\'diyah & Al-Harits' },
-    role:{ ur:'رضاعی والدہ و والد · قبیلہ بنو سعد', en:'Foster Mother & Father · Banu Sa\'d', ar:'مرضعته ﷺ في بادية بني سعد', id:'Ibu & Ayah Susuan di Bani Sa\'d' },
-    meta:{ ur:'4 تا 5 سالہ پرورش · واقعہ شقِ صدر', en:'Raised him ~4–5 yrs · Splitting of Chest', ar:'نشأ عندها نحو أربع سنوات وحدث شق الصدر', id:'Mengasuh 4–5 tahun · Peristiwa Pembelahan Dada' },
+    name:{ ur:'حضرت حلیمہ سعدیہ و حارث', en:'Halimah al-Sa\'diyyah & Al-Harith', ar:'حليمة السعدية (بادية بني سعد)', id:'Halimah As-Sa\'diyah & Al-Harits' },
+    role:{ ur:'رضاعی والدہ و والد · بنو سعد', en:'Foster Parents · Banu Sa\'d', ar:'مرضعته ﷺ في بادية بني سعد', id:'Ibu & Ayah Susuan di Bani Sa\'d' },
+    meta:{ ur:'4 تا 5 سالہ پرورش · شقِ صدر', en:'Raised him ~4–5 yrs · Splitting of Chest', ar:'نشأ عندها نحو 4 سنوات · شق الصدر', id:'Mengasuh 4–5 tahun · Pembelahan Dada' },
     bio:{ ur:'قبیلہ بنو سعد کی حضرت حلیمہ سعدیہ کے گھر آپ ﷺ کی آمد سے بے پناہ برکت نازل ہوئی؛ جب بھی وہ تشریف لاتیں آپ ﷺ اپنی چادرِ مبارک بچھا کر انہیں بٹھاتے اور "میری ماں، میری ماں" فرماتے۔', en:'Her household flourished with extraordinary blessing upon taking the infant Prophet ﷺ; whenever she visited years later, he stood joyfully, spread his own cloak for her to sit, and called her "My mother!"', ar:'حلت البركة في بيتها بقدومه ﷺ، وكان كلما رآها يبسط لها رداءه ويقول: أمي أمي.', id:'Rumahnya dilimpahi keberkahan luar biasa sejak mengasuh Nabi ﷺ; beliau selalu membentangkan sorbannya untuk menghormatinya.' } },
-  { id:'foster_siblings', parentId:'halimah', cat:'foster', ar:'الشيماء وعبد الله وأنيسة (إخوة الرضاعة)',
-    name:{ ur:'حضرت شیماءؓ، عبداللہ اور انیسہ', en:'Ash-Shayma (RA), Abdullah & Anisah', ar:'الشيماء وعبد الله وأنيسة من بني سعد', id:'Syaima RA, Abdullah & Anisah' },
-    role:{ ur:'رضاعی بہن بھائی (بنو سعد)', en:'Foster Sister & Siblings (Banu Sa\'d)', ar:'إخوة النبي ﷺ من الرضاعة', id:'Saudara-Saudari Sesusuan' },
-    meta:{ ur:'غزوہ حنین پر حضرت شیماءؓ کا اکرام', en:'Honored Ash-Shayma (RA) after Hunayn', ar:'أكرم الشيماء بعد حنين وبسط لها رداءه', id:'Memuliakan Syaima RA selepas Perang Hunain' },
+  { id:'foster_siblings', parentId:'halimah', cat:'foster', ar:'الشيماء وعبد الله وأنيسة',
+    name:{ ur:'حضرت شیماءؓ، عبداللہ اور انیسہ', en:'Ash-Shayma (RA), Abdullah & Anisah', ar:'الشيماء وعبد الله وأنيسة (بنو سعد)', id:'Syaima RA, Abdullah & Anisah' },
+    role:{ ur:'رضاعی بہن بھائی (بنو سعد)', en:'Foster Sister & Siblings', ar:'إخوة النبي ﷺ من الرضاعة', id:'Saudara-Saudari Sesusuan' },
+    meta:{ ur:'غزوہ حنین پر حضرت شیماءؓ کا اکرام', en:'Honored Ash-Shayma (RA) after Hunayn', ar:'أكرم الشيماء بعد حنين وبسط رداءه', id:'Memuliakan Syaima RA selepas Hunain' },
     bio:{ ur:'حضرت حلیمہ سعدیہ کی اولاد جو بچپن میں آپ ﷺ کے ساتھ کھیلتے تھے۔ غزوہ حنین کے بعد جب حضرت شیماءؓ آئیں تو آپ ﷺ کی آنکھیں اشکبار ہو گئیں، اپنی چادر بچھائی اور ان کی سفارش پر ہوازن کے قیدی آزاد فرمائے۔', en:'Children of Halimah al-Sa\'diyyah; when Ash-Shayma (RA) visited after Hunayn, the Prophet ﷺ wept with affection, spread his cloak for her, and freed captives in her honor.', ar:'أبناء حليمة السعدية، وقد أكرم النبي ﷺ أخته الشيماء بعد حنين وبسط لها رداءه.', id:'Putra-putri Halimah As-Sa\'diyah; setelah Perang Hunain, Nabi ﷺ memuliakan Syaima RA dan membentangkan sorban untuknya.' } },
   { id:'umm_ayman', parentId:'grp_foster', cat:'foster', ar:'أم أيمن بركة الحبشية رضي الله عنها',
     name:{ ur:'حضرت ام ایمن (برکہؓ)', en:'Umm Ayman Barakah (RA)', ar:'أم أيمن بركة رضي الله عنها', id:'Ummu Aiman Barakah RA' },
-    role:{ ur:'دائیہ اور شفیق پرورش کنندہ', en:'Beloved Nursemaid · "My Mother After My Mother"', ar:'حاضنة النبي ﷺ: أمي بعد أمي', id:'Pengasuh Tercinta sejak Lahir' },
-    meta:{ ur:'ابواء سے مکہ واپسی · زوجہ زید بن حارثہؓ', en:'Brought him safely from Al-Abwa · Wife of Zayd (RA)', ar:'رافقته من الأبواء · زوجة زيد بن حارثة', id:'Mendampingi dari Abwa · Istri Zaid bin Haritsah RA' },
+    role:{ ur:'دائیہ اور شفیق پرورش کنندہ', en:'Nursemaid · "My Mother After My Mother"', ar:'حاضنة النبي ﷺ: أمي بعد أمي', id:'Pengasuh Tercinta sejak Lahir' },
+    meta:{ ur:'ابواء سے مکہ واپسی · زوجہ زیدؓ', en:'Brought him from Al-Abwa · Wife of Zayd', ar:'رافقته من الأبواء · زوجة زيد بن حارثة', id:'Mendampingi dari Abwa · Istri Zaid RA' },
     bio:{ ur:'حضرت عبداللہ کی کنیز جنہوں نے ولادت سے پرورش کی اور حضرت آمنہ کے وصال کے بعد آپ ﷺ کو ابواء سے مکہ لائیں۔ آپ ﷺ فرمایا کرتے: "ام ایمن میری ماں کے بعد میری ماں ہیں۔"', en:'Devoted nursemaid from birth who brought the six-year-old Prophet ﷺ back to Makkah after Lady Aminah passed away at Al-Abwa; he lovingly called her "My mother after my mother."', ar:'حاضنته منذ ولادته والتي عادت به من الأبواء بعد وفاة أمه؛ قال عنها: أم أيمن أمي بعد أمي.', id:'Pengasuh setia sejak lahir yang membawa pulang Nabi ﷺ dari Abwa setelah wafatnya Aminah; disebut beliau "ibuku setelah ibuku".' } },
   { id:'usamah', parentId:'umm_ayman', cat:'foster', ar:'أسامة بن زيد رضي الله عنهما',
     name:{ ur:'حضرت اسامہ بن زیدؓ', en:'Usamah ibn Zayd (RA)', ar:'أسامة بن زيد (حِبُّ رسول الله ﷺ)', id:'Usamah bin Zaid RA' },
-    role:{ ur:'فرزندِ ام ایمنؓ و زیدؓ · حِبُّ رسول اللہ', en:'Son of Umm Ayman & Zayd (RA) · Beloved of Prophet ﷺ', ar:'ابن أم أيمن وزيد · حِبّ النبي ﷺ وابن حبه', id:'Putra Ummu Aiman & Zaid RA · Kesayangan Nabi ﷺ' },
-    meta:{ ur:'کم عمر سپہ سالار (18 سال) · حجۃ الوداع میں رفیق', en:'Rode with Prophet ﷺ at Arafat · Young Commander', ar:'رديف النبي ﷺ بعرفة وقائد الجيش', id:'Dibonceng Nabi ﷺ di Arafah · Panglima Muda' },
+    role:{ ur:'فرزندِ ام ایمنؓ و زیدؓ · حِبُّ رسول اللہ', en:'Son of Umm Ayman & Zayd (RA)', ar:'ابن أم أيمن وزيد · حِبّ النبي ﷺ', id:'Putra Ummu Aiman & Zaid RA' },
+    meta:{ ur:'حجۃ الوداع میں رفیق · کم عمر سپہ سالار', en:'Rode with Prophet ﷺ at Arafat', ar:'رديف النبي ﷺ بعرفة وقائد الجيش', id:'Dibonceng Nabi ﷺ di Arafah' },
     bio:{ ur:'حضرت ام ایمنؓ اور حضرت زید بن حارثہؓ کے صاحبزادے جنہیں نبی اکرم ﷺ اپنے نواسے امام حسنؓ کے ساتھ گود میں بٹھا کر پیار فرماتے اور دعا کرتے: "اے اللہ ان دونوں سے محبت فرما کیونکہ میں ان سے محبت کرتا ہوں" (بخاری 3735)۔', en:'Son of Umm Ayman and Zayd ibn Harithah (RA) whom the Prophet ﷺ seated on his lap alongside Al-Hasan (RA) praying: "O Allah, love them both, for I love them" (Bukhari 3735).', ar:'كان ﷺ يضعه على فخذه والحسن على الأخرى ويقول: اللهم أحبهما فإني أحبهما (صحيح البخاري 3735).', id:'Putra Ummu Aiman dan Zaid RA yang dipangku Nabi ﷺ bersama Hasan RA sambil didoakan agar dicintai Allah (Shahih Bukhari 3735).' } }
 ];
 let activeSunnahView = 'sunnahs';
@@ -11278,7 +11393,9 @@ function syncFamilyViewModeUI() {
     fsBtn.innerHTML = `${familyTreeFullscreen ? '✕' : '⛶'} <span>${escapeHtml(familyTreeFullscreen ? t('ftExitFullscreen') : t('ftFullscreen'))}</span>`;
   }
   const compBtn = document.getElementById('ftCompactBtn');
-  if (compBtn) compBtn.classList.toggle('btn-soft', familyTreeCompact);
+  if (compBtn) compBtn.classList.toggle('active', familyTreeCompact);
+  const layBtn = document.getElementById('ftLayoutBtn');
+  if (layBtn) layBtn.classList.toggle('active', familyTreeLayout !== 'top');
   const clrBtn = document.getElementById('ftClearHlBtn');
   if (clrBtn) clrBtn.style.display = familyTreeHighlightedId ? 'inline-flex' : 'none';
   scheduleScrollRailsRefresh();
@@ -11291,7 +11408,7 @@ function setFamilyViewMode(mode) {
   }
   syncFamilyViewModeUI();
   if (activeFamilyMode === 'tree') {
-    setTimeout(() => ensureFamilyTreeVisible(), 40);
+    setTimeout(() => ensureFamilyTreeVisible(), 45);
   }
 }
 
@@ -11311,7 +11428,7 @@ function renderFamilyTreeChrome() {
   if (chipsEl) {
     const quick = [
       { id:'prophet', lbl: t('ftQuickProphet'), openBranch: false },
-      { id:'ibrahim', lbl: t('ftQuickAncestors'), openBranch: false },
+      { id:'ibrahim_ismail', lbl: t('ftQuickAncestors'), openBranch: false },
       { id:'grp_wives', lbl: t('ftQuickWives'), openBranch: true },
       { id:'grp_children', lbl: t('ftQuickChildren'), openBranch: true },
       { id:'grp_uncles', lbl: t('ftQuickUncles'), openBranch: true },
@@ -11334,7 +11451,24 @@ function renderFamilyTreeChrome() {
   syncFamilyViewModeUI();
 }
 
-function getFamilyTreeChartData() {
+function getCurrentTreeExpandedSet() {
+  if (familyTreeChart && typeof familyTreeChart.getChartState === 'function') {
+    try {
+      const st = familyTreeChart.getChartState();
+      if (st && Array.isArray(st.allNodes) && st.allNodes.length) {
+        const set = new Set();
+        st.allNodes.forEach(n => {
+          if (n.children && n.children.length && n.data && n.data.id) set.add(n.data.id);
+        });
+        if (set.size) return set;
+      }
+    } catch (e) {}
+  }
+  return new Set(DEFAULT_EXPANDED_TREE_IDS);
+}
+
+function getFamilyTreeChartData(expandedSet) {
+  const exp = expandedSet || new Set(DEFAULT_EXPANDED_TREE_IDS);
   return PROPHET_FAMILY_TREE_NODES.map(n => ({
     id: n.id,
     parentId: n.parentId,
@@ -11342,7 +11476,8 @@ function getFamilyTreeChartData() {
     ar: n.ar,
     title: getLocField(n.name),
     role: getLocField(n.role),
-    meta: getLocField(n.meta)
+    meta: getLocField(n.meta),
+    _expanded: exp.has(n.id)
   }));
 }
 
@@ -11350,26 +11485,38 @@ function buildFamilyNodeHtml(d) {
   const data = d.data;
   const isRtl = state.language === 'ur' || state.language === 'ar';
   const isHl = !!(data._highlighted || data._upToTheRootHighlighted);
+  const isGroup = data.cat === 'group';
+  const isOpen = !!(d.children && d.children.length);
+  const totalDirect = (d.children ? d.children.length : 0) + (d._children ? d._children.length : 0);
   const showSub = state.language !== 'ar';
-  return `<div class="ft-node-wrap" dir="${isRtl ? 'rtl' : 'ltr'}">
-    <div class="ft-node-card cat-${escapeHtml(data.cat)}${isHl ? ' is-hl' : ''}">
-      <div class="ft-node-top"><span class="ft-node-tag">${escapeHtml(data.role)}</span></div>
-      <div class="ft-node-ar">${escapeHtml(data.ar)}</div>
-      ${showSub ? `<div class="ft-node-sub">${escapeHtml(data.title)}</div>` : ''}
+  const badgeHtml = isGroup
+    ? `<span class="ft-grp-pill">${isOpen ? escapeHtml(t('ftBranchOpen')) : `+${totalDirect} · ${escapeHtml(t('ftTapToExpand'))}`}</span>`
+    : `<span class="ft-node-info-ico" aria-hidden="true">${data.cat === 'prophet' ? '☪' : 'i'}</span>`;
+  const bodyHtml = isGroup
+    ? `<div class="ft-node-body"><div class="ft-node-sub">${escapeHtml(showSub ? data.title : data.ar)}</div></div>`
+    : `<div class="ft-node-body"><div class="ft-node-ar">${escapeHtml(data.ar)}</div>${showSub ? `<div class="ft-node-sub">${escapeHtml(data.title)}</div>` : ''}</div>`;
+  return `<div class="ft-node-wrap" dir="${isRtl ? 'rtl' : 'ltr'}" style="width:${d.width}px;height:${d.height}px;padding:3px 3px 13px 3px;">
+    <div class="ft-node-card cat-${escapeHtml(data.cat)}${isHl ? ' is-hl' : ''}${isGroup && !isOpen ? ' is-collapsed-grp' : ''}">
+      <div class="ft-node-head">
+        <span class="ft-node-tag">${escapeHtml(data.role)}</span>
+        ${badgeHtml}
+      </div>
+      ${bodyHtml}
       <div class="ft-node-meta">${escapeHtml(data.meta)}</div>
     </div>
   </div>`;
 }
 
-function applyDefaultFamilyTreeExpansion() {
-  if (!familyTreeChart) return;
-  familyTreeChart.collapseAll();
-  const openIds = ['ibrahim','ismail','adnan','fihr','qusayy','abd_manaf','hashim','abdul_muttalib','abdullah_aminah','prophet','grp_children','fatimah'];
-  openIds.forEach(id => { try { familyTreeChart.setExpanded(id, true); } catch (e) {} });
-  familyTreeHighlightedId = null;
-  familyTreeChart.clearHighlighting();
-  familyTreeChart.setCentered('prophet').render();
-  syncFamilyViewModeUI();
+function handleFamilyNodeClick(d) {
+  const nodeId = typeof d === 'string' ? d : (d && d.data ? d.data.id : null);
+  if (!nodeId) return;
+  const raw = PROPHET_FAMILY_TREE_NODES.find(n => n.id === nodeId);
+  if (!raw) return;
+  if (raw.cat === 'group' && familyTreeChart && d && !d.children) {
+    familyTreeChart.setExpanded(nodeId, true).setCentered(nodeId).render();
+    return;
+  }
+  openFamilyNodeModal(nodeId);
 }
 
 function ensureFamilyTreeVisible() {
@@ -11398,29 +11545,39 @@ function renderFamilyTree(preserveState = false) {
 
   if (typeof d3 === 'undefined' || !d3.OrgChart) {
     renderOfflineFamilyTree(canvasEl);
+    if (navigator.onLine && familyTreeCdnRetries < 5) {
+      familyTreeCdnRetries++;
+      setTimeout(() => {
+        if (typeof d3 !== 'undefined' && d3.OrgChart && activeFamilyMode === 'tree') {
+          renderFamilyTree(false);
+        }
+      }, 600);
+    }
     return;
   }
 
-  const data = getFamilyTreeChartData();
-  const h = Math.max(380, canvasEl.clientHeight || 520);
-  const isMobile = window.innerWidth < 640;
+  const expandedSet = preserveState ? getCurrentTreeExpandedSet() : new Set(DEFAULT_EXPANDED_TREE_IDS);
+  const data = getFamilyTreeChartData(expandedSet);
+  const w = Math.max(300, canvasEl.clientWidth || 640);
+  const h = Math.max(400, canvasEl.clientHeight || 540);
 
   if (!familyTreeChart || !preserveState) {
     canvasEl.innerHTML = '';
+    familyTreeHighlightedId = null;
     familyTreeChart = new d3.OrgChart()
       .container('#familyTreeCanvas')
-      .data(data)
+      .svgWidth(w)
       .svgHeight(h)
       .layout(familyTreeLayout)
       .compact(familyTreeCompact)
-      .duration(360)
-      .nodeWidth(d => d.data.cat === 'prophet' ? (isMobile ? 256 : 292) : (d.data.cat === 'group' ? 236 : (isMobile ? 222 : 246)))
-      .nodeHeight(d => d.data.cat === 'prophet' ? 124 : (d.data.cat === 'group' ? 96 : 108))
-      .childrenMargin(() => 54)
+      .duration(0)
+      .nodeWidth(d => d.data.cat === 'prophet' ? 304 : 268)
+      .nodeHeight(d => d.data.cat === 'prophet' ? 170 : (d.data.cat === 'group' ? 124 : 156))
+      .childrenMargin(() => 56)
       .compactMarginBetween(() => 24)
-      .compactMarginPair(() => 34)
-      .neighbourMargin(() => 26)
-      .siblingsMargin(() => 22)
+      .compactMarginPair(() => 36)
+      .neighbourMargin(() => 28)
+      .siblingsMargin(() => 24)
       .buttonContent(({ node }) => {
         const cnt = node.data._directSubtreeCount || (node._children ? node._children.length : 0);
         return `<div class="ft-expand-pill${node.children ? ' is-open' : ''}">${node.children ? '−' : '+' + cnt}</div>`;
@@ -11428,37 +11585,64 @@ function renderFamilyTree(preserveState = false) {
       .nodeContent(d => buildFamilyNodeHtml(d))
       .nodeUpdate(function(d) {
         const card = this.querySelector('.ft-node-card');
-        if (card) card.classList.toggle('is-hl', !!(d.data._highlighted || d.data._upToTheRootHighlighted));
+        if (card) {
+          const isOpen = !!(d.children && d.children.length);
+          card.classList.toggle('is-hl', !!(d.data._highlighted || d.data._upToTheRootHighlighted));
+          if (d.data.cat === 'group') {
+            card.classList.toggle('is-collapsed-grp', !isOpen);
+            const pill = card.querySelector('.ft-grp-pill');
+            if (pill) {
+              const cnt = (d.children ? d.children.length : 0) + (d._children ? d._children.length : 0);
+              pill.textContent = isOpen ? t('ftBranchOpen') : `+${cnt} · ${t('ftTapToExpand')}`;
+            }
+          }
+        }
       })
       .linkUpdate(function(d) {
         const dark = document.documentElement.getAttribute('data-theme') === 'dark';
         const isHl = !!d.data._upToTheRootHighlighted;
         d3.select(this)
           .attr('stroke', isHl ? (dark ? '#F59E0B' : '#B45309') : (dark ? '#334155' : '#94A3B8'))
-          .attr('stroke-width', isHl ? 3.2 : 1.7)
-          .attr('stroke-opacity', isHl ? 1 : 0.85);
+          .attr('stroke-width', isHl ? 3.2 : 1.75)
+          .attr('stroke-opacity', isHl ? 1 : 0.88);
         if (isHl) d3.select(this).raise();
       })
-      .onNodeClick(d => openFamilyNodeModal(d.data.id))
+      .onNodeClick(d => handleFamilyNodeClick(d))
+      .data(data)
       .render();
 
-    applyDefaultFamilyTreeExpansion();
+    try {
+      familyTreeChart.fit({ animate: false });
+      familyTreeChart.duration(320);
+    } catch (e) {}
+    syncFamilyViewModeUI();
   } else {
+    const prevHl = familyTreeHighlightedId;
     familyTreeChart
+      .svgWidth(w)
       .svgHeight(h)
       .layout(familyTreeLayout)
       .compact(familyTreeCompact)
+      .duration(0)
       .data(data)
       .render();
+    if (prevHl) {
+      try { familyTreeChart.setUpToTheRootHighlighted(prevHl).render(); } catch (e) {}
+    }
+    try { familyTreeChart.duration(320); } catch (e) {}
+    syncFamilyViewModeUI();
   }
 }
 
-function resizeFamilyTreeCanvas() {
+function resizeFamilyTreeCanvas(refit = false) {
   const canvasEl = document.getElementById('familyTreeCanvas');
   if (!canvasEl || !familyTreeChart || activeFamilyMode !== 'tree') return;
-  const h = Math.max(360, canvasEl.clientHeight || 500);
+  const w = Math.max(300, canvasEl.clientWidth || 640);
+  const h = Math.max(380, canvasEl.clientHeight || 520);
   try {
-    familyTreeChart.svgHeight(h).render();
+    familyTreeChart.svgWidth(w).svgHeight(h).duration(0).render();
+    if (refit) familyTreeChart.fit({ animate: false });
+    familyTreeChart.duration(320);
   } catch (e) {}
 }
 
@@ -11477,8 +11661,8 @@ function renderOfflineFamilyTree(container) {
       const isOpen = ftOfflineOpenIds.has(n.id);
       return `<li class="ft-offline-li">
         <div class="ft-offline-row">
-          ${hasKids ? `<button type="button" class="ft-offline-toggle" onclick="toggleOfflineTreeNode('${n.id}')">${isOpen ? '−' : '+'}</button>` : '<span style="width:26px;flex-shrink:0"></span>'}
-          <button type="button" class="ft-offline-node" onclick="openFamilyNodeModal('${n.id}')">
+          ${hasKids ? `<button type="button" class="ft-offline-toggle" onclick="toggleOfflineTreeNode('${n.id}')">${isOpen ? '−' : '+'}</button>` : '<span style="width:28px;flex-shrink:0"></span>'}
+          <button type="button" class="ft-offline-node cat-${escapeHtml(n.cat)}" onclick="openFamilyNodeModal('${n.id}')">
             <span><strong style="color:var(--primary)">${escapeHtml(n.ar)}</strong>${state.language !== 'ar' ? ` · ${escapeHtml(getLocField(n.name))}` : ''}</span>
             <span class="pill-tag muted">${escapeHtml(getLocField(n.role))}</span>
           </button>
@@ -11518,16 +11702,18 @@ function expandPathToFamilyNode(id, expandSelf = false) {
 
 function familyTreeFocusNode(id, expandSelf = true, traceToRoot = false) {
   if (activeFamilyMode !== 'tree') setFamilyViewMode('tree');
+  if (!familyTreeChart && typeof d3 !== 'undefined' && d3.OrgChart) {
+    renderFamilyTree(false);
+  }
   expandPathToFamilyNode(id, expandSelf);
   if (familyTreeChart) {
     familyTreeChart.clearHighlighting();
     if (traceToRoot) {
       familyTreeChart.setUpToTheRootHighlighted(id);
-      familyTreeHighlightedId = id;
     } else {
       familyTreeChart.setHighlighted(id);
-      familyTreeHighlightedId = id;
     }
+    familyTreeHighlightedId = id;
     familyTreeChart.setCentered(id).render();
   } else {
     const canvasEl = document.getElementById('familyTreeCanvas');
@@ -11556,7 +11742,9 @@ function familyTreeFit() {
 
 function familyTreeExpandAll() {
   if (familyTreeChart) {
-    familyTreeChart.expandAll().fit();
+    const allIds = new Set(PROPHET_FAMILY_TREE_NODES.map(n => n.id));
+    familyTreeChart.duration(0).data(getFamilyTreeChartData(allIds)).render().fit({ animate: false });
+    familyTreeChart.duration(320);
   } else {
     PROPHET_FAMILY_TREE_NODES.forEach(n => ftOfflineOpenIds.add(n.id));
     const canvasEl = document.getElementById('familyTreeCanvas');
@@ -11565,24 +11753,35 @@ function familyTreeExpandAll() {
 }
 
 function familyTreeResetDefault() {
+  familyTreeHighlightedId = null;
   if (familyTreeChart) {
-    applyDefaultFamilyTreeExpansion();
+    familyTreeChart.clearHighlighting();
+    familyTreeChart.duration(0).data(getFamilyTreeChartData(new Set(DEFAULT_EXPANDED_TREE_IDS))).render().fit({ animate: false });
+    familyTreeChart.duration(320);
   } else {
     ftOfflineOpenIds.clear();
-    ['ibrahim','ismail','adnan','fihr','qusayy','abd_manaf','hashim','abdul_muttalib','abdullah_aminah','prophet','grp_children','fatimah'].forEach(id => ftOfflineOpenIds.add(id));
+    DEFAULT_EXPANDED_TREE_IDS.forEach(id => ftOfflineOpenIds.add(id));
     const canvasEl = document.getElementById('familyTreeCanvas');
     if (canvasEl) renderOfflineFamilyTree(canvasEl);
   }
+  syncFamilyViewModeUI();
 }
 
 function familyTreeToggleLayout() {
   familyTreeLayout = familyTreeLayout === 'top' ? 'left' : 'top';
-  if (familyTreeChart) familyTreeChart.layout(familyTreeLayout).render().fit();
+  if (familyTreeChart) {
+    familyTreeChart.layout(familyTreeLayout).duration(0).render().fit({ animate: false });
+    familyTreeChart.duration(320);
+  }
+  syncFamilyViewModeUI();
 }
 
 function familyTreeToggleCompact() {
   familyTreeCompact = !familyTreeCompact;
-  if (familyTreeChart) familyTreeChart.compact(familyTreeCompact).render().fit();
+  if (familyTreeChart) {
+    familyTreeChart.compact(familyTreeCompact).duration(0).render().fit({ animate: false });
+    familyTreeChart.duration(320);
+  }
   syncFamilyViewModeUI();
 }
 
@@ -11636,7 +11835,7 @@ function enterFamilyTreeFullscreen() {
     shell.requestFullscreen().catch(() => {});
   }
   syncFamilyViewModeUI();
-  setTimeout(() => resizeFamilyTreeCanvas(), 140);
+  setTimeout(() => resizeFamilyTreeCanvas(true), 160);
 }
 
 function exitFamilyTreeFullscreen(fromPop = false) {
@@ -11659,7 +11858,7 @@ function exitFamilyTreeFullscreen(fromPop = false) {
     familyTreeHistoryPushed = false;
   }
   syncFamilyViewModeUI();
-  setTimeout(() => resizeFamilyTreeCanvas(), 140);
+  setTimeout(() => resizeFamilyTreeCanvas(true), 160);
 }
 
 function toggleFamilyTreeFullscreen() {
@@ -11682,7 +11881,7 @@ function openFamilyNodeModal(id) {
   document.getElementById('familyNodeModalTitle').textContent = getLocField(node.name);
   document.getElementById('familyNodeModalBody').innerHTML = `
     <div class="flashcard-box" style="padding:18px 14px;margin-bottom:12px;cursor:default">
-      <div class="flashcard-ar" style="font-size:1.85rem">${escapeHtml(node.ar)}</div>
+      <div class="flashcard-ar" style="font-size:1.8rem">${escapeHtml(node.ar)}</div>
       ${state.language !== 'ar' ? `<div class="flashcard-translit" style="font-size:1.02rem">${escapeHtml(getLocField(node.name))}</div>` : ''}
       <div style="margin-top:8px"><span class="pill-tag">${escapeHtml(getLocField(node.role))}</span></div>
     </div>
@@ -11698,6 +11897,7 @@ function openFamilyNodeModal(id) {
     </div>` : ''}
   `;
   document.getElementById('familyNodeModalFoot').innerHTML = `
+    ${children.length ? `<button type="button" class="btn btn-soft btn-sm" onclick="closeModal('familyNodeModal'); familyTreeFocusNode('${node.id}',true,false)">⊞ ${escapeHtml(t('ftExpandBranchBtn'))}</button>` : ''}
     <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('familyNodeModal'); familyTreeFocusNode('${node.id}',true,true)">✦ ${escapeHtml(t('ftTraceRootBtn'))}</button>
     <button type="button" class="btn btn-outline btn-sm" onclick="shareFamilyNode('${node.id}')">${escapeHtml(t('shareBtn'))}</button>
     <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('familyNodeModal')">${escapeHtml(t('closeBtn'))}</button>
