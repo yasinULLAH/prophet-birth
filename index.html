@@ -1797,6 +1797,7 @@ a {
           <div class="card-subtitle" id="birthDateSubtitle">12 ربیع الاول (عام الفیل) · 20 اپریل 570ء</div>
         </div>
         <div class="card-actions">
+          <button class="btn btn-soft btn-sm" onclick="openScholarlyOpinions('birth')" data-i18n="scholarlyOpinionsBtn">اقوالِ علماء</button>
           <button class="btn-icon-sm" onclick="shareText(getBirthShareText(), t('birthTitle'))" aria-label="Share">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
           </button>
@@ -1810,7 +1811,7 @@ a {
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title" data-i18n="nextMawlidTitle">اگلی عید میلاد النبی ﷺ (12 ربیع الاول)</h2>
+            <h2 class="card-title" id="nextMawlidTitleHeading" data-i18n="nextMawlidTitle">اگلی عید میلاد النبی ﷺ (12 ربیع الاول)</h2>
             <div class="card-subtitle" id="nextMawlidTargetDate"></div>
           </div>
           <div class="card-actions">
@@ -1830,6 +1831,7 @@ a {
           </div>
           <div class="card-actions">
             <span class="pill-tag muted" data-i18n="lifespanBadge">63 قمری سال</span>
+            <button class="btn btn-outline btn-sm" onclick="openScholarlyOpinions('death')" data-i18n="scholarlyOpinionsBtn">اقوالِ علماء</button>
             <button class="btn btn-soft btn-sm" id="toggleDeathAnnivBtn" onclick="toggleDeathAnniv()" data-i18n="nextAnnivToggle">اگلی تاریخ</button>
           </div>
         </div>
@@ -1928,6 +1930,7 @@ a {
             <div class="card-subtitle" id="homeHadithSource"></div>
           </div>
           <div class="card-actions">
+            <button class="btn-icon-sm" onclick="speakHomeHadith()" aria-label="Play audio">🔊</button>
             <button class="btn-icon-sm" id="homeHadithBookmarkBtn" onclick="toggleHomeHadithBookmark()" aria-label="Bookmark">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
             </button>
@@ -1979,6 +1982,16 @@ a {
     </div>
 
     <div class="subpanel" id="seerah-sources">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" data-i18n="sourcesOpinionsHeading">ولادت، وصال اور اہم واقعات پر اقوالِ علماء</h2>
+            <div class="card-subtitle" data-i18n="scholarlyOpinionsNote">ایپ ڈیفالٹ طور پر جمہور اور مشہور ترین قول (12 ربیع الاول) دکھاتی ہے؛ آپ کسی بھی مستند روایت کا انتخاب کر سکتے ہیں۔</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openScholarlyOpinions('birth')" data-i18n="viewAllOpinionsBtn">تمام روایات و انتخاب</button>
+        </div>
+        <div class="info-list" id="sourcesScholarlyOpinions"></div>
+      </div>
       <div class="card">
         <h2 class="card-title" style="margin-bottom:12px" data-i18n="sourcesHeading">مستند اسلامی ماخذ اور کتابیات</h2>
         <div class="info-list" id="sourcesList"></div>
@@ -2311,6 +2324,7 @@ a {
               <div class="card-subtitle" data-i18n="tasbihSub">دائرے پر کلک کریں یا Spacebar دبائیں</div>
             </div>
             <div class="card-actions">
+              <button class="btn-icon-sm" onclick="speakActiveTasbih()" aria-label="Pronounce">🔊</button>
               <button class="btn-icon-sm" id="tasbihFatimahBtn" onclick="toggleFatimahMode()" aria-label="Tasbih Fatimah" title="Tasbih-e-Fatimah (33-33-34)">33×</button>
               <button class="btn-icon-sm" id="tasbihSoundBtn" onclick="toggleTasbihSound()" aria-label="Sound">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -2605,6 +2619,16 @@ a {
       <form id="customDatesForm" onsubmit="saveCustomDates(event)">
         <div class="grid-2" style="gap:10px">
           <div class="form-group">
+            <label class="form-label" for="birthOpinionSelect" data-i18n="birthOpinionLabel">ولادتِ نبوی ﷺ — قولِ علماء</label>
+            <select class="select" id="birthOpinionSelect" onchange="onSettingsOpinionChange('birth')"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="deathOpinionSelect" data-i18n="deathOpinionLabel">وصالِ مبارک ﷺ — قولِ علماء</label>
+            <select class="select" id="deathOpinionSelect" onchange="onSettingsOpinionChange('death')"></select>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:10px">
+          <div class="form-group">
             <label class="form-label" for="birthDateInput" data-i18n="birthDateLabel">تاریخِ ولادت (عیسوی)</label>
             <input type="date" class="input" id="birthDateInput"/>
           </div>
@@ -2616,6 +2640,7 @@ a {
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="submit" class="btn btn-primary btn-sm" data-i18n="saveDatesBtn">تاریخیں محفوظ کریں</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="resetDefaultDates()" data-i18n="resetDatesBtn">ڈیفالٹ تاریخیں</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="closeModal('settingsModal'); openScholarlyOpinions('birth')" data-i18n="viewAllOpinionsBtn">تمام روایات و انتخاب</button>
         </div>
       </form>
 
@@ -2630,6 +2655,24 @@ a {
           <button type="button" class="btn btn-danger-soft btn-sm" onclick="confirmResetAllData()" data-i18n="resetAllBtn">تمام ڈیٹا صاف کریں</button>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="scholarlyOpinionsModal" onclick="backdropClose(event,'scholarlyOpinionsModal')">
+  <div class="modal-sheet" style="max-width:740px" role="dialog" aria-modal="true" aria-labelledby="scholarlyOpinionsTitle">
+    <div class="modal-head">
+      <h2 class="modal-title" id="scholarlyOpinionsTitle" data-i18n="scholarlyOpinionsTitle">اقوالِ علماء اور تاریخی روایات</h2>
+      <button class="icon-btn" onclick="closeModal('scholarlyOpinionsModal')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="quote-note" style="margin-bottom:12px" data-i18n="scholarlyOpinionsNote">ایپ ڈیفالٹ طور پر جمہور اور مشہور ترین قول (12 ربیع الاول) دکھاتی ہے؛ آپ کسی بھی مستند روایت کا انتخاب کر سکتے ہیں۔</div>
+      <div class="filter-pills" id="scholarlyOpinionTabs" style="margin-bottom:12px"></div>
+      <div id="scholarlyOpinionsBody"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline btn-sm" onclick="resetDefaultDates(); renderScholarlyOpinionsModal()" data-i18n="resetFamousDefaultBtn">مشہور ترین ڈیفالٹ بحال کریں</button>
+      <button class="btn btn-primary btn-sm" onclick="closeModal('scholarlyOpinionsModal')" data-i18n="closeBtn">بند کریں</button>
     </div>
   </div>
 </div>
@@ -3108,7 +3151,26 @@ const I18N = {
     catRepentance: 'توبہ و دعا',
     showingCount: 'دکھائے جا رہے ہیں',
     eventsCountLbl: 'واقعات',
-    hadithsCountLbl: 'احادیث'
+    hadithsCountLbl: 'احادیث',
+    scholarlyOpinionsBtn: 'اقوالِ علماء',
+    scholarlyOpinionsTitle: 'اقوالِ علماء اور تاریخی روایات',
+    scholarlyOpinionsNote: 'ایپ ڈیفالٹ طور پر جمہور اور مشہور ترین قول (12 ربیع الاول) دکھاتی ہے؛ آپ کسی بھی مستند روایت کا انتخاب کر سکتے ہیں۔',
+    opinionTabBirth: 'ولادتِ باسعادت ﷺ',
+    opinionTabDeath: 'وصالِ مبارک ﷺ',
+    opinionTabMilestones: 'عمر و اہم تاریخیں',
+    birthOpinionLabel: 'ولادتِ نبوی ﷺ — قولِ علماء',
+    deathOpinionLabel: 'وصالِ مبارک ﷺ — قولِ علماء',
+    customDateOption: 'ذاتی / حسبِ منشا تاریخ',
+    useOpinionBtn: 'اس روایت پر ٹائمر چلائیں',
+    activeOpinionLbl: 'منتخب شدہ ✓',
+    resetFamousDefaultBtn: 'مشہور ترین ڈیفالٹ بحال کریں',
+    scholarsLbl: 'علماء و ماخذ',
+    consensusLbl: 'متفقہ حقیقت',
+    opinionAppliedToast: 'منتخب قولِ علماء کے مطابق ٹائمر اپ ڈیٹ ہو گیا',
+    sourcesOpinionsHeading: 'ولادت، وصال اور اہم واقعات پر اقوالِ علماء',
+    viewAllOpinionsBtn: 'تمام روایات و انتخاب',
+    nextMawlidPrefix: 'اگلی سالگرہ ولادتِ نبوی ﷺ',
+    ttsFallbackToast: 'براؤزر میں عربی آواز موجود نہ ہونے کی وجہ سے تلفظ (فونیٹک) سنایا جا رہا ہے'
   },
   en: {
     brandTitle: 'Prophet Muhammad ﷺ Hub',
@@ -3415,7 +3477,26 @@ const I18N = {
     catRepentance: 'Repentance & Dua',
     showingCount: 'Showing',
     eventsCountLbl: 'events',
-    hadithsCountLbl: 'Hadiths'
+    hadithsCountLbl: 'Hadiths',
+    scholarlyOpinionsBtn: 'Scholarly Views',
+    scholarlyOpinionsTitle: 'Scholarly Opinions & Historical Narrations',
+    scholarlyOpinionsNote: 'Defaults to the most famous majority (Jumhur) opinion (12 Rabi\' al-Awwal). You may explore every classical narration and switch live timers to any view.',
+    opinionTabBirth: 'Blessed Birth ﷺ',
+    opinionTabDeath: 'Blessed Passing ﷺ',
+    opinionTabMilestones: 'Age & Key Milestones',
+    birthOpinionLabel: 'Prophet\'s ﷺ Birth — Scholarly View',
+    deathOpinionLabel: 'Prophet\'s ﷺ Passing — Scholarly View',
+    customDateOption: 'Custom Manual Date',
+    useOpinionBtn: 'Use for Live Timer',
+    activeOpinionLbl: 'Active ✓',
+    resetFamousDefaultBtn: 'Reset to Most Famous Default',
+    scholarsLbl: 'Scholars & Sources',
+    consensusLbl: 'Agreed Consensus',
+    opinionAppliedToast: 'Live timers updated to selected scholarly narration',
+    sourcesOpinionsHeading: 'Scholarly Narrations on Birth, Passing & Key Dates',
+    viewAllOpinionsBtn: 'All Narrations & Switch',
+    nextMawlidPrefix: 'Next Birth Anniversary ﷺ',
+    ttsFallbackToast: 'No Arabic system voice installed — speaking phonetic pronunciation fallback'
   },
   ar: {
     brandTitle: 'مركز النبي محمد ﷺ الإسلامي',
@@ -3722,7 +3803,26 @@ const I18N = {
     catRepentance: 'التوبة والدعاء',
     showingCount: 'عرض',
     eventsCountLbl: 'حدثاً',
-    hadithsCountLbl: 'حديثاً'
+    hadithsCountLbl: 'حديثاً',
+    scholarlyOpinionsBtn: 'أقوال العلماء',
+    scholarlyOpinionsTitle: 'أقوال العلماء والروايات التاريخية',
+    scholarlyOpinionsNote: 'يعرض التطبيق افتراضياً قول الجمهور الأشهر (12 ربيع الأول)، ويمكنك الاطلاع على جميع الروايات المعتبرة وتبديل العدادات إليها.',
+    opinionTabBirth: 'المولد النبوي ﷺ',
+    opinionTabDeath: 'الوفاة الشريفة ﷺ',
+    opinionTabMilestones: 'العمر وأهم التواريخ',
+    birthOpinionLabel: 'تاريخ المولد ﷺ — قول العلماء',
+    deathOpinionLabel: 'تاريخ الوفاة ﷺ — قول العلماء',
+    customDateOption: 'تاريخ مخصص يدوياً',
+    useOpinionBtn: 'تفعيل للعداد المباشر',
+    activeOpinionLbl: 'مفعّل ✓',
+    resetFamousDefaultBtn: 'استعادة القول الأشهر الافتراضي',
+    scholarsLbl: 'العلماء والمصادر',
+    consensusLbl: 'المتفق عليه',
+    opinionAppliedToast: 'تم تحديث العدادات وفق الرواية المختارة',
+    sourcesOpinionsHeading: 'أقوال العلماء في المولد والوفاة وأهم الأحداث',
+    viewAllOpinionsBtn: 'جميع الروايات والتبديل',
+    nextMawlidPrefix: 'ذكرى المولد النبوي القادمة ﷺ',
+    ttsFallbackToast: 'لا يوجد صوت عربي مثبت بالنظام — يتم استخدام النطق الصوتي البديل'
   },
   id: {
     brandTitle: 'Pusat Islam Nabi Muhammad ﷺ',
@@ -4029,7 +4129,26 @@ const I18N = {
     catRepentance: 'Tobat & Doa',
     showingCount: 'Menampilkan',
     eventsCountLbl: 'peristiwa',
-    hadithsCountLbl: 'Hadits'
+    hadithsCountLbl: 'Hadits',
+    scholarlyOpinionsBtn: 'Pendapat Ulama',
+    scholarlyOpinionsTitle: 'Pendapat Ulama & Riwayat Sejarah',
+    scholarlyOpinionsNote: 'Secara default menggunakan pendapat jumhur yang paling masyhur (12 Rabiul Awal). Anda dapat menelaah semua riwayat ulama dan mengubah timer ke pendapat mana pun.',
+    opinionTabBirth: 'Kelahiran Nabi ﷺ',
+    opinionTabDeath: 'Wafatnya Nabi ﷺ',
+    opinionTabMilestones: 'Usia & Tanggal Penting',
+    birthOpinionLabel: 'Kelahiran Nabi ﷺ — Pendapat Ulama',
+    deathOpinionLabel: 'Wafatnya Nabi ﷺ — Pendapat Ulama',
+    customDateOption: 'Tanggal Kustom Manual',
+    useOpinionBtn: 'Gunakan untuk Timer',
+    activeOpinionLbl: 'Aktif ✓',
+    resetFamousDefaultBtn: 'Kembali ke Default Masyhur',
+    scholarsLbl: 'Ulama & Sumber',
+    consensusLbl: 'Kesepakatan Ulama',
+    opinionAppliedToast: 'Timer diperbarui sesuai riwayat ulama terpilih',
+    sourcesOpinionsHeading: 'Pendapat Ulama tentang Kelahiran, Wafat & Tanggal Penting',
+    viewAllOpinionsBtn: 'Semua Riwayat & Pilih',
+    nextMawlidPrefix: 'Peringatan Kelahiran Nabi ﷺ Berikutnya',
+    ttsFallbackToast: 'Suara Arab sistem tidak tersedia — memutar pelafalan fonetik'
   }
 };
 
@@ -6471,9 +6590,314 @@ const SOURCES_LIST = [
   { title:'سنن اربعہ (ابو داؤد، ترمذی، نسائی، ابن ماجہ)', desc:{ ur:'صحاحِ ستہ کی بقیہ چار کتب جن سے احادیث اور مسنون دعائیں ماخوذ ہیں۔', en:'The Sunan collections completing Kutub al-Sittah for Hadith and Masnoon Duas.', ar:'كتب السنن الأربعة المكملة للكتب الستة في الحديث والأدعية.', id:'Empat kitab Sunan pelengkap Kutubus Sittah untuk Hadits dan doa harian.' } },
   { title:'حصن المسلم (Hisn al-Muslim)', desc:{ ur:'سعید بن علی القحطانیؒ — روزمرہ مسنون دعاؤں اور اذکار کا مستند مجموعہ۔', en:'Sa\'id ibn Ali ibn Wahf al-Qahtani — Authentic daily supplications and remembrances.', ar:'لسعيد بن علي القحطاني — مجموعة موثقة من أذكار اليوم والليلة.', id:'Sa\'id bin Ali Al-Qahthani — Kumpulan doa dan dzikir harian otentik.' } }
 ];
+const SCHOLARLY_OPINIONS = {
+  birthConsensus: {
+    ur: 'تمام محدثین و مؤرخین کا اتفاق ہے کہ نبی اکرم ﷺ کی ولادت عام الفیل میں پیر کے روز صبح صادق کے وقت مکہ مکرمہ میں ہوئی (صحیح مسلم 1162)؛ اختلاف صرف تاریخ کی تعیین میں ہے اور 12 ربیع الاول جمہور و مشہور ترین قول ہے۔',
+    en: 'All scholars agree Prophet Muhammad ﷺ was born on a Monday in the Year of the Elephant in Makkah (Sahih Muslim 1162); scholarly differences concern the exact day of the month, with 12 Rabi\' al-Awwal being the most famous majority (Jumhur) view.',
+    ar: 'أجمع العلماء على أن النبي ﷺ وُلد يوم الإثنين عام الفيل بمكة المكرمة (صحيح مسلم 1162)، وإنما الخلاف في تحديد اليوم، والمشهور عند الجمهور هو الثاني عشر من ربيع الأول.',
+    id: 'Seluruh ulama sepakat Nabi Muhammad ﷺ lahir pada hari Senin Tahun Gajah di Makkah (Shahih Muslim 1162); perbedaan hanya pada tanggalnya, dan 12 Rabiul Awal adalah pendapat jumhur yang paling masyhur.'
+  },
+  deathConsensus: {
+    ur: 'تمام علماء کا اتفاق ہے کہ نبی اکرم ﷺ کا وصال 11 ہجری میں پیر کے دن چاشت کے وقت حضرت عائشہؓ کے حجرے میں ہوا (صحیح بخاری 1387 و 4463)؛ مشہور ترین جمہور قول 12 ربیع الاول 11 ہجری (8 جون 632ء) ہے۔',
+    en: 'All scholars agree Prophet Muhammad ﷺ passed away on a Monday forenoon in 11 AH in the chamber of Aishah (RA) (Sahih Bukhari 1387 & 4463); the most famous majority (Jumhur) view is 12 Rabi\' al-Awwal, 11 AH (June 8, 632 CE).',
+    ar: 'أجمع العلماء على أن وفاته ﷺ كانت يوم الإثنين ضحىً سنة 11 هـ في حجرة عائشة رضي الله عنها (صحيح البخاري 1387 و4463)، والمشهور عند الجمهور هو 12 ربيع الأول 11 هـ (8 يونيو 632م).',
+    id: 'Seluruh ulama sepakat Nabi ﷺ wafat pada hari Senin waktu Dhuha tahun 11 H di kamar Aisyah RA (Shahih Bukhari 1387 & 4463); pendapat jumhur yang paling masyhur adalah 12 Rabiul Awal 11 H (8 Juni 632 M).'
+  },
+  birth: [
+    {
+      id: 'birth_12_rabi',
+      isDefault: true,
+      hijriMonth: 3,
+      hijriDay: 12,
+      iso: DEFAULT_BIRTH_ISO,
+      badge: { ur: 'جمہور و مشہور ترین (ڈیفالٹ)', en: 'Most Famous · Jumhur (Default)', ar: 'المشهور عند الجمهور (افتراضي)', id: 'Jumhur · Paling Masyhur (Default)' },
+      hijriLabel: { ur: '12 ربیع الاول (عام الفیل)', en: '12 Rabi\' al-Awwal (Year of the Elephant)', ar: '12 ربيع الأول (عام الفيل)', id: '12 Rabiul Awal (Tahun Gajah)' },
+      gregLabel: { ur: '20 اپریل 570ء', en: 'April 20, 570 CE', ar: '20 أبريل 570م', id: '20 April 570 M' },
+      scholars: {
+        ur: 'ابن اسحاق، ابن ہشام، ابن کثیر (البدایہ والنہایہ)، امام بیہقی، ابن الجوزی، قاضی عیاض، امام سیوطی، علامہ قسطلانی',
+        en: 'Ibn Ishaq, Ibn Hisham, Ibn Kathir (Al-Bidayah), Al-Bayhaqi, Ibn al-Jawzi, Qadi Iyad, Al-Suyuti, Al-Qastallani',
+        ar: 'ابن إسحاق، ابن هشام، ابن كثير (البداية والنهاية)، البيهقي، ابن الجوزي، القاضي عياض، السيوطي، القسطلاني',
+        id: 'Ibnu Ishaq, Ibnu Hisyam, Ibnu Katsir, Al-Baihaqi, Ibnul Jauzi, Qadhi Iyadh, As-Suyuthi, Al-Qasthalani'
+      },
+      summary: {
+        ur: 'عالمِ اسلام میں سب سے زیادہ مشہور اور جمہور مؤرخین کا متفقہ طور پر نقل کردہ قول۔ ابن کثیرؒ فرماتے ہیں: جمہور کے نزدیک یہی مشہور تاریخ ہے۔',
+        en: 'The most widely accepted and famous historical date across the Muslim world; Ibn Kathir explicitly notes this is the renowned view of the majority (Jumhur).',
+        ar: 'أشهر الأقوال وأكثرها انتشاراً في العالم الإسلامي، وقد نص ابن كثير على أنه المشهور عند الجمهور.',
+        id: 'Pendapat paling masyhur dan luas diterima di dunia Islam; Ibnu Katsir menegaskan inilah pandangan mayoritas ulama.'
+      }
+    },
+    {
+      id: 'birth_9_rabi',
+      isDefault: false,
+      hijriMonth: 3,
+      hijriDay: 9,
+      iso: '0571-04-22T00:00:00.000Z',
+      badge: { ur: 'فلکیاتی و تحقیقی قول', en: 'Astronomical Verification', ar: 'التحقيق الفلكي المعاصر', id: 'Verifikasi Astronomis' },
+      hijriLabel: { ur: '9 ربیع الاول (عام الفیل)', en: '9 Rabi\' al-Awwal (Year of the Elephant)', ar: '9 ربيع الأول (عام الفيل)', id: '9 Rabiul Awal (Tahun Gajah)' },
+      gregLabel: { ur: '20/22 اپریل 571ء (پیر)', en: 'April 20/22, 571 CE (Monday)', ar: '20/22 أبريل 571م (الإثنين)', id: '20/22 April 571 M (Senin)' },
+      scholars: {
+        ur: 'محمود پاشا الفلکی، مولانا صفی الرحمٰن مبارکپوری (الرحیق المختوم)، علامہ شبلی نعمانی، سید سلیمان ندوی، قاضی سلیمان منصورپوری، شیخ محمد الخضری',
+        en: 'Mahmoud Pasha al-Falaki, Safi-ur-Rahman al-Mubarakpuri (Ar-Raheeq al-Makhtum), Shibli Nomani, Sulaiman Nadvi, Qazi Sulaiman Mansurpuri, Muhammad al-Khudari',
+        ar: 'محمود باشا الفلكي، صفي الرحمن المباركفوري (الرحيق المختوم)، شبلي النعماني، سليمان الندوي، محمد الخضري بك',
+        id: 'Mahmud Basya al-Falaki, Syaikh Al-Mubarakfuri (Ar-Rahiq al-Makhtum), Syibli Nu\'mani, Sulaiman Nadwi'
+      },
+      summary: {
+        ur: 'جدید فلکیاتی حساب سے ثابت کیا گیا کہ عام الفیل (571ء) کے ربیع الاول میں پیر کا دن 9 ربیع الاول (20 اپریل جولین / 22 اپریل گریگورین 571ء) کو آتا تھا۔',
+        en: 'Modern astronomical calculations demonstrated that Monday in Rabi\' al-Awwal of 571 CE corresponded precisely to 9 Rabi\' al-Awwal (April 20 Julian / April 22 proleptic Gregorian 571 CE).',
+        ar: 'أثبتت الحسابات الفلكية أن يوم الإثنين في ربيع الأول سنة 571م وافق التاسع من ربيع الأول (20 أبريل يولياني / 22 أبريل غريغوري).',
+        id: 'Perhitungan astronomi modern membuktikan bahwa hari Senin di bulan Rabiul Awal 571 M bertepatan dengan 9 Rabiul Awal (20/22 April 571 M).'
+      }
+    },
+    {
+      id: 'birth_8_rabi',
+      isDefault: false,
+      hijriMonth: 3,
+      hijriDay: 8,
+      iso: '0571-04-20T00:00:00.000Z',
+      badge: { ur: 'قدیم محدثین کا قول', en: 'Classical Muhaddithun View', ar: 'قول جمع من الحفاظ', id: 'Pendapat Ulama Klasik' },
+      hijriLabel: { ur: '8 ربیع الاول (عام الفیل)', en: '8 Rabi\' al-Awwal (Year of the Elephant)', ar: '8 ربيع الأول (عام الفيل)', id: '8 Rabiul Awal (Tahun Gajah)' },
+      gregLabel: { ur: '20 اپریل 571ء', en: 'April 20, 571 CE', ar: '20 أبريل 571م', id: '20 April 571 M' },
+      scholars: {
+        ur: 'امام ابن عبدالبر (الاستیعاب)، امام ابن حزم، حمیدی، علامہ قرطبی، امام مالکؒ کی سند سے محمد بن جبیر بن مطعمؓ',
+        en: 'Ibn Abd al-Barr (Al-Isti\'ab), Ibn Hazm, Al-Humaydi, Al-Qurtubi, and Malik ibn Anas\'s narration from Muhammad ibn Jubayr ibn Mut\'im (RA)',
+        ar: 'ابن عبد البر (الاستيعاب)، ابن حزم، الحميدي، القرطبي، ورواية الإمام مالك عن محمد بن جبير بن مطعم رضي الله عنه',
+        id: 'Ibnu Abdil Barr, Ibnu Hazm, Al-Humaidi, Al-Qurthubi, dan riwayat Imam Malik dari Muhammad bin Jubair RA'
+      },
+      summary: {
+        ur: 'حافظ ابن عبدالبرؒ اور ابن حزمؒ نے حضرت ابن عباسؓ اور محمد بن جبیرؓ کی روایت کی بنیاد پر 8 ربیع الاول کو راجح قرار دیا اور بہت سے ماہرینِ تاریخ نے اسے نقل کیا۔',
+        en: 'Ibn Abd al-Barr and Ibn Hazm favored 8 Rabi\' al-Awwal based on narrations from Ibn Abbas (RA) and Muhammad ibn Jubayr ibn Mut\'im (RA), noting many early historians aligned with it.',
+        ar: 'رجحه ابن عبد البر وابن حزم استناداً لرواية ابن عباس ومحمد بن جبير بن مطعم، وقالوا إن أهل التاريخ صححوه.',
+        id: 'Dikuatkan oleh Ibnu Abdil Barr dan Ibnu Hazm berdasarkan riwayat Ibnu Abbas RA dan Muhammad bin Jubair RA.'
+      }
+    },
+    {
+      id: 'birth_10_rabi',
+      isDefault: false,
+      hijriMonth: 3,
+      hijriDay: 10,
+      iso: '0570-04-18T00:00:00.000Z',
+      badge: { ur: 'قدیم سیرت روایت', en: 'Early Seerah Narration', ar: 'رواية تاريخية قديمة', id: 'Riwayat Sirah Awal' },
+      hijriLabel: { ur: '10 ربیع الاول (عام الفیل)', en: '10 Rabi\' al-Awwal (Year of the Elephant)', ar: '10 ربيع الأول (عام الفيل)', id: '10 Rabiul Awal (Tahun Gajah)' },
+      gregLabel: { ur: '18 اپریل 570ء', en: 'April 18, 570 CE', ar: '18 أبريل 570م', id: '18 April 570 M' },
+      scholars: {
+        ur: 'امام محمد الباقرؒ (ایک روایت میں)، ابن سعد (الطبقات الکبریٰ)، ابن عساکر، الواقدی',
+        en: 'Abu Ja\'far al-Baqir (in one narration), Ibn Sa\'d (Al-Tabaqat al-Kubra), Ibn Asakir, Al-Waqidi',
+        ar: 'أبو جعفر الباقر (في رواية)، ابن سعد (الطبقات الكبرى)، ابن عساكر، الواقدي',
+        id: 'Abu Ja\'far al-Baqir (satu riwayat), Ibnu Sa\'d (Thabaqat), Ibnu Asakir, Al-Waqidi'
+      },
+      summary: {
+        ur: 'ابن سعدؒ نے الطبقات الکبریٰ میں ایک معروف روایت کے طور پر دس ربیع الاول کا تذکرہ کیا ہے، جسے ابن عساکرؒ نے بھی سند کے ساتھ نقل کیا۔',
+        en: 'Recorded by Ibn Sa\'d in Al-Tabaqat al-Kubra and Ibn Asakir with chains going back to early Madinan scholars.',
+        ar: 'ذكره ابن سعد في الطبقات الكبرى ونقله ابن عساكر بإسناده عن بعض علماء المدينة الأوائل.',
+        id: 'Diriwayatkan oleh Ibnu Sa\'d dalam Thabaqat al-Kubra dan Ibnu Asakir dari sebagian ulama Madinah terdahulu.'
+      }
+    },
+    {
+      id: 'birth_2_rabi',
+      isDefault: false,
+      hijriMonth: 3,
+      hijriDay: 2,
+      iso: '0570-04-10T00:00:00.000Z',
+      badge: { ur: 'قدیم تاریخی قول', en: 'Early Historical Report', ar: 'رواية أبي معشر', id: 'Riwayat Sejarah Awal' },
+      hijriLabel: { ur: '2 ربیع الاول (عام الفیل)', en: '2 Rabi\' al-Awwal (Year of the Elephant)', ar: '2 ربيع الأول (عام الفيل)', id: '2 Rabiul Awal (Tahun Gajah)' },
+      gregLabel: { ur: '10 اپریل 570ء', en: 'April 10, 570 CE', ar: '10 أبريل 570م', id: '10 April 570 M' },
+      scholars: {
+        ur: 'ابو معشر نجیح السندیؒ، ابن عبدالبر اور ابن کثیر نے بطور قول نقل کیا',
+        en: 'Abu Ma\'shar Najih al-Sindi, cited by Ibn Abd al-Barr and Ibn Kathir',
+        ar: 'أبو معشر نجيح السندي، ونقله ابن عبد البر وابن كثير في أقوال المولد',
+        id: 'Abu Ma\'syar as-Sindi, dikutip oleh Ibnu Abdil Barr dan Ibnu Katsir'
+      },
+      summary: {
+        ur: 'مغازی کے قدیم عالم ابو معشر السندیؒ نے 2 ربیع الاول بیان فرمایا، جسے بعد کے محدثین نے اقوال کے جامع تذکرے میں شامل کیا۔',
+        en: 'Early Maghazi historian Abu Ma\'shar al-Sindi reported 2 Rabi\' al-Awwal; documented in classical compendiums alongside the majority view.',
+        ar: 'قال به عالم المغازي أبو معشر السندي، وذكره المؤرخون ضمن الأقوال المنقولة في يوم المولد.',
+        id: 'Diriwayatkan oleh sejarawan Maghazi awal Abu Ma\'syar as-Sindi dan dicatat dalam kitab-kitab sirah klasik.'
+      }
+    },
+    {
+      id: 'birth_17_rabi',
+      isDefault: false,
+      hijriMonth: 3,
+      hijriDay: 17,
+      iso: '0570-04-25T00:00:00.000Z',
+      badge: { ur: 'فقہ جعفری کا مشہور قول', en: 'Prominent Ja\'fari Tradition', ar: 'المشهور في التراث الجعفري', id: 'Tradisi Ja\'fari Masyhur' },
+      hijriLabel: { ur: '17 ربیع الاول (عام الفیل)', en: '17 Rabi\' al-Awwal (Year of the Elephant)', ar: '17 ربيع الأول (عام الفيل)', id: '17 Rabiul Awal (Tahun Gajah)' },
+      gregLabel: { ur: '25 اپریل 570ء', en: 'April 25, 570 CE', ar: '25 أبريل 570م', id: '25 April 570 M' },
+      scholars: {
+        ur: 'الکلینی، شیخ المفید، الطبرسی، علامہ مجلسی (12 اور 17 ربیع الاول کے درمیان ہفتہ وحدت منایا جاتا ہے)',
+        en: 'Al-Kulayni, Shaykh al-Mufid, Al-Tabarsi, Al-Majlisi (the span from 12 to 17 Rabi\' al-Awwal is widely honored as Islamic Unity Week)',
+        ar: 'الكليني، الشيخ المفيد، الطبرسي، العلامة المجلسي (ويُحتفى بالمدة بين 12 و17 ربيع الأول كأسبوع للوحدة الإسلامية)',
+        id: 'Al-Kulaini, Syaikh al-Mufid, Al-Thabarsi (rentang 12–17 Rabiul Awal dikenal sebagai Pekan Persatuan Islam)'
+      },
+      summary: {
+        ur: 'جعفری و اثنا عشری مصادر میں 17 ربیع الاول کو مشہور تاریخِ ولادت قرار دیا جاتا ہے (جبکہ شیخ کلینی نے 12 ربیع الاول کی روایت بھی ذکر کی ہے)۔',
+        en: 'The prominent date in Ja\'fari/Twelver sources (note that Al-Kulayni also records 12 Rabi\' al-Awwal in Al-Kafi).',
+        ar: 'هو القول المشهور في المصادر الجعفرية (وقد ذكر الكليني أيضاً رواية 12 ربيع الأول).',
+        id: 'Pendapat masyhur dalam tradisi Ja\'fari (Al-Kulaini juga mencatat riwayat 12 Rabiul Awal).'
+      }
+    },
+    {
+      id: 'birth_12_ramadan',
+      isDefault: false,
+      hijriMonth: 9,
+      hijriDay: 12,
+      iso: '0570-08-29T00:00:00.000Z',
+      badge: { ur: 'شاذ / نادر روایت', en: 'Rare Minority Narration', ar: 'رواية نادرة مرجوحة', id: 'Riwayat Minoritas Langka' },
+      hijriLabel: { ur: '12 رمضان (عام الفیل)', en: '12 Ramadan (Year of the Elephant)', ar: '12 رمضان (عام الفيل)', id: '12 Ramadhan (Tahun Gajah)' },
+      gregLabel: { ur: '29 اگست 570ء (تخمینی)', en: 'August 29, 570 CE (approx.)', ar: '29 أغسطس 570م (تقريباً)', id: '29 Agustus 570 M (perkiraan)' },
+      scholars: {
+        ur: 'الزبیر بن بکارؒ (نقل کردہ ابن عبدالبر و ابن کثیر — جمہور نے اسے ربیع الاول کی روایات کے مقابلے میں مرجوح قرار دیا)',
+        en: 'Az-Zubayr ibn Bakkar (cited by Ibn Abd al-Barr & Ibn Kathir as a rare view considered weaker than the Rabi\' al-Awwal consensus)',
+        ar: 'الزبير بن بكار (نقله ابن عبد البر وابن كثير وضعّفه الجمهور مقارنة بإجماع روايات ربيع الأول)',
+        id: 'Az-Zubair bin Bakkar (dikutip Ibnu Abdil Barr & Ibnu Katsir sebagai riwayat lemah dibanding Rabiul Awal)'
+      },
+      summary: {
+        ur: 'ایک نادر قول میں ولادت کو رمضان المبارک میں بیان کیا گیا اس قیاس پر کہ نبوت رمضان میں 40 سال کی عمر میں ملی؛ تاہم جمہور علماء ربیع الاول پر متفق ہیں۔',
+        en: 'A rare opinion inferring Ramadan from the Prophet ﷺ turning 40 when revelation began in Ramadan; classical scholars overwhelmingly uphold Rabi\' al-Awwal.',
+        ar: 'قول شاذ استنتج شهر رمضان قياساً على نزول الوحي في رمضان على رأس الأربعين، لكن الجمهور على شهر ربيع الأول.',
+        id: 'Riwayat langka yang menyimpulkan bulan Ramadhan karena wahyu turun di Ramadhan saat usia 40 tahun; namun jumhur sepakat Rabiul Awal.'
+      }
+    }
+  ],
+  death: [
+    {
+      id: 'death_12_rabi',
+      isDefault: true,
+      hijriMonth: 3,
+      hijriDay: 12,
+      iso: DEFAULT_DEATH_ISO,
+      badge: { ur: 'جمہور و مشہور ترین (ڈیفالٹ)', en: 'Most Famous · Jumhur (Default)', ar: 'المشهور عند الجمهور (افتراضي)', id: 'Jumhur · Paling Masyhur (Default)' },
+      hijriLabel: { ur: '12 ربیع الاول 11 ہجری', en: '12 Rabi\' al-Awwal, 11 AH', ar: '12 ربيع الأول 11 هـ', id: '12 Rabiul Awal 11 H' },
+      gregLabel: { ur: '8 جون 632ء (پیر)', en: 'June 8, 632 CE (Monday)', ar: '8 يونيو 632م (الإثنين)', id: '8 Juni 632 M (Senin)' },
+      scholars: {
+        ur: 'ابن اسحاق، ابن ہشام، ابن سعد، امام نووی، ابن کثیر، الواقدی، مولانا صفی الرحمٰن مبارکپوری (الرحیق المختوم)',
+        en: 'Ibn Ishaq, Ibn Hisham, Ibn Sa\'d, Imam al-Nawawi, Ibn Kathir, Al-Waqidi, Al-Mubarakpuri (Ar-Raheeq al-Makhtum)',
+        ar: 'ابن إسحاق، ابن هشام، ابن سعد، الإمام النووي، ابن كثير، الواقدي، المباركفوري',
+        id: 'Ibnu Ishaq, Ibnu Hisyam, Ibnu Sa\'d, Imam Nawawi, Ibnu Katsir, Al-Mubarakfuri'
+      },
+      summary: {
+        ur: 'جمہور علماء اور کتبِ سیرت کا سب سے مشہور اور رائج قول: پیر 12 ربیع الاول 11 ہجری بمطابق 8 جون 632ء، بعمر 63 قمری سال۔',
+        en: 'The overwhelmingly famous and standard view in classical Seerah literature: Monday, 12 Rabi\' al-Awwal 11 AH (June 8, 632 CE), at age 63 lunar years.',
+        ar: 'أشهر الأقوال وأكثرها اعتماداً في كتب السيرة والتاريخ: يوم الإثنين 12 ربيع الأول سنة 11 هـ الموافق 8 يونيو 632م عن 63 عاماً.',
+        id: 'Pendapat paling masyhur dan standar dalam kitab-kitab Sirah: Senin, 12 Rabiul Awal 11 H (8 Juni 632 M) pada usia 63 tahun Hijriah.'
+      }
+    },
+    {
+      id: 'death_2_rabi',
+      isDefault: false,
+      hijriMonth: 3,
+      hijriDay: 2,
+      iso: '0632-05-29T00:00:00.000Z',
+      badge: { ur: 'محققینِ حدیث کا قول', en: 'Hadith Calendar Reconciliation', ar: 'قول السهيلي وابن حجر', id: 'Rekonsiliasi Kalender Hadits' },
+      hijriLabel: { ur: '2 ربیع الاول 11 ہجری', en: '2 Rabi\' al-Awwal, 11 AH', ar: '2 ربيع الأول 11 هـ', id: '2 Rabiul Awal 11 H' },
+      gregLabel: { ur: '29 مئی 632ء', en: 'May 29, 632 CE', ar: '29 مايو 632م', id: '29 Mei 632 M' },
+      scholars: {
+        ur: 'امام سہیلی (الروض الانف)، حافظ ابن حجر عسقلانی (فتح الباری میں تفصیلی بحث)، سلیمان التیمی، الواقدی (دوسری روایت)',
+        en: 'Imam al-Suhayli (Ar-Rawd al-Unuf), Ibn Hajar al-Asqalani (analyzed in Fath al-Bari), Sulaiman al-Taymi, Al-Waqidi (secondary report)',
+        ar: 'الإمام السهيلي (الروض الأنف)، الحافظ ابن حجر العسقلاني (فتح الباري)، سليمان التيمي',
+        id: 'Imam as-Suhaili (Ar-Raudh al-Unuf), Ibnu Hajar al-Asqalani (Fathul Bari), Sulaiman at-Taimi'
+      },
+      summary: {
+        ur: 'حجۃ الوداع کا وقوفِ عرفہ (9 ذوالحجہ 10ھ) متفقہ طور پر جمعہ کو تھا؛ امام سہیلی و ابن حجرؒ نے ہلالی مہینوں کے حساب سے 2 ربیع الاول (یا 1 ربیع الاول) کو پیر کے مطابق قرار دیا۔',
+        en: 'Because Arafah (9 Dhul-Hijjah 10 AH) was unanimously Friday, Al-Suhayli and Ibn Hajar demonstrated mathematically that Monday in Rabi\' al-Awwal 11 AH aligns cleanly with 2 Rabi\' al-Awwal (or 1st).',
+        ar: 'بما أن يوم عرفة (9 ذي الحجة 10 هـ) كان يوم جمعة بإجماع، بيّن السهيلي وابن حجر أن يوم الإثنين في ربيع الأول يوافق الثاني (أو الأول) حسابياً.',
+        id: 'Karena Wuquf Arafah (9 Dzulhijjah 10 H) pasti jatuh pada hari Jumat, as-Suhaili dan Ibnu Hajar menjelaskan hari Senin di Rabiul Awal cocok dengan tanggal 2 (atau 1).'
+      }
+    },
+    {
+      id: 'death_1_rabi',
+      isDefault: false,
+      hijriMonth: 3,
+      hijriDay: 1,
+      iso: '0632-05-28T00:00:00.000Z',
+      badge: { ur: 'قدیم ترین مغازی روایت', en: 'Earliest Maghazi Report', ar: 'رواية موسى بن عقبة والليث', id: 'Riwayat Maghazi Tertua' },
+      hijriLabel: { ur: '1 ربیع الاول 11 ہجری', en: '1 Rabi\' al-Awwal, 11 AH', ar: '1 ربيع الأول 11 هـ', id: '1 Rabiul Awal 11 H' },
+      gregLabel: { ur: '28 مئی 632ء', en: 'May 28, 632 CE', ar: '28 مايو 632م', id: '28 Mei 632 M' },
+      scholars: {
+        ur: 'موسیٰ بن عقبہؒ (قدیم ترین سیرت نگار)، امام لیث بن سعدؒ، ابن الکلبی، علامہ قسطلانی، حافظ ابن حجر (فتح الباری)',
+        en: 'Musa ibn Uqbah (earliest Seerah compiler), Imam al-Layth ibn Sa\'d, Ibn al-Kalbi, Al-Qastallani, Ibn Hajar (Fath al-Bari)',
+        ar: 'موسى بن عقبة (أقدم مؤلفي المغازي)، الإمام الليث بن سعد، ابن الكلبي، القسطلاني',
+        id: 'Musa bin Uqbah (penulis Sirah tertua), Imam al-Laits bin Sa\'d, Al-Qasthalani'
+      },
+      summary: {
+        ur: 'موسیٰ بن عقبہؒ اور امام لیث بن سعدؒ نے یکم ربیع الاول 11 ہجری نقل کیا، جو 9 ذوالحجہ جمعہ ہونے کی صورت میں مکمل 30/29 دن کے مہینوں سے پیر کے دن سے عین مطابقت رکھتا ہے۔',
+        en: 'Narrated by Musa ibn Uqbah and Al-Layth ibn Sa\'d; aligns mathematically with Monday when Dhul-Hijjah, Muharram, and Safar follow standard lunar lengths after Friday 9 Dhul-Hijjah.',
+        ar: 'رواه موسى بن عقبة والليث بن سعد، ويتوافق تماماً مع يوم الإثنين إذا استُكملت الأشهر بعد وقفة عرفة يوم الجمعة.',
+        id: 'Diriwayatkan oleh Musa bin Uqbah dan Al-Laits bin Sa\'d; selaras secara kalender bulan dengan hari Senin setelah Arafah hari Jumat.'
+      }
+    },
+    {
+      id: 'death_28_safar',
+      isDefault: false,
+      hijriMonth: 2,
+      hijriDay: 28,
+      iso: '0632-05-25T00:00:00.000Z',
+      badge: { ur: 'فقہ جعفری کا مشہور قول', en: 'Prominent Ja\'fari Tradition', ar: 'المشهور في التراث الجعفري', id: 'Tradisi Ja\'fari Masyhur' },
+      hijriLabel: { ur: '28 صفر 11 ہجری', en: '28 Safar, 11 AH', ar: '28 صفر 11 هـ', id: '28 Safar 11 H' },
+      gregLabel: { ur: '25 مئی 632ء', en: 'May 25, 632 CE', ar: '25 مايو 632م', id: '25 Mei 632 M' },
+      scholars: {
+        ur: 'شیخ المفید، الطبرسی، ابن شہر آشوب، علامہ مجلسی',
+        en: 'Shaykh al-Mufid, Al-Tabarsi, Ibn Shahrashub, Al-Majlisi',
+        ar: 'الشيخ المفيد، الطبرسي، ابن شهر آشوب، العلامة المجلسي',
+        id: 'Syaikh al-Mufid, Al-Thabarsi, Al-Majlisi'
+      },
+      summary: {
+        ur: 'اثنا عشری و جعفری روایات میں 28 صفر 11 ہجری کو وصالِ نبوی ﷺ کی تاریخ بیان کیا جاتا ہے، جو 14 دن کی علالت کے اختتام پر پیر کے روز واقع ہوئی۔',
+        en: 'The standard date in Ja\'fari/Twelver historiography, marking Monday 28 Safar 11 AH following the Prophet\'s ﷺ final illness.',
+        ar: 'هو التاريخ المعتمد والمشهور في المصادر الجعفرية لوفاة النبي ﷺ يوم الإثنين الثامن والعشرين من صفر سنة 11 هـ.',
+        id: 'Tanggal masyhur dalam literatur Ja\'fari yang menandai wafatnya Nabi ﷺ pada Senin, 28 Safar 11 H.'
+      }
+    }
+  ],
+  milestones: [
+    {
+      title: { ur: 'عمرِ مبارک (کل حیاتِ طیبہ)', en: 'Blessed Lifespan (Age at Passing)', ar: 'العمر الشريف للنبي ﷺ', id: 'Usia Mulia Nabi Muhammad ﷺ' },
+      defaultView: { ur: '63 قمری سال (متفقہ و مشہور ترین — 40 قبلِ نبوت + 13 مکہ + 10 مدینہ)', en: '63 Lunar Years (Agreed Majority — 40 pre-prophethood + 13 Makkah + 10 Madinah)', ar: '63 سنة قمرية (الأصح والمشهور: 40 قبل البعثة + 13 بمكة + 10 بالمدينة)', id: '63 Tahun Hijriah (Paling Shahih: 40 sebelum kenabian + 13 di Makkah + 10 di Madinah)' },
+      narrations: {
+        ur: '• 63 سال: صحیح بخاری 3547 و صحیح مسلم 2347 (حضرت عائشہؓ، ابن عباسؓ، انسؓ — جمہور کا متفقہ قول)۔\n• 60 سال: صحیح بخاری 3548 (عرب عموماً کسر چھوڑ کر گول عدد بولتے تھے)۔\n• 65 سال: صحیح مسلم 2353 (امام نوویؒ نے تطبیق دی کہ پیدائش اور وصال دونوں سالوں کو مکمل شمار کیا گیا)۔',
+        en: '• 63 years: Sahih Bukhari 3547 & Muslim 2347 (Aishah, Ibn Abbas, Anas RA — unanimous strongest view).\n• 60 years: Sahih Bukhari 3548 (scholars note Arabic custom of rounding off fractional years).\n• 65 years: Sahih Muslim 2353 (Imam al-Nawawi explains it counts both birth and death years inclusively).',
+        ar: '• 63 سنة: صحيح البخاري 3547 ومسلم 2347 (عائشة وابن عباس وأنس رضي الله عنهم — الأصح والأشهر).\n• 60 سنة: صحيح البخاري 3548 (على عادة العرب في حذف الكسور وجبر العدد).\n• 65 سنة: صحيح مسلم 2353 (جمع النووي بأنه عدّ سنة الولادة والوفاة كاملتين).',
+        id: '• 63 tahun: Shahih Bukhari 3547 & Muslim 2347 (pendapat terkuat mayoritas ulama).\n• 60 tahun: Shahih Bukhari 3548 (pembulatan angka dalam kebiasaan bahasa Arab).\n• 65 tahun: Shahih Muslim 2353 (Imam Nawawi menjelaskan penghitungan inklusif tahun lahir & wafat).'
+      }
+    },
+    {
+      title: { ur: 'پہلی وحی کا نزول (غارِ حرا)', en: 'First Revelation at Cave of Hira', ar: 'بدء نزول الوحي في غار حراء', id: 'Turunnya Wahyu Pertama di Gua Hira' },
+      defaultView: { ur: '21 رمضان 13 قبلِ ہجرت (اگست 610ء — پیر کی رات، راجح تحقیقی قول)', en: '21 Ramadan, 13 BH (August 610 CE — Monday night, strongest verified date)', ar: '21 رمضان قبل الهجرة بـ13 عاماً (أغسطس 610م — ليلة الإثنين)', id: '21 Ramadhan 13 SH (Agustus 610 M — malam Senin, pendapat terkuat)' },
+      narrations: {
+        ur: '• 21 رمضان (پیر): الرحیق المختوم و محمود پاشا فلکی (صحیح مسلم کی "پیر کو مبعوث ہوا" اور قرآن کی "لیلۃ القدر" دونوں سے مطابقت)۔\n• 17 رمضان: ابن اسحاق، طبری اور واقدی کی معروف روایت۔\n• 24 یا 27 رمضان: امام احمد و بیہقی کی روایات۔\n• 12 ربیع الاول یا رجب: چند متقدمین کے اقوال (جنہیں جمہور نے قرآنِ کریم کی نص "شہر رمضان" کی وجہ سے مرجوح قرار دیا)۔',
+        en: '• 21 Ramadan (Monday): Al-Mubarakpuri & Al-Falaki — reconciles Sahih Muslim ("sent on Monday") with Quran 97:1 (Laylatul Qadr in the odd nights of the last ten).\n• 17 Ramadan: Classical narration of Ibn Ishaq, Al-Tabari, and Al-Waqidi.\n• 24 or 27 Ramadan: Narrated in Musnad Ahmad and Al-Bayhaqi.\n• 12 Rabi\' al-Awwal / Rajab: Minority reports considered secondary to Quran 2:185 ("Month of Ramadan").',
+        ar: '• 21 رمضان (الإثنين): رجحه المباركفوري والفلقي لجمعه بين حديث مسلم (بُعثت يوم الإثنين) وليلة القدر في العشر الأواخر.\n• 17 رمضان: رواية ابن إسحاق والطبري والواقدي.\n• 24 أو 27 رمضان: ورد في مسند أحمد والبيهقي.\n• ربيع الأول أو رجب: أقوال مرجوحة لصراحة القرآن بنزوله في رمضان.',
+        id: '• 21 Ramadhan (Senin): Pendapat Al-Mubarakfuri yang menyelaraskan hadits hari Senin dan Lailatul Qadar.\n• 17 Ramadhan: Riwayat masyhur Ibnu Ishaq, Ath-Thabari, dan Al-Waqidi.\n• 24 / 27 Ramadhan: Riwayat Imam Ahmad dan Al-Baihaqi.\n• Rabiul Awal / Rajab: Pendapat minoritas.'
+      }
+    },
+    {
+      title: { ur: 'واقعہ اسراء اور معراج', en: 'The Night Journey & Ascension (Al-Isra & Al-Mi\'raj)', ar: 'تاريخ الإسراء والمعراج', id: 'Tanggal Isra dan Mi\'raj' },
+      defaultView: { ur: '27 رجب 10/11 نبوی (مشہور ترین قول — ہجرت سے تقریباً ڈیڑھ سال قبل)', en: '27 Rajab, ~10–11 Nabawi (Most Famous — ~1.5 years before Hijrah)', ar: '27 رجب قبل الهجرة بنحو سنة ونصف (المشهور شعبياً وتاريخياً)', id: '27 Rajab ~10–11 Kenabian (Paling Masyhur — sekitar 1,5 tahun sebelum Hijrah)' },
+      narrations: {
+        ur: '• 27 رجب: عالمِ اسلام میں سب سے مشہور تاریخ (علامہ منصورپوری و دیگر مؤرخین)۔\n• 12 ربیع الاول (ہجرت سے ایک سال قبل): ابن حزم اور امام نوویؒ (ایک قول میں)۔\n• 17 رمضان / 17 شوال / 17 ربیع الاول: ابن سعد، الحربی اور ابن کثیرؒ نے مختلف اقوال نقل کیے اور وضاحت کی کہ صحیح حدیث میں کسی ایک متعین تاریخ کی صراحت نہیں۔',
+        en: '• 27 Rajab: The most famous date across the Muslim world (Mansurpuri & classical historians).\n• 12 Rabi\' al-Awwal (1 year before Hijrah): Cited by Ibn Hazm and Imam al-Nawawi.\n• 17 Ramadan / 17 Shawwal / 17 Rabi\' al-Awwal: Documented by Ibn Sa\'d, Al-Harbi, and Ibn Kathir, noting no single day is explicitly fixed in Sahih Hadith.',
+        ar: '• 27 رجب: أشهر الأقوال المنتشرة بين المسلمين.\n• 12 ربيع الأول (قبل الهجرة بسنة): ذكره ابن حزم والإمام النووي.\n• 17 رمضان أو 17 شوال أو 17 ربيع الأول: ذكرها ابن سعد وابن كثير مع التنبيه لعدم ثبوت يوم قاطع في الصحيح.',
+        id: '• 27 Rajab: Tanggal paling masyhur di dunia Islam.\n• 12 Rabiul Awal (1 tahun sebelum Hijrah): Pendapat Ibnu Hazm dan Imam Nawawi.\n• 17 Ramadhan / 17 Syawal / 17 Rabiul Awal: Dicatat oleh Ibnu Sa\'d dan Ibnu Katsir.'
+      }
+    },
+    {
+      title: { ur: 'ہجرتِ مدینہ اور قباء و مدینہ آمد', en: 'Hijrah: Arrival at Quba & Madinah', ar: 'الهجرة والقدوم إلى قباء والمدينة', id: 'Hijrah: Tiba di Quba & Madinah' },
+      defaultView: { ur: '8 ربیع الاول قباء آمد (پیر) اور 12 ربیع الاول مدینہ منورہ داخلہ (جمعہ، 1 ہجری)', en: '8 Rabi\' al-Awwal at Quba (Monday) & 12 Rabi\' al-Awwal entering Madinah (Friday, 1 AH)', ar: '8 ربيع الأول في قباء (الإثنين) و12 ربيع الأول دخول المدينة (الجمعة 1 هـ)', id: '8 Rabiul Awal di Quba (Senin) & 12 Rabiul Awal masuk Madinah (Jumat, 1 H)' },
+      narrations: {
+        ur: '• 12 ربیع الاول 1 ہجری: ابن اسحاق، ابن ہشام اور طبری کے نزدیک مدینہ آمد کی مشہور ترین تاریخ۔\n• 8 ربیع الاول (پیر، 23 ستمبر 622ء) قباء آمد اور 4 دن قیام کے بعد جمعہ 12 ربیع الاول کو مدینہ داخلہ: ابن کثیر، بیہقی اور الرحیق المختوم نے دونوں روایات میں خوبصورت تطبیق دی۔\n• 2 ربیع الاول: الواقدی کی ایک ثانوی روایت۔',
+        en: '• 12 Rabi\' al-Awwal 1 AH: Most famous Hijrah arrival date in Ibn Ishaq, Ibn Hisham, and Al-Tabari.\n• 8 Rabi\' al-Awwal (Monday, Sept 23, 622 CE) arriving at Quba, staying 4 days, then entering Madinah on Friday 12 Rabi\' al-Awwal: Ibn Kathir, Al-Bayhaqi, and Al-Mubarakpuri harmonize both reports seamlessly.\n• 2 Rabi\' al-Awwal: Minority report in Al-Waqidi.',
+        ar: '• 12 ربيع الأول 1 هـ: المشهور عند ابن إسحاق وابن هشام والطبري.\n• 8 ربيع الأول (الإثنين 23 سبتمبر 622م) الوصول لقباء ثم دخول المدينة الجمعة 12 ربيع الأول: جمع به ابن كثير والمباركفوري بين الروايات.\n• 2 ربيع الأول: رواية ثانوية عند الواقدي.',
+        id: '• 12 Rabiul Awal 1 H: Tanggal paling masyhur menurut Ibnu Ishaq, Ibnu Hisyam, dan Ath-Thabari.\n• 8 Rabiul Awal tiba di Quba (Senin) lalu masuk Madinah Jumat 12 Rabiul Awal: Rekonsiliasi Ibnu Katsir & Al-Mubarakfuri.\n• 2 Rabiul Awal: Riwayat sekunder Al-Waqidi.'
+      }
+    }
+  ]
+};
+
 const DEFAULT_STATE = {
   birthISO: DEFAULT_BIRTH_ISO,
   deathISO: DEFAULT_DEATH_ISO,
+  birthOpinionId: 'birth_12_rabi',
+  deathOpinionId: 'death_12_rabi',
   theme: 'light',
   fontScale: 1,
   language: 'ur',
@@ -6544,6 +6968,7 @@ let activeDuaCat = 'all';
 let activeQuranCat = 'all';
 let activeAdhkarCat = 'morning';
 let activeKalimaSection = 'kalimas';
+let activeScholarlyTab = 'birth';
 let nameFavOnly = { allah: false, prophet: false };
 let activeEventId = null;
 let activeNameDetail = null;
@@ -6805,6 +7230,18 @@ function loadState() {
       state.birthISO = DEFAULT_BIRTH_ISO;
       state.deathISO = DEFAULT_DEATH_ISO;
     }
+    if (typeof parsed.birthOpinionId === 'string' && (parsed.birthOpinionId === 'custom' || SCHOLARLY_OPINIONS.birth.some(o => o.id === parsed.birthOpinionId))) {
+      state.birthOpinionId = parsed.birthOpinionId;
+    } else {
+      const matchedB = SCHOLARLY_OPINIONS.birth.find(o => o.iso === state.birthISO);
+      state.birthOpinionId = matchedB ? matchedB.id : 'custom';
+    }
+    if (typeof parsed.deathOpinionId === 'string' && (parsed.deathOpinionId === 'custom' || SCHOLARLY_OPINIONS.death.some(o => o.id === parsed.deathOpinionId))) {
+      state.deathOpinionId = parsed.deathOpinionId;
+    } else {
+      const matchedD = SCHOLARLY_OPINIONS.death.find(o => o.iso === state.deathISO);
+      state.deathOpinionId = matchedD ? matchedD.id : 'custom';
+    }
 
     if (['light','dark','system'].includes(parsed.theme)) state.theme = parsed.theme;
     if (typeof parsed.fontScale === 'number' && Number.isFinite(parsed.fontScale) && parsed.fontScale >= 0.8 && parsed.fontScale <= 1.4) {
@@ -7056,6 +7493,10 @@ function applyLanguage() {
 
   renderStaticSections();
   renderAllDynamicViews();
+  populateOpinionSelects();
+  if (document.getElementById('scholarlyOpinionsModal')?.classList.contains('open')) {
+    renderScholarlyOpinionsModal();
+  }
 }
 
 function setLanguage(lang) {
@@ -7169,19 +7610,362 @@ function shareText(text, title) {
   }
 }
 
-function speakArabic(text) {
+const SURAH_AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+const RECITER_CDN_MAP = {
+  Alafasy_128kbps: 'ar.alafasy',
+  Husary_128kbps: 'ar.husary',
+  Abdul_Basit_Murattal_192kbps: 'ar.abdulbasitmurattal',
+  Minshawy_Murattal_128kbps: 'ar.minshawi'
+};
+const STUDIO_AUDIO_MAP = {
+  az_m1: ['ayat_kursi'], az_e1: ['ayat_kursi'], az_s5: ['ayat_kursi'], az_n1: ['ayat_kursi'],
+  az_m2: ['surah_ikhlas'], az_e2: ['surah_ikhlas'],
+  az_m3: ['surah_falaq'], az_e3: ['surah_falaq'],
+  az_m4: ['surah_nas'], az_e4: ['surah_nas'],
+  az_s6: ['surah_ikhlas','surah_falaq','surah_nas'],
+  az_n3: ['surah_ikhlas','surah_falaq','surah_nas'],
+  az_m5: ['subah_asbahna'], az_m6: ['subah_bika_asbahna'],
+  az_m7: ['sayyidul_istighfar'], az_e7: ['sayyidul_istighfar'],
+  az_m8: ['subah_ushhiduka'], az_m9: ['subah_nimah'],
+  az_m10: ['dua_afini_badani'], az_m11: ['hasbiyallah_7'],
+  az_m12: ['bismillah_layadurru'], az_m13: ['raditu_billah'],
+  az_m14: ['dua_ya_hayyu_aslih'], az_m15: ['subah_fathahu'],
+  az_m16: ['subhanallah_adada'], az_m17: ['subhanallah_bihamdihi'],
+  az_m18: ['durood_short'], az_e14: ['durood_short'],
+  az_e5: ['shaam_amsayna'], az_e6: ['shaam_bika_amsayna'],
+  az_e8: ['shaam_kalimat'], az_e9: ['bismillah_layadurru'],
+  az_e10: ['raditu_billah'], az_e11: ['hasbiyallah_7'],
+  az_e12: ['shaam_afiyah'], az_e13: ['shaam_nimah'],
+  az_e15: ['subhanallah_bihamdihi'],
+  az_s1: ['astaghfirullah'], az_s2: ['salah_salam'],
+  az_s7: ['subhanallah'], az_s8: ['alhamdulillah'],
+  az_s9: ['allahuakbar'], az_s10: ['lailahaillallah'],
+  az_n4: ['sleep_dua'], az_n7: ['subhanallah'],
+  az_n8: ['alhamdulillah'], az_n9: ['allahuakbar'],
+  az_w1: ['wake_dua'],
+  d1: ['wake_dua'], d2: ['sleep_dua'], d9: ['bismillah_layadurru'],
+  d10: ['dua_rizq'], d11: ['sayyidul_istighfar'],
+  d14: ['dua_yunus'], d18: ['dua_afini_badani'],
+  dr1: ['durood_ibrahim'], dr2: ['durood_short'], dr3: ['durood_short'],
+  tasbih_durood: ['durood_short'], tasbih_subhanallah: ['subhanallah'],
+  tasbih_alhamdulillah: ['alhamdulillah'], tasbih_allahuakbar: ['allahuakbar'],
+  tasbih_astaghfirullah: ['astaghfirullah'], tasbih_tahlil: ['lailahaillallah'],
+  tasbih_tasbih_hamd: ['subhanallah_bihamdihi'], tasbih_hawqala: ['lahawla'],
+  q7: ['ayat_kursi'], q14: ['surah_ikhlas'], q15: ['surah_falaq'], q16: ['surah_nas']
+};
+const ADHKAR_AYAH_MAP = {
+  az_n2: ['002285','002286']
+};
+
+let availableVoices = [];
+let activeSpeechAudio = null;
+let activeSpeechKey = null;
+let speechRequestSeq = 0;
+let speechDispatchTimer = null;
+let speechKeepAliveTimer = null;
+let ttsFallbackNotified = false;
+
+function ayahCodeToGlobalNum(code) {
+  const s = parseInt(String(code).slice(0, 3), 10);
+  const a = parseInt(String(code).slice(3), 10);
+  if (!Number.isFinite(s) || !Number.isFinite(a) || s < 1 || s > 114) return null;
+  let total = 0;
+  for (let i = 0; i < s - 1; i++) total += SURAH_AYAH_COUNTS[i];
+  return total + a;
+}
+
+function loadSpeechVoices() {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    availableVoices = window.speechSynthesis.getVoices() || [];
+  } catch (e) {}
+}
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  loadSpeechVoices();
+  window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
+  setTimeout(() => { if (!availableVoices.length) loadSpeechVoices(); }, 300);
+  setTimeout(() => { if (!availableVoices.length) loadSpeechVoices(); }, 1200);
+}
+
+function scoreVoice(voice, langPrefix) {
+  const lang = (voice.lang || '').toLowerCase();
+  const name = (voice.name || '').toLowerCase();
+  let score = 0;
+  if (lang.startsWith(langPrefix)) score += 1000;
+  if (langPrefix === 'ar') {
+    if (lang === 'ar-sa') score += 120;
+    else if (lang === 'ar-eg' || lang === 'ar-ae') score += 90;
+  } else if (langPrefix === 'en') {
+    if (lang === 'en-us' || lang === 'en-gb') score += 100;
+  }
+  if (name.includes('natural') || name.includes('neural')) score += 300;
+  if (name.includes('online')) score += 180;
+  if (name.includes('google') || name.includes('siri') || name.includes('premium') || name.includes('enhanced')) score += 150;
+  if (/(hamed|hamdan|shakir|maged|tarik|naayf|bassel|moaz|saleh|abdullah|asad|salman|david|guy|andrew|daniel|george|mark|ryan|male)/.test(name)) score += 250;
+  if (/(zira|zariyah|salma|laila|zeina|uzma|gul|aria|jenny|hazel|susan|samantha|sonia|fatima|noura|amany|maryam|aysha|amal|reem|sana|rana|female)/.test(name)) score -= 250;
+  if (name.includes('espeak')) score -= 200;
+  if (!voice.localService) score += 20;
+  return score;
+}
+
+function getSortedVoicesForLang(langPrefix) {
+  return availableVoices
+    .filter(v => (v.lang || '').toLowerCase().startsWith(langPrefix))
+    .slice()
+    .sort((a, b) => scoreVoice(b, langPrefix) - scoreVoice(a, langPrefix));
+}
+
+function cleanArabicForTTS(text) {
+  return String(text || '')
+    .replace(/[\u06D6-\u06ED\u06DD]/g, ' ')
+    .replace(/[۝۞ﷺ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function chunkTextForTTS(text, maxLen = 190) {
+  const clean = String(text || '').trim();
+  if (clean.length <= maxLen) return [clean];
+  const parts = clean.split(/(?<=[.،؛!؟\n])\s+/);
+  const chunks = [];
+  let cur = '';
+  for (const p of parts) {
+    if ((cur + ' ' + p).trim().length <= maxLen) {
+      cur = (cur + ' ' + p).trim();
+    } else {
+      if (cur) chunks.push(cur);
+      if (p.length <= maxLen) {
+        cur = p;
+      } else {
+        const words = p.split(/\s+/);
+        let wBuf = '';
+        for (const w of words) {
+          if ((wBuf + ' ' + w).trim().length <= maxLen) {
+            wBuf = (wBuf + ' ' + w).trim();
+          } else {
+            if (wBuf) chunks.push(wBuf);
+            wBuf = w;
+          }
+        }
+        cur = wBuf;
+      }
+    }
+  }
+  if (cur) chunks.push(cur);
+  return chunks.length ? chunks : [clean];
+}
+
+function stopAllSpeech() {
+  speechRequestSeq += 1;
+  activeSpeechKey = null;
+  clearTimeout(speechDispatchTimer);
+  clearInterval(speechKeepAliveTimer);
+  speechDispatchTimer = null;
+  speechKeepAliveTimer = null;
+  if (activeSpeechAudio) {
+    try {
+      activeSpeechAudio.onended = null;
+      activeSpeechAudio.onerror = null;
+      activeSpeechAudio.pause();
+      activeSpeechAudio.currentTime = 0;
+    } catch (e) {}
+    activeSpeechAudio = null;
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {}
+  }
+}
+
+function playStudioAudioSequence(files, reqSeq, onFail) {
+  let idx = 0;
+  const playNext = () => {
+    if (reqSeq !== speechRequestSeq) return;
+    if (idx >= files.length) {
+      activeSpeechAudio = null;
+      activeSpeechKey = null;
+      return;
+    }
+    const audio = new Audio(`./assets/audio/ar/${files[idx]}.mp3`);
+    idx += 1;
+    activeSpeechAudio = audio;
+    audio.onended = () => {
+      if (reqSeq !== speechRequestSeq) return;
+      playNext();
+    };
+    audio.onerror = () => {
+      if (reqSeq !== speechRequestSeq) return;
+      activeSpeechAudio = null;
+      if (onFail) onFail();
+    };
+    audio.play().catch(() => {
+      if (reqSeq !== speechRequestSeq) return;
+      activeSpeechAudio = null;
+      if (onFail) onFail();
+    });
+  };
+  playNext();
+}
+
+function playAyahCodesSequence(codes, reqSeq, onFail) {
+  let idx = 0;
+  const cdnReciter = RECITER_CDN_MAP[state.quranReciter] || 'ar.alafasy';
+  const playAt = (useSecondary) => {
+    if (reqSeq !== speechRequestSeq) return;
+    if (idx >= codes.length) {
+      activeSpeechAudio = null;
+      activeSpeechKey = null;
+      return;
+    }
+    const code = codes[idx];
+    const gNum = ayahCodeToGlobalNum(code);
+    const url = (!useSecondary && gNum)
+      ? `https://cdn.islamic.network/quran/audio/128/${cdnReciter}/${gNum}.mp3`
+      : `https://everyayah.com/data/${state.quranReciter}/${code}.mp3`;
+    const audio = new Audio(url);
+    activeSpeechAudio = audio;
+    audio.onended = () => {
+      if (reqSeq !== speechRequestSeq) return;
+      idx += 1;
+      playAt(false);
+    };
+    audio.onerror = () => {
+      if (reqSeq !== speechRequestSeq) return;
+      activeSpeechAudio = null;
+      if (!useSecondary && gNum) playAt(true);
+      else if (onFail) onFail();
+    };
+    audio.play().catch(() => {
+      if (reqSeq !== speechRequestSeq) return;
+      activeSpeechAudio = null;
+      if (!useSecondary && gNum) playAt(true);
+      else if (onFail) onFail();
+    });
+  };
+  playAt(false);
+}
+
+function speakWithBestTTS(text, opts, reqSeq) {
   if (!('speechSynthesis' in window)) {
+    activeSpeechKey = null;
     showToast(t('speechUnsupported'), 'error');
     return;
   }
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ar-SA';
-    u.rate = 0.85;
-    window.speechSynthesis.speak(u);
-  } catch (e) {
-    showToast(t('speechUnsupported'), 'error');
+  if (!availableVoices.length) loadSpeechVoices();
+  const arVoices = getSortedVoicesForLang('ar');
+  let chosenVoice = arVoices[0] || null;
+  let textToSpeak = '';
+  let targetLang = 'ar-SA';
+  let rate = 0.88;
+
+  if (chosenVoice) {
+    targetLang = chosenVoice.lang || 'ar-SA';
+    textToSpeak = cleanArabicForTTS(text);
+  } else {
+    const enVoices = getSortedVoicesForLang('en');
+    chosenVoice = enVoices[0] || availableVoices[0] || null;
+    targetLang = chosenVoice ? chosenVoice.lang : 'en-US';
+    textToSpeak = (opts && (opts.translit || opts.fallbackText)) || cleanArabicForTTS(text);
+    rate = 0.9;
+    if (!ttsFallbackNotified) {
+      ttsFallbackNotified = true;
+      showToast(t('ttsFallbackToast'), 'info');
+    }
+  }
+
+  if (!textToSpeak) {
+    activeSpeechKey = null;
+    return;
+  }
+
+  const chunks = chunkTextForTTS(textToSpeak, 190);
+  const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+  if (wasBusy) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  let chunkIdx = 0;
+  const speakChunk = () => {
+    if (reqSeq !== speechRequestSeq) return;
+    if (chunkIdx >= chunks.length) {
+      clearInterval(speechKeepAliveTimer);
+      speechKeepAliveTimer = null;
+      activeSpeechKey = null;
+      return;
+    }
+    const chunk = chunks[chunkIdx];
+    chunkIdx += 1;
+    const u = new SpeechSynthesisUtterance(chunk);
+    u.lang = targetLang;
+    u.rate = rate;
+    u.volume = 1.0;
+    if (chosenVoice) u.voice = chosenVoice;
+
+    let done = false;
+    const nextOnce = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(safetyTimer);
+      if (reqSeq === speechRequestSeq) speakChunk();
+    };
+    const safetyTimer = setTimeout(nextOnce, Math.max(4500, chunk.length * 165 + 3000));
+    u.onend = nextOnce;
+    u.onerror = nextOnce;
+
+    try {
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      window.speechSynthesis.speak(u);
+      clearInterval(speechKeepAliveTimer);
+      speechKeepAliveTimer = setInterval(() => {
+        if (!window.speechSynthesis.speaking) {
+          clearInterval(speechKeepAliveTimer);
+          speechKeepAliveTimer = null;
+          return;
+        }
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      }, 4000);
+    } catch (e) {
+      nextOnce();
+    }
+  };
+
+  if (wasBusy) {
+    speechDispatchTimer = setTimeout(speakChunk, 65);
+  } else {
+    speakChunk();
+  }
+}
+
+function speakArabic(text, opts = {}) {
+  const key = opts.key || String(text || '').slice(0, 60);
+  if (activeSpeechKey && activeSpeechKey === key) {
+    stopAllSpeech();
+    return;
+  }
+  stopActiveQuranAudio();
+  renderHomeQuran();
+  renderQuranList();
+  stopAllSpeech();
+  const reqSeq = speechRequestSeq;
+  activeSpeechKey = key;
+
+  const fallbackToTTS = () => speakWithBestTTS(text, opts, reqSeq);
+  const tryAyahsOrTTS = () => {
+    if (opts.ayahCodes && opts.ayahCodes.length) {
+      playAyahCodesSequence(opts.ayahCodes, reqSeq, fallbackToTTS);
+    } else {
+      fallbackToTTS();
+    }
+  };
+
+  if (opts.studioFiles && opts.studioFiles.length) {
+    playStudioAudioSequence(opts.studioFiles, reqSeq, tryAyahsOrTTS);
+  } else {
+    tryAyahsOrTTS();
   }
 }
 
@@ -7196,17 +7980,35 @@ function renderTimeBoxes(containerId, items, highlightPrimary = false) {
   `).join('');
 }
 
-function getNextMawlidInfo() {
+function getActiveBirthOpinion() {
+  return SCHOLARLY_OPINIONS.birth.find(o => o.id === state.birthOpinionId) || null;
+}
+
+function getActiveDeathOpinion() {
+  return SCHOLARLY_OPINIONS.death.find(o => o.id === state.deathOpinionId) || null;
+}
+
+function getNextHijriOccasionInfo(hMonth, hDay) {
   const now = new Date();
   const hToday = gregorianToHijri(now, state.hijriAdj);
-  const isToday = hToday.month === 3 && hToday.day === 12;
+  const isToday = hToday.month === hMonth && hToday.day === hDay;
   let targetYear = hToday.year;
-  if (!isToday && (hToday.month > 3 || (hToday.month === 3 && hToday.day > 12))) {
+  if (!isToday && (hToday.month > hMonth || (hToday.month === hMonth && hToday.day > hDay))) {
     targetYear += 1;
   }
-  const targetDate = hijriToGregorian(targetYear, 3, 12, state.hijriAdj);
+  const targetDate = hijriToGregorian(targetYear, hMonth, hDay, state.hijriAdj);
   const targetMidnight = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 0, 0, 0);
-  return { isToday, targetYear, targetDate: targetMidnight };
+  return { isToday, targetYear, targetMonth: hMonth, targetDay: hDay, targetDate: targetMidnight };
+}
+
+function getNextMawlidInfo() {
+  const op = getActiveBirthOpinion();
+  return getNextHijriOccasionInfo(op ? op.hijriMonth : 3, op ? op.hijriDay : 12);
+}
+
+function getNextDeathAnnivInfo() {
+  const op = getActiveDeathOpinion();
+  return getNextHijriOccasionInfo(op ? op.hijriMonth : 3, op ? op.hijriDay : 12);
 }
 
 function updateLiveTimers() {
@@ -7254,7 +8056,14 @@ function updateLiveTimers() {
   `;
 
   const mawlid = getNextMawlidInfo();
-  const targetStr = `${formatHijriString({ year: mawlid.targetYear, month: 3, day: 12 })} · ${mawlid.targetDate.toLocaleDateString(getLocale(), { year:'numeric', month:'long', day:'numeric' })}`;
+  const bOp = getActiveBirthOpinion();
+  const mawlidHeadingEl = document.getElementById('nextMawlidTitleHeading');
+  if (mawlidHeadingEl) {
+    mawlidHeadingEl.textContent = (!bOp || bOp.isDefault)
+      ? t('nextMawlidTitle')
+      : `${t('nextMawlidPrefix')} (${bOp.hijriDay} ${HIJRI_MONTHS[state.language][bOp.hijriMonth - 1]})`;
+  }
+  const targetStr = `${formatHijriString({ year: mawlid.targetYear, month: mawlid.targetMonth, day: mawlid.targetDay })} · ${mawlid.targetDate.toLocaleDateString(getLocale(), { year:'numeric', month:'long', day:'numeric' })}`;
   document.getElementById('nextMawlidTargetDate').textContent = targetStr;
 
   if (mawlid.isToday) {
@@ -7272,11 +8081,13 @@ function updateLiveTimers() {
   }
 
   if (showDeathAnniv) {
-    document.getElementById('deathAnnivLabel').textContent = `${t('nextDeathAnnivTitle')} · ${targetStr}`;
-    if (mawlid.isToday) {
+    const deathAnniv = getNextDeathAnnivInfo();
+    const deathTargetStr = `${formatHijriString({ year: deathAnniv.targetYear, month: deathAnniv.targetMonth, day: deathAnniv.targetDay })} · ${deathAnniv.targetDate.toLocaleDateString(getLocale(), { year:'numeric', month:'long', day:'numeric' })}`;
+    document.getElementById('deathAnnivLabel').textContent = `${t('nextDeathAnnivTitle')} · ${deathTargetStr}`;
+    if (deathAnniv.isToday) {
       document.getElementById('deathAnnivGrid').innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:12px;font-weight:700;color:var(--primary)">${escapeHtml(t('todayExact'))}</div>`;
     } else {
-      const mDiff = getExactCalendarDiff(now, mawlid.targetDate, false);
+      const mDiff = getExactCalendarDiff(now, deathAnniv.targetDate, false);
       renderTimeBoxes('deathAnnivGrid', [
         { val: mDiff.y * 12 + mDiff.m, lbl: t('months') },
         { val: mDiff.d, lbl: t('days') },
@@ -7297,7 +8108,7 @@ function toggleDeathAnniv() {
 }
 
 function getDeathAnnivShareText() {
-  const m = getNextMawlidInfo();
+  const m = getNextDeathAnnivInfo();
   if (m.isToday) return `${t('nextDeathAnnivTitle')}: ${t('todayExact')}`;
   const diff = getExactCalendarDiff(new Date(), m.targetDate, false);
   return `${t('nextDeathAnnivTitle')}: ${diff.y * 12 + diff.m} ${t('months')}, ${diff.d} ${t('days')}`;
@@ -7360,14 +8171,14 @@ function renderDateBannerAndOnThisDay() {
   const dDate = new Date(state.deathISO);
   const bIsoStr = bDate.toISOString().split('T')[0];
   const dIsoStr = dDate.toISOString().split('T')[0];
-  const isDefaultBirth = state.birthISO === DEFAULT_BIRTH_ISO;
-  const isDefaultDeath = state.deathISO === DEFAULT_DEATH_ISO;
-  document.getElementById('birthDateSubtitle').textContent = isDefaultBirth
-    ? `12 ${HIJRI_MONTHS[state.language][2]} · ${bIsoStr}`
-    : `${bIsoStr}`;
-  document.getElementById('deathDateSubtitle').textContent = isDefaultDeath
-    ? `12 ${HIJRI_MONTHS[state.language][2]} 11 · ${dIsoStr}`
-    : `${dIsoStr}`;
+  const bOp = getActiveBirthOpinion();
+  const dOp = getActiveDeathOpinion();
+  document.getElementById('birthDateSubtitle').textContent = bOp
+    ? `${getLocField(bOp.hijriLabel)} · ${getLocField(bOp.gregLabel)} (${getLocField(bOp.badge)})`
+    : `${t('customDateOption')} · ${bIsoStr}`;
+  document.getElementById('deathDateSubtitle').textContent = dOp
+    ? `${getLocField(dOp.hijriLabel)} · ${getLocField(dOp.gregLabel)} (${getLocField(dOp.badge)})`
+    : `${t('customDateOption')} · ${dIsoStr}`;
 }
 
 function ensureDailySunnahDate() {
@@ -7467,7 +8278,7 @@ function setQuranReciter(reciter) {
   renderQuranList();
 }
 
-function playQuranAyahSequence(q, idx) {
+function playQuranAyahSequence(q, idx, useEveryAyah = false) {
   const codes = q.ayahCodes || [];
   if (idx >= codes.length) {
     stopActiveQuranAudio();
@@ -7475,45 +8286,84 @@ function playQuranAyahSequence(q, idx) {
     renderQuranList();
     return;
   }
-  const url = `https://everyayah.com/data/${state.quranReciter}/${codes[idx]}.mp3`;
+
+  const studioFiles = STUDIO_AUDIO_MAP[q.id];
+  if (idx === 0 && !useEveryAyah && studioFiles && studioFiles.length && (state.quranReciter === 'Alafasy_128kbps' || !navigator.onLine)) {
+    const localEl = new Audio(`./assets/audio/ar/${studioFiles[0]}.mp3`);
+    activeQuranAudio = localEl;
+    activeQuranAudioId = q.id;
+    activeQuranAyahIndex = 0;
+    localEl.onended = () => {
+      if (activeQuranAudio !== localEl) return;
+      stopActiveQuranAudio();
+      renderHomeQuran();
+      renderQuranList();
+    };
+    localEl.onerror = () => {
+      if (activeQuranAudio !== localEl) return;
+      activeQuranAudio = null;
+      playQuranAyahSequence(q, 0, true);
+    };
+    localEl.play().then(() => {
+      if (activeQuranAudio !== localEl) return;
+      renderHomeQuran();
+      renderQuranList();
+    }).catch(() => {
+      if (activeQuranAudio !== localEl) return;
+      activeQuranAudio = null;
+      playQuranAyahSequence(q, 0, true);
+    });
+    return;
+  }
+
+  const code = codes[idx];
+  const gNum = ayahCodeToGlobalNum(code);
+  const cdnReciter = RECITER_CDN_MAP[state.quranReciter] || 'ar.alafasy';
+  const url = (!useEveryAyah && gNum)
+    ? `https://cdn.islamic.network/quran/audio/128/${cdnReciter}/${gNum}.mp3`
+    : `https://everyayah.com/data/${state.quranReciter}/${code}.mp3`;
   const audioEl = new Audio(url);
   activeQuranAudio = audioEl;
   activeQuranAudioId = q.id;
   activeQuranAyahIndex = idx;
 
-  audioEl.onended = () => {
+  const handleFail = () => {
     if (activeQuranAudio !== audioEl) return;
-    playQuranAyahSequence(q, idx + 1);
-  };
-  audioEl.onerror = () => {
-    if (activeQuranAudio !== audioEl) return;
+    if (!useEveryAyah && gNum) {
+      playQuranAyahSequence(q, idx, true);
+      return;
+    }
     stopActiveQuranAudio();
-    showToast(t('audioErrorToast'), 'error');
     renderHomeQuran();
     renderQuranList();
+    speakArabic(q.ar, { translit: q.translit, key: 'quran_tts_' + q.id });
   };
+
+  audioEl.onended = () => {
+    if (activeQuranAudio !== audioEl) return;
+    playQuranAyahSequence(q, idx + 1, false);
+  };
+  audioEl.onerror = handleFail;
   audioEl.play().then(() => {
     if (activeQuranAudio !== audioEl) return;
     renderHomeQuran();
     renderQuranList();
-  }).catch(() => {
-    if (activeQuranAudio !== audioEl) return;
-    stopActiveQuranAudio();
-    showToast(t('audioErrorToast'), 'error');
-    renderHomeQuran();
-    renderQuranList();
-  });
+  }).catch(handleFail);
 }
 
 function playQuranAudio(id) {
   const q = QURAN_VERSES.find(x => x.id === id);
   if (!q || !q.ayahCodes || !q.ayahCodes.length) return;
+  stopAllSpeech();
   if (activeQuranAudio && activeQuranAudioId === id) {
     if (activeQuranAudio.paused) {
       activeQuranAudio.play().then(() => {
         renderHomeQuran();
         renderQuranList();
-      }).catch(() => showToast(t('audioErrorToast'), 'error'));
+      }).catch(() => {
+        stopActiveQuranAudio();
+        playQuranAyahSequence(q, activeQuranAyahIndex, false);
+      });
     } else {
       activeQuranAudio.pause();
       renderHomeQuran();
@@ -7522,7 +8372,7 @@ function playQuranAudio(id) {
     return;
   }
   stopActiveQuranAudio();
-  playQuranAyahSequence(q, 0);
+  playQuranAyahSequence(q, 0, false);
 }
 
 function renderQuranFilters() {
@@ -7629,6 +8479,11 @@ function shareHomeHadith() {
   shareText(formatHadithShare(getDailyHadith()), t('hadithOfDay'));
 }
 
+function speakHomeHadith() {
+  const h = getDailyHadith();
+  if (h) speakHadith(h.id);
+}
+
 function renderTimelineFilters() {
   const counts = {
     all: SEERAH_EVENTS.length,
@@ -7689,6 +8544,8 @@ function openEventDetail(id) {
   if (idx === -1) return;
   const ev = SEERAH_EVENTS[idx];
   activeEventId = id;
+  const opinionTabMap = { se2: 'birth', se50: 'death', se14: 'milestones', se27: 'milestones', se31: 'milestones', se32: 'milestones' };
+  const linkedOpinionTab = opinionTabMap[ev.id] || null;
   document.getElementById('eventModalTitle').textContent = getLocField(ev.title);
   document.getElementById('eventModalBody').innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
@@ -7700,6 +8557,7 @@ function openEventDetail(id) {
     <p style="margin-bottom:12px;font-size:0.96rem">${escapeHtml(getLocField(ev.desc))}</p>
     ${ev.lesson ? `<div class="quote-note"><strong>${escapeHtml(t('lessonLbl'))}:</strong> ${escapeHtml(getLocField(ev.lesson))}</div>` : ''}
     <div style="font-size:0.84rem;color:var(--text-muted);margin-top:10px"><strong>${escapeHtml(t('sourceLbl'))}:</strong> ${escapeHtml(ev.source)}</div>
+    ${linkedOpinionTab ? `<div style="margin-top:12px"><button type="button" class="btn btn-soft btn-sm" onclick="closeModal('eventDetailModal'); openScholarlyOpinions('${linkedOpinionTab}')">📜 ${escapeHtml(t('viewAllOpinionsBtn'))}</button></div>` : ''}
   `;
   const prevBtn = document.getElementById('eventModalPrevBtn');
   const nextBtn = document.getElementById('eventModalNextBtn');
@@ -7777,12 +8635,156 @@ function renderSunnahMiracles() {
 }
 
 function renderSources() {
+  const opEl = document.getElementById('sourcesScholarlyOpinions');
+  if (opEl) {
+    const birthSummary = SCHOLARLY_OPINIONS.birth.map(o => getLocField(o.hijriLabel)).join(' · ');
+    const deathSummary = SCHOLARLY_OPINIONS.death.map(o => getLocField(o.hijriLabel)).join(' · ');
+    opEl.innerHTML = `
+      <div class="info-item">
+        <div class="info-item-title">${escapeHtml(t('opinionTabBirth'))} (${SCHOLARLY_OPINIONS.birth.length})</div>
+        <div class="info-item-body"><strong>${escapeHtml(getLocField(SCHOLARLY_OPINIONS.birth[0].badge))}:</strong> ${escapeHtml(getLocField(SCHOLARLY_OPINIONS.birth[0].hijriLabel))} · ${escapeHtml(getLocField(SCHOLARLY_OPINIONS.birth[0].gregLabel))}<br/>${escapeHtml(birthSummary)}</div>
+      </div>
+      <div class="info-item">
+        <div class="info-item-title">${escapeHtml(t('opinionTabDeath'))} (${SCHOLARLY_OPINIONS.death.length})</div>
+        <div class="info-item-body"><strong>${escapeHtml(getLocField(SCHOLARLY_OPINIONS.death[0].badge))}:</strong> ${escapeHtml(getLocField(SCHOLARLY_OPINIONS.death[0].hijriLabel))} · ${escapeHtml(getLocField(SCHOLARLY_OPINIONS.death[0].gregLabel))}<br/>${escapeHtml(deathSummary)}</div>
+      </div>
+      ${SCHOLARLY_OPINIONS.milestones.map(m => `
+        <div class="info-item">
+          <div class="info-item-title">${escapeHtml(getLocField(m.title))}</div>
+          <div class="info-item-body"><strong>${escapeHtml(getLocField(m.defaultView))}</strong></div>
+        </div>
+      `).join('')}
+    `;
+  }
   document.getElementById('sourcesList').innerHTML = SOURCES_LIST.map(s => `
     <div class="info-item">
       <div class="info-item-title">${escapeHtml(s.title)}</div>
       <div class="info-item-body">${escapeHtml(getLocField(s.desc))}</div>
     </div>
   `).join('');
+}
+
+function openScholarlyOpinions(tab = 'birth') {
+  activeScholarlyTab = ['birth', 'death', 'milestones'].includes(tab) ? tab : 'birth';
+  renderScholarlyOpinionsModal();
+  openModal('scholarlyOpinionsModal');
+}
+
+function setScholarlyOpinionTab(tab) {
+  activeScholarlyTab = tab;
+  renderScholarlyOpinionsModal();
+}
+
+function renderScholarlyOpinionsModal() {
+  const tabsEl = document.getElementById('scholarlyOpinionTabs');
+  const bodyEl = document.getElementById('scholarlyOpinionsBody');
+  if (!tabsEl || !bodyEl) return;
+
+  tabsEl.innerHTML = `
+    <button class="filter-pill${activeScholarlyTab === 'birth' ? ' active' : ''}" onclick="setScholarlyOpinionTab('birth')">${escapeHtml(t('opinionTabBirth'))} (${SCHOLARLY_OPINIONS.birth.length})</button>
+    <button class="filter-pill${activeScholarlyTab === 'death' ? ' active' : ''}" onclick="setScholarlyOpinionTab('death')">${escapeHtml(t('opinionTabDeath'))} (${SCHOLARLY_OPINIONS.death.length})</button>
+    <button class="filter-pill${activeScholarlyTab === 'milestones' ? ' active' : ''}" onclick="setScholarlyOpinionTab('milestones')">${escapeHtml(t('opinionTabMilestones'))} (${SCHOLARLY_OPINIONS.milestones.length})</button>
+  `;
+
+  if (activeScholarlyTab === 'birth' || activeScholarlyTab === 'death') {
+    const isBirth = activeScholarlyTab === 'birth';
+    const consensus = isBirth ? SCHOLARLY_OPINIONS.birthConsensus : SCHOLARLY_OPINIONS.deathConsensus;
+    const list = isBirth ? SCHOLARLY_OPINIONS.birth : SCHOLARLY_OPINIONS.death;
+    const activeId = isBirth ? state.birthOpinionId : state.deathOpinionId;
+    const selectFn = isBirth ? 'selectBirthOpinion' : 'selectDeathOpinion';
+
+    bodyEl.innerHTML = `
+      <div class="info-item" style="margin-bottom:12px;border-color:var(--primary)">
+        <div class="info-item-title" style="color:var(--primary)">${escapeHtml(t('consensusLbl'))}</div>
+        <div class="info-item-body">${escapeHtml(getLocField(consensus))}</div>
+      </div>
+      <div class="info-list">
+        ${list.map(op => {
+          const isActive = activeId === op.id;
+          return `
+            <article class="dua-card${isActive ? ' completed-dhikr' : ''}" style="margin-bottom:0">
+              <div class="card-header" style="margin-bottom:6px">
+                <div>
+                  <div class="card-title" style="font-size:0.96rem">${escapeHtml(getLocField(op.hijriLabel))}</div>
+                  <div class="card-subtitle">${escapeHtml(getLocField(op.gregLabel))}</div>
+                </div>
+                <span class="pill-tag${op.isDefault ? ' accent' : ''}">${escapeHtml(getLocField(op.badge))}</span>
+              </div>
+              <div style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:8px">${escapeHtml(getLocField(op.summary))}</div>
+              <div class="quote-note" style="margin-bottom:10px"><strong>${escapeHtml(t('scholarsLbl'))}:</strong> ${escapeHtml(getLocField(op.scholars))}</div>
+              <div class="quote-footer">
+                <span class="date-secondary tabular">${escapeHtml(op.iso.split('T')[0])}</span>
+                <button type="button" class="btn ${isActive ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="${selectFn}('${op.id}')">${escapeHtml(isActive ? t('activeOpinionLbl') : t('useOpinionBtn'))}</button>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else {
+    bodyEl.innerHTML = `<div class="info-list">${SCHOLARLY_OPINIONS.milestones.map(m => `
+      <article class="dua-card" style="margin-bottom:0">
+        <div class="card-title" style="font-size:0.96rem;margin-bottom:6px">${escapeHtml(getLocField(m.title))}</div>
+        <div class="quote-note" style="margin-bottom:8px">${escapeHtml(getLocField(m.defaultView))}</div>
+        <div style="font-size:0.88rem;color:var(--text-secondary);white-space:pre-line">${escapeHtml(getLocField(m.narrations))}</div>
+      </article>
+    `).join('')}</div>`;
+  }
+}
+
+function selectBirthOpinion(id) {
+  const op = SCHOLARLY_OPINIONS.birth.find(o => o.id === id);
+  if (!op) return;
+  state.birthOpinionId = op.id;
+  state.birthISO = op.iso;
+  saveState();
+  populateSettingsUI();
+  renderDateBannerAndOnThisDay();
+  updateLiveTimers();
+  renderScholarlyOpinionsModal();
+  showToast(t('opinionAppliedToast'), 'success');
+}
+
+function selectDeathOpinion(id) {
+  const op = SCHOLARLY_OPINIONS.death.find(o => o.id === id);
+  if (!op) return;
+  state.deathOpinionId = op.id;
+  state.deathISO = op.iso;
+  saveState();
+  populateSettingsUI();
+  renderDateBannerAndOnThisDay();
+  updateLiveTimers();
+  renderScholarlyOpinionsModal();
+  showToast(t('opinionAppliedToast'), 'success');
+}
+
+function populateOpinionSelects() {
+  const bSel = document.getElementById('birthOpinionSelect');
+  const dSel = document.getElementById('deathOpinionSelect');
+  if (bSel) {
+    bSel.innerHTML = SCHOLARLY_OPINIONS.birth.map(o =>
+      `<option value="${o.id}">${escapeHtml(getLocField(o.hijriLabel))} — ${escapeHtml(getLocField(o.gregLabel))}${o.isDefault ? ' ★' : ''}</option>`
+    ).join('') + `<option value="custom">${escapeHtml(t('customDateOption'))}</option>`;
+    bSel.value = state.birthOpinionId || 'birth_12_rabi';
+  }
+  if (dSel) {
+    dSel.innerHTML = SCHOLARLY_OPINIONS.death.map(o =>
+      `<option value="${o.id}">${escapeHtml(getLocField(o.hijriLabel))} — ${escapeHtml(getLocField(o.gregLabel))}${o.isDefault ? ' ★' : ''}</option>`
+    ).join('') + `<option value="custom">${escapeHtml(t('customDateOption'))}</option>`;
+    dSel.value = state.deathOpinionId || 'death_12_rabi';
+  }
+}
+
+function onSettingsOpinionChange(kind) {
+  if (kind === 'birth') {
+    const val = document.getElementById('birthOpinionSelect').value;
+    if (val === 'custom') return;
+    selectBirthOpinion(val);
+  } else {
+    const val = document.getElementById('deathOpinionSelect').value;
+    if (val === 'custom') return;
+    selectDeathOpinion(val);
+  }
 }
 
 function initQuizOrder(mode = 'quick10') {
@@ -9157,7 +10159,8 @@ function renderDuroodList() {
         ${trans ? `<div class="quote-body">${escapeHtml(trans)}</div>` : ''}
         <div class="quote-footer">
           <button class="btn btn-soft btn-sm" onclick="useDuroodInTasbih('${d.id}')">${escapeHtml(t('countInTasbih'))}</button>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-soft btn-sm" onclick="speakDurood('${d.id}')">🔊 ${escapeHtml(t('pronounceBtn'))}</button>
             <button class="btn btn-outline btn-sm" onclick="copyDurood('${d.id}')">${escapeHtml(t('copyBtn'))}</button>
             <button class="btn btn-outline btn-sm" onclick="shareDurood('${d.id}')">${escapeHtml(t('shareBtn'))}</button>
           </div>
@@ -9165,6 +10168,34 @@ function renderDuroodList() {
       </div>
     `;
   }).join('');
+}
+
+function speakDurood(id) {
+  const d = DUROOD_LIST.find(x => x.id === id);
+  if (!d) return;
+  const opts = {
+    key: 'durood_' + d.id,
+    translit: d.translit,
+    studioFiles: STUDIO_AUDIO_MAP[d.id] || null,
+    ayahCodes: d.id === 'dr6' ? ['033056'] : null
+  };
+  speakArabic(d.ar, opts);
+}
+
+function speakActiveTasbih() {
+  if (state.tasbih.fatimahMode) {
+    const step = FATIMAH_STEPS[state.tasbih.fatimahStep] || FATIMAH_STEPS[0];
+    const map = ['subhanallah', 'alhamdulillah', 'allahuakbar'];
+    const file = map[state.tasbih.fatimahStep];
+    speakArabic(step.ar, { key: 'tasbih_fatimah_' + state.tasbih.fatimahStep, studioFiles: file ? [file] : null, translit: step.en });
+    return;
+  }
+  if (state.tasbih.customArabic) {
+    speakArabic(state.tasbih.customArabic, { key: 'tasbih_custom', fallbackText: state.tasbih.customMeaning || '' });
+    return;
+  }
+  const p = TASBIH_PRESETS.find(x => x.id === state.tasbih.presetId) || TASBIH_PRESETS[0];
+  speakArabic(p.ar, { key: 'tasbih_' + p.id, studioFiles: STUDIO_AUDIO_MAP['tasbih_' + p.id] || null, translit: p.en });
 }
 
 function copyDurood(id) {
@@ -9342,7 +10373,14 @@ function shareAdhkar(id) {
 
 function speakAdhkar(id) {
   const item = ADHKAR_LIST.find(a => a.id === id);
-  if (item) speakArabic(item.ar);
+  if (!item) return;
+  speakArabic(item.ar, {
+    key: 'adhkar_' + item.id,
+    translit: item.translit,
+    fallbackText: item.en || getLocField(item.title),
+    studioFiles: STUDIO_AUDIO_MAP[item.id] || null,
+    ayahCodes: ADHKAR_AYAH_MAP[item.id] || null
+  });
 }
 
 function setKalimaSection(sec) {
@@ -9434,7 +10472,7 @@ function renderKalimasModule() {
 
 function speakKalima(id) {
   const k = KALIMAS_LIST.find(x => x.id === id);
-  if (k) speakArabic(k.ar);
+  if (k) speakArabic(k.ar, { key: 'kalima_' + k.id, translit: k.translit, fallbackText: k.en });
 }
 
 function copyKalima(id) {
@@ -9551,7 +10589,7 @@ function formatHadithShare(h) {
 
 function speakHadith(id) {
   const h = HADITHS.find(x => x.id === id);
-  if (h) speakArabic(h.ar);
+  if (h) speakArabic(h.ar, { key: 'hadith_' + h.id, fallbackText: h.en || getTranslatedText(h) });
 }
 
 function copyHadith(id) {
@@ -9617,7 +10655,8 @@ function renderDuaList() {
         ${trans ? `<div class="quote-body">${escapeHtml(trans)}</div>` : ''}
         <div class="quote-footer">
           <button class="btn btn-soft btn-sm" onclick="useDuaInTasbih('${d.id}')">${escapeHtml(t('countInTasbih'))}</button>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-soft btn-sm" onclick="speakDua('${d.id}')">🔊 ${escapeHtml(t('pronounceBtn'))}</button>
             <button class="btn-icon-sm${bm ? ' bookmarked' : ''}" onclick="toggleBookmark('dua','${d.id}')" aria-label="Bookmark">★</button>
             <button class="btn btn-outline btn-sm" onclick="copyDua('${d.id}')">${escapeHtml(t('copyBtn'))}</button>
             <button class="btn btn-outline btn-sm" onclick="shareDua('${d.id}')">${escapeHtml(t('shareBtn'))}</button>
@@ -9626,6 +10665,17 @@ function renderDuaList() {
       </article>
     `;
   }).join('');
+}
+
+function speakDua(id) {
+  const d = DUAS.find(x => x.id === id);
+  if (!d) return;
+  speakArabic(d.ar, {
+    key: 'dua_' + d.id,
+    translit: d.translit,
+    fallbackText: d.en,
+    studioFiles: STUDIO_AUDIO_MAP[d.id] || null
+  });
 }
 
 function useDuaInTasbih(id) {
@@ -9681,7 +10731,8 @@ function renderCustomDhikrList() {
       ${item.note ? `<div class="quote-body">${escapeHtml(item.note)}</div>` : ''}
       <div class="quote-footer">
         <button class="btn btn-soft btn-sm" onclick="useCustomDhikrInTasbih('${escapeHtml(item.id)}')">${escapeHtml(t('countInTasbih'))}</button>
-        <div style="display:flex;gap:6px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-soft btn-sm" onclick="speakCustomDhikr('${escapeHtml(item.id)}')">🔊 ${escapeHtml(t('pronounceBtn'))}</button>
           <button class="btn btn-outline btn-sm" onclick="copyCustomDhikr('${escapeHtml(item.id)}')">${escapeHtml(t('copyBtn'))}</button>
           <button class="btn btn-outline btn-sm" onclick="openCustomDhikrModal('${escapeHtml(item.id)}')">${escapeHtml(t('editBtn'))}</button>
           <button class="btn btn-danger-soft btn-sm" onclick="confirmDeleteCustomDhikr('${escapeHtml(item.id)}')">${escapeHtml(t('deleteBtn'))}</button>
@@ -9689,6 +10740,11 @@ function renderCustomDhikrList() {
       </div>
     </article>
   `).join('');
+}
+
+function speakCustomDhikr(id) {
+  const item = state.customDhikr.find(x => x.id === id);
+  if (item) speakArabic(item.arabic, { key: 'custom_' + item.id, fallbackText: item.note || item.title });
 }
 
 function openCustomDhikrModal(editId = null) {
@@ -9849,7 +10905,7 @@ function renderNameDetailModal() {
 function speakName(type, idx) {
   const list = type === 'allah' ? ASMA_UL_HUSNA : PROPHET_NAMES;
   const it = list[idx];
-  if (it) speakArabic(it[0]);
+  if (it) speakArabic(it[0], { key: `name_${type}_${idx}`, translit: it[1], fallbackText: `${it[1]}: ${it[3]}` });
 }
 
 function reciteNameInTasbih(type, idx) {
@@ -9906,7 +10962,7 @@ function revealFlashcardMeaning() {
 function speakActiveFlashcard() {
   const list = flashcardState.type === 'allah' ? ASMA_UL_HUSNA : PROPHET_NAMES;
   const item = list[flashcardState.idx];
-  if (item) speakArabic(item[0]);
+  if (item) speakArabic(item[0], { key: `fc_${flashcardState.type}_${flashcardState.idx}`, translit: item[1], fallbackText: `${item[1]}: ${item[3]}` });
 }
 
 function renderFlashcard() {
@@ -10156,6 +11212,7 @@ function populateSettingsUI() {
   document.getElementById('hijriAdjSelect').value = String(state.hijriAdj);
   document.getElementById('clock12Btn').classList.toggle('active', !state.use24h);
   document.getElementById('clock24Btn').classList.toggle('active', state.use24h);
+  populateOpinionSelects();
   document.getElementById('birthDateInput').value = new Date(state.birthISO).toISOString().split('T')[0];
   document.getElementById('deathDateInput').value = new Date(state.deathISO).toISOString().split('T')[0];
   document.getElementById('offsetFajr').value = state.prayerOffsets.fajr || 0;
@@ -10218,7 +11275,12 @@ function saveCustomDates(e) {
   }
   state.birthISO = bDate.toISOString();
   state.deathISO = dDate.toISOString();
+  const matchedB = SCHOLARLY_OPINIONS.birth.find(o => o.iso === state.birthISO);
+  const matchedD = SCHOLARLY_OPINIONS.death.find(o => o.iso === state.deathISO);
+  state.birthOpinionId = matchedB ? matchedB.id : 'custom';
+  state.deathOpinionId = matchedD ? matchedD.id : 'custom';
   saveState();
+  populateOpinionSelects();
   renderDateBannerAndOnThisDay();
   updateLiveTimers();
   showToast(t('savedToast'), 'success');
@@ -10227,6 +11289,8 @@ function saveCustomDates(e) {
 function resetDefaultDates() {
   state.birthISO = DEFAULT_BIRTH_ISO;
   state.deathISO = DEFAULT_DEATH_ISO;
+  state.birthOpinionId = 'birth_12_rabi';
+  state.deathOpinionId = 'death_12_rabi';
   saveState();
   populateSettingsUI();
   renderDateBannerAndOnThisDay();
@@ -10261,7 +11325,7 @@ function importAppData(event) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid');
-      const recognizedKeys = ['birthISO','prophetMuhammadBirthDateGregorian','deathISO','prophetMuhammadDeathDateGregorian','theme','language','tasbih','tasbihCount','bookmarks','salahLog','qadaLog','cityName','prayerMethod','prayerCalculationMethod','savedCities','customDhikr','zakatData','adhkarProgress','dailySunnahs'];
+      const recognizedKeys = ['birthISO','birthOpinionId','prophetMuhammadBirthDateGregorian','deathISO','deathOpinionId','prophetMuhammadDeathDateGregorian','theme','language','tasbih','tasbihCount','bookmarks','salahLog','qadaLog','cityName','prayerMethod','prayerCalculationMethod','savedCities','customDhikr','zakatData','adhkarProgress','dailySunnahs'];
       if (!recognizedKeys.some(k => Object.prototype.hasOwnProperty.call(parsed, k))) throw new Error('unrecognized');
       localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
       state = cloneDefaultState();
