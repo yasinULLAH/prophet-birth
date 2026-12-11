@@ -91,10 +91,10 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
 :root {
-  --bg: #F8FAFC;
+  --bg: #F3F6F6;
   --surface: #FFFFFF;
-  --surface-alt: #F1F5F9;
-  --border: #E2E8F0;
+  --surface-alt: #F1F5F5;
+  --border: #E2E8EE;
   --border-strong: #CBD5E1;
   --text: #0F172A;
   --text-secondary: #475569;
@@ -109,37 +109,51 @@
   --success-soft: #DCFCE7;
   --danger: #B91C1C;
   --danger-soft: #FEE2E2;
-  --radius-sm: 8px;
-  --radius: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
   --radius-pill: 999px;
   --font-scale: 1;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-arabic: 'Noto Naskh Arabic', 'Amiri', 'Segoe UI', Tahoma, serif;
   --font-calligraphy: 'Amiri', 'Noto Naskh Arabic', serif;
   --header-h: 56px;
-  --bottom-nav-h: 58px;
+  --bottom-nav-h: 62px;
   --max-w: 1080px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --topbar-bg: rgba(255, 255, 255, 0.92);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-nav: 0 -4px 18px rgba(15, 23, 42, 0.06);
 }
 [data-theme="dark"] {
-  --bg: #0B1120;
-  --surface: #111827;
-  --surface-alt: #1E293B;
-  --border: #1F2937;
-  --border-strong: #334155;
+  --bg: #090F1D;
+  --surface: #111A2E;
+  --surface-alt: #182338;
+  --border: #1F2D45;
+  --border-strong: #2E405E;
   --text: #F8FAFC;
   --text-secondary: #CBD5E1;
   --text-muted: #94A3B8;
   --primary: #14B8A6;
   --primary-hover: #2DD4BF;
-  --primary-soft: rgba(20, 184, 166, 0.12);
-  --primary-tint: rgba(20, 184, 166, 0.22);
+  --primary-soft: rgba(20, 184, 166, 0.14);
+  --primary-tint: rgba(20, 184, 166, 0.26);
   --accent: #F59E0B;
-  --accent-soft: rgba(245, 158, 11, 0.15);
+  --accent-soft: rgba(245, 158, 11, 0.16);
   --success: #22C55E;
-  --success-soft: rgba(34, 197, 94, 0.15);
+  --success-soft: rgba(34, 197, 94, 0.16);
   --danger: #F87171;
-  --danger-soft: rgba(248, 113, 113, 0.15);
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --topbar-bg: rgba(17, 26, 46, 0.92);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-nav: 0 -4px 20px rgba(0, 0, 0, 0.38);
 }
 *, *::before, *::after {
   box-sizing: border-box;
@@ -153,6 +167,9 @@ html {
   overflow-x: clip;
   max-width: 100%;
 }
+html.is-app-shell #installPwaBtn {
+  display: none !important;
+}
 body {
   font-family: var(--font-sans);
   background: var(--bg);
@@ -164,8 +181,15 @@ body {
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 6px);
+  padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 10px);
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+body.kbd-open {
+  padding-bottom: 12px;
+}
+body.kbd-open .bottom-nav {
+  transform: translateY(120%);
+  pointer-events: none;
 }
 html[dir="rtl"] body {
   font-family: var(--font-arabic);
@@ -207,30 +231,44 @@ a {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+.safe-top-shield {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--safe-top);
+  background: var(--topbar-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 45;
+  pointer-events: none;
+}
 .topbar {
   position: sticky;
   top: 0;
   z-index: 40;
-  height: var(--header-h);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  min-height: calc(var(--header-h) + var(--safe-top));
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  background: var(--topbar-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
   display: flex;
   align-items: center;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
-[data-theme="dark"] .topbar {
-  background: rgba(17, 24, 39, 0.94);
-}
 .topbar.nav-hidden {
-  transform: translateY(-105%);
+  transform: translateY(calc(-100% - 4px));
 }
 .topbar-inner {
   width: 100%;
   max-width: var(--max-w);
   margin: 0 auto;
+  min-height: var(--header-h);
   padding: 0 14px;
   display: flex;
   align-items: center;
@@ -242,20 +280,22 @@ a {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1 1 auto;
   cursor: pointer;
 }
 .brand-mark {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: var(--primary);
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   color: #FFFFFF;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.26);
 }
 [data-theme="dark"] .brand-mark {
-  color: #0B1120;
+  color: #090F1D;
 }
 .brand-text {
   display: flex;
@@ -265,7 +305,7 @@ a {
 .brand-title {
   font-size: 0.94rem;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -318,7 +358,10 @@ a {
   align-items: center;
   justify-content: center;
   position: relative;
-  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s, transform 0.1s;
+}
+.icon-btn:active {
+  transform: scale(0.94);
 }
 .icon-btn:hover {
   border-color: var(--border-strong);
@@ -326,36 +369,37 @@ a {
   color: var(--text);
 }
 .lang-pill {
-  padding: 0 9px;
+  padding: 0 10px;
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.03em;
 }
 .badge-dot {
   position: absolute;
-  top: 3px;
-  inset-inline-end: 3px;
+  top: 2px;
+  inset-inline-end: 2px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
   border-radius: var(--radius-pill);
   background: var(--primary);
   color: #FFFFFF;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   font-weight: 700;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 [data-theme="dark"] .badge-dot {
-  color: #0B1120;
+  color: #090F1D;
 }
 .offline-banner {
   display: none;
   background: var(--accent-soft);
   color: var(--accent);
   text-align: center;
-  padding: 6px 12px;
+  padding: 7px calc(12px + var(--safe-right)) 7px calc(12px + var(--safe-left));
   font-size: 0.78rem;
   font-weight: 600;
   border-bottom: 1px solid var(--border);
@@ -367,7 +411,7 @@ a {
   width: 100%;
   max-width: var(--max-w);
   margin: 0 auto;
-  padding: 16px;
+  padding: 16px calc(16px + var(--safe-right)) 16px calc(16px + var(--safe-left));
   flex: 1;
 }
 .view-panel {
@@ -382,24 +426,32 @@ a {
   to { opacity: 1; transform: translateY(0); }
 }
 .date-banner {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: linear-gradient(135deg, var(--primary-soft) 0%, var(--surface) 62%);
+  border: 1px solid var(--primary-tint);
   border-radius: var(--radius-lg);
-  padding: 14px 16px;
-  margin-bottom: 16px;
+  padding: 15px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 10px 12px;
+}
+.date-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 .date-primary {
-  font-size: 1.05rem;
+  font-size: 1.06rem;
   font-weight: 700;
   color: var(--primary);
+  line-height: 1.35;
 }
 .date-secondary {
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   color: var(--text-muted);
 }
 .pill-tag {
@@ -408,7 +460,7 @@ a {
   gap: 6px;
   padding: 5px 11px;
   border-radius: var(--radius-pill);
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 600;
   line-height: 1.35;
   max-width: 100%;
@@ -437,11 +489,14 @@ a {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 18px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
 }
 .card-highlight {
+  position: relative;
   border-color: var(--primary);
-  background: linear-gradient(180deg, var(--primary-soft) 0%, var(--surface) 48%);
+  background: linear-gradient(165deg, var(--primary-soft) 0%, var(--surface) 52%);
+  box-shadow: var(--shadow-md);
 }
 .card-header {
   display: flex;
@@ -456,9 +511,9 @@ a {
   flex: 1 1 180px;
 }
 .card-title {
-  font-size: 1.05rem;
+  font-size: 1.04rem;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.38;
   overflow-wrap: anywhere;
 }
 .card-subtitle {
@@ -477,18 +532,32 @@ a {
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 14px;
 }
 .grid-3 {
   display: grid;
   grid-template-columns: 1fr;
   gap: 12px;
 }
+.offsets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.hijri-conv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.hijri-conv-grid select {
+  grid-column: 1 / -1;
+}
 .quick-tools-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 .quick-tool-btn {
   display: flex;
@@ -499,57 +568,81 @@ a {
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--surface);
+  box-shadow: var(--shadow-xs);
   text-align: start;
-  transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.1s, box-shadow 0.15s;
 }
 .quick-tool-btn > span:last-child {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 1px;
 }
 .quick-tool-btn:hover {
   border-color: var(--primary);
   background: var(--primary-soft);
 }
 .quick-tool-btn:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 .quick-tool-ico {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   background: var(--primary-soft);
   color: var(--primary);
   display: grid;
   place-items: center;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   flex-shrink: 0;
 }
 .quick-tool-lbl {
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 700;
   color: var(--text);
-  line-height: 1.25;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 .quick-tool-sub {
   font-size: 0.72rem;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .time-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin: 12px 0;
 }
 .time-grid.cols-5 {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.time-grid.cols-5 .time-box:nth-child(1),
+.time-grid.cols-5 .time-box:nth-child(2) {
+  grid-column: span 3;
+}
+.time-grid.cols-5 .time-box:nth-child(3),
+.time-grid.cols-5 .time-box:nth-child(4),
+.time-grid.cols-5 .time-box:nth-child(5) {
+  grid-column: span 2;
 }
 .time-box {
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 10px 6px;
+  padding: 11px 6px;
   text-align: center;
+}
+.card-highlight .time-box {
+  background: var(--surface);
+  border-color: var(--primary-tint);
+  box-shadow: var(--shadow-xs);
 }
 .time-val {
   font-size: 1.35rem;
@@ -662,11 +755,12 @@ a {
 }
 .subtabs {
   display: flex;
-  gap: 6px;
+  gap: 7px;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scroll-snap-type: x proximity;
-  padding-bottom: 4px;
+  scroll-padding-inline: 12px;
+  padding: 2px 2px 6px;
   margin-bottom: 14px;
   scrollbar-width: none;
 }
@@ -674,7 +768,7 @@ a {
   display: none;
 }
 .subtab-btn {
-  padding: 8px 14px;
+  padding: 8px 15px;
   min-height: 40px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
@@ -684,15 +778,21 @@ a {
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all 0.15s;
+  scroll-snap-align: center;
+  box-shadow: var(--shadow-xs);
+  transition: all 0.15s ease;
+}
+.subtab-btn:active {
+  transform: scale(0.97);
 }
 .subtab-btn.active {
   background: var(--primary);
   border-color: var(--primary);
   color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22);
 }
 [data-theme="dark"] .subtab-btn.active {
-  color: #0B1120;
+  color: #090F1D;
 }
 .subpanel {
   display: none;
@@ -743,24 +843,27 @@ a {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scroll-snap-type: x proximity;
-  padding-bottom: 4px;
-  margin-bottom: 14px;
+  scroll-padding-inline: 10px;
+  padding: 2px 2px 6px;
+  margin-bottom: 12px;
   scrollbar-width: none;
 }
 .filter-pills::-webkit-scrollbar {
   display: none;
 }
 .filter-pill {
-  padding: 6px 12px;
-  min-height: 34px;
+  padding: 6px 13px;
+  min-height: 36px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-secondary);
-  font-size: 0.78rem;
+  font-size: 0.79rem;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
+  scroll-snap-align: center;
+  transition: all 0.15s ease;
 }
 .filter-pill.active {
   background: var(--primary-soft);
@@ -790,10 +893,14 @@ a {
   border-radius: var(--radius);
   padding: 14px 16px;
   cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
 }
 .timeline-card:hover {
   border-color: var(--primary);
+}
+.timeline-card:active {
+  transform: scale(0.99);
 }
 .timeline-card::before {
   content: '';
@@ -827,7 +934,7 @@ a {
 }
 .names-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
   gap: 10px;
 }
 .name-card {
@@ -840,15 +947,25 @@ a {
   justify-content: space-between;
   gap: 8px;
   cursor: pointer;
-  transition: border-color 0.15s;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
 }
 .name-card:hover {
   border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+.name-card:active {
+  transform: scale(0.97);
+}
+.name-action-btn {
+  width: 32px;
+  height: 32px;
 }
 .name-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 4px;
 }
 .name-num {
   font-size: 0.72rem;
@@ -860,7 +977,7 @@ a {
 }
 .name-ar {
   font-family: var(--font-calligraphy);
-  font-size: 1.65rem;
+  font-size: 1.7rem;
   font-weight: 700;
   color: var(--primary);
   text-align: center;
@@ -885,6 +1002,7 @@ a {
   border-radius: var(--radius-lg);
   padding: 16px;
   margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
 }
 .dua-card.completed-dhikr {
   border-color: var(--success);
@@ -892,12 +1010,13 @@ a {
 }
 .quote-arabic {
   font-family: var(--font-calligraphy);
-  font-size: 1.35rem;
-  line-height: 2;
+  font-size: clamp(1.22rem, 3.8vw, 1.46rem);
+  line-height: 2.1;
   color: var(--text);
   background: var(--surface-alt);
+  border-inline-start: 3px solid var(--primary);
   border-radius: var(--radius);
-  padding: 12px 14px;
+  padding: 13px 15px;
   margin: 10px 0;
   direction: rtl;
   text-align: right;
@@ -920,8 +1039,8 @@ a {
   color: var(--text-secondary);
   background: var(--primary-soft);
   border-inline-start: 3px solid var(--primary);
-  padding: 8px 12px;
-  border-radius: 6px;
+  padding: 9px 12px;
+  border-radius: 8px;
   margin: 10px 0;
 }
 .quote-footer {
@@ -936,6 +1055,10 @@ a {
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+.quote-footer > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .tasbih-wrap {
   display: flex;
   flex-direction: column;
@@ -945,21 +1068,24 @@ a {
 }
 .tasbih-ring-btn {
   position: relative;
-  width: 210px;
-  height: 210px;
+  width: 214px;
+  height: 214px;
   border-radius: 50%;
   background: var(--surface-alt);
   border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(15, 118, 110, 0.13);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   user-select: none;
   -webkit-user-select: none;
-  transition: transform 0.08s ease;
+  touch-action: manipulation;
+  transition: transform 0.08s ease, box-shadow 0.15s ease;
 }
 .tasbih-ring-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
+  box-shadow: 0 3px 12px rgba(15, 118, 110, 0.22);
 }
 .tasbih-ring-svg {
   position: absolute;
@@ -995,25 +1121,34 @@ a {
   width: 100%;
   text-align: center;
   background: var(--primary-soft);
+  border: 1px solid var(--primary-tint);
   border-radius: var(--radius);
-  padding: 12px 16px;
+  padding: 13px 16px;
 }
 .tasbih-dhikr-ar {
   font-family: var(--font-calligraphy);
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   color: var(--primary);
   font-weight: 700;
 }
 .tasbih-controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
   width: 100%;
+}
+.tasbih-controls .btn {
+  padding: 0 8px;
+  width: 100%;
+}
+.tasbih-controls .btn.active-target {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 .tasbih-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
 }
@@ -1082,6 +1217,7 @@ a {
 }
 .prayer-row.current {
   border-color: var(--primary);
+  border-inline-start: 4px solid var(--primary);
   background: var(--primary-soft);
 }
 .prayer-row-left {
@@ -1171,6 +1307,10 @@ a {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+.qada-btn {
+  width: 32px;
+  height: 32px;
 }
 .sunnah-check-list {
   display: grid;
@@ -1556,67 +1696,82 @@ a {
 .bottom-nav {
   position: fixed;
   bottom: 0;
-  inset-inline: 0;
-  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  left: 0;
+  right: 0;
+  height: calc(var(--bottom-nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  background: var(--topbar-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--border);
+  box-shadow: var(--shadow-nav);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   z-index: 40;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
-[data-theme="dark"] .bottom-nav {
-  background: rgba(17, 24, 39, 0.94);
-}
 .bottom-nav.nav-hidden {
-  transform: translateY(105%);
+  transform: translateY(115%);
 }
 .bottom-nav-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   color: var(--text-muted);
-  font-size: 0.67rem;
+  font-size: 0.69rem;
   font-weight: 600;
-  padding: 5px 2px;
+  line-height: 1.25;
+  padding: 5px 2px 3px;
   min-width: 0;
+  transition: color 0.15s ease, transform 0.12s ease;
 }
-.bottom-nav-btn span {
+.bottom-nav-btn:active {
+  transform: scale(0.93);
+}
+.bottom-nav-btn > span:last-child {
   max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.bottom-nav-btn.active {
-  color: var(--primary);
-}
-.bottom-nav-btn.active svg {
-  background: var(--primary-soft);
+.bottom-nav-ico {
+  width: 44px;
+  height: 28px;
   border-radius: var(--radius-pill);
-  padding: 3px 10px;
-  width: 40px;
-  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease;
 }
 .bottom-nav-btn svg {
-  width: 21px;
-  height: 21px;
-  transition: background-color 0.15s, padding 0.15s;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.bottom-nav-btn.active {
+  color: var(--primary);
+  font-weight: 700;
+}
+.bottom-nav-btn.active .bottom-nav-ico {
+  background: var(--primary-soft);
 }
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   z-index: 100;
   display: none;
   align-items: flex-end;
   justify-content: center;
-  padding: 0;
+  padding: calc(var(--safe-top) + 12px) var(--safe-right) 0 var(--safe-left);
 }
 .modal-backdrop.open {
   display: flex;
@@ -1624,40 +1779,59 @@ a {
 .modal-sheet {
   width: 100%;
   max-width: 560px;
-  max-height: 90vh;
-  max-height: 88dvh;
+  max-height: calc(100vh - var(--safe-top) - 12px);
+  max-height: calc(100dvh - var(--safe-top) - 12px);
   background: var(--surface);
-  border-top-left-radius: var(--radius-lg);
-  border-top-right-radius: var(--radius-lg);
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
   border: 1px solid var(--border);
+  box-shadow: 0 -10px 34px rgba(15, 23, 42, 0.2);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: slideUp 0.2s ease;
+  animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes slideUp {
-  from { transform: translateY(20px); opacity: 0; }
+  from { transform: translateY(28px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 .modal-head {
-  padding: 16px 18px;
+  padding: 15px 18px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  min-width: 0;
+}
+.modal-head > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.modal-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 .modal-title {
   font-size: 1.05rem;
   font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 .modal-body {
   padding: 18px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   flex: 1;
 }
+.modal-body:last-child {
+  padding-bottom: calc(18px + var(--safe-bottom));
+}
 .modal-foot {
-  padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 18px calc(12px + var(--safe-bottom));
   border-top: 1px solid var(--border);
   display: flex;
   justify-content: flex-end;
@@ -1686,7 +1860,7 @@ a {
 }
 .seg-btn {
   min-height: 36px;
-  border-radius: 6px;
+  border-radius: 7px;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-secondary);
@@ -1695,27 +1869,34 @@ a {
   background: var(--surface);
   color: var(--primary);
   border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
 }
 .toast-stack {
   position: fixed;
-  bottom: calc(var(--bottom-nav-h) + 14px);
-  inset-inline: 16px;
+  bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px);
+  inset-inline: calc(16px + var(--safe-left));
   z-index: 200;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   pointer-events: none;
+  transition: bottom 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.nav-hidden-state .toast-stack,
+body.kbd-open .toast-stack {
+  bottom: calc(var(--safe-bottom) + 16px);
 }
 .toast {
   background: var(--text);
   color: var(--bg);
   padding: 10px 16px;
   border-radius: var(--radius-pill);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  max-width: 420px;
+  max-width: min(420px, calc(100vw - 32px));
   text-align: center;
+  box-shadow: var(--shadow-md);
   pointer-events: auto;
   animation: fadeIn 0.2s ease;
 }
@@ -1727,11 +1908,15 @@ a {
   background: var(--danger);
   color: #FFFFFF;
 }
+.toast.info {
+  background: var(--primary);
+  color: #FFFFFF;
+}
 .app-footer {
   max-width: var(--max-w);
   width: 100%;
   margin: 12px auto 0;
-  padding: 16px;
+  padding: 16px calc(16px + var(--safe-right)) 16px calc(16px + var(--safe-left));
   border-top: 1px solid var(--border);
   display: flex;
   flex-wrap: wrap;
@@ -1774,46 +1959,77 @@ a {
   color: var(--text-secondary);
   margin-top: 8px;
 }
+.flashcard-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 @media (max-width: 767px) {
   .topbar-inner {
     padding: 0 10px;
     gap: 6px;
   }
   .brand {
-    gap: 7px;
+    gap: 8px;
   }
   .brand-mark {
     width: 32px;
     height: 32px;
-    border-radius: 8px;
+    border-radius: 9px;
   }
   .brand-title {
-    font-size: 0.86rem;
+    font-size: 0.88rem;
   }
   .brand-sub {
     display: none;
   }
   .topbar-actions {
-    gap: 4px;
+    gap: 2px;
   }
-  .icon-btn {
+  .topbar-actions .icon-btn {
+    min-width: 36px;
+    height: 36px;
+    border-color: transparent;
+    background: transparent;
+    border-radius: 10px;
+  }
+  .topbar-actions .icon-btn:hover,
+  .topbar-actions .icon-btn:active {
+    background: var(--surface-alt);
+    border-color: transparent;
+  }
+  .topbar-actions .lang-pill {
     min-width: 34px;
-    height: 34px;
-  }
-  .lang-pill {
-    padding: 0 7px;
-    font-size: 0.7rem;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 0.72rem;
+    border-radius: var(--radius-pill);
+    background: var(--primary-soft);
+    color: var(--primary);
   }
   .app-main {
-    padding: 12px 10px;
+    padding: 12px calc(11px + var(--safe-right)) 14px calc(11px + var(--safe-left));
   }
   .date-banner {
-    padding: 12px;
+    padding: 13px 14px;
     margin-bottom: 12px;
+    gap: 10px;
+  }
+  .date-banner-actions {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
   }
   .card, .hadith-card, .dua-card {
-    padding: 14px 12px;
-    border-radius: 14px;
+    padding: 15px 13px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+  }
+  .card-header {
+    gap: 8px 10px;
     margin-bottom: 12px;
   }
   .grid-2 {
@@ -1823,54 +2039,100 @@ a {
     font-size: 16px;
   }
   .search-bar {
-    gap: 6px;
+    gap: 8px;
   }
   .search-input-wrap {
     min-width: 100%;
+  }
+  .search-bar > .btn {
+    flex: 1 1 0;
   }
   #quranReciterSelect {
     width: 100% !important;
     min-width: 0 !important;
   }
   .quote-arabic {
-    font-size: 1.24rem;
-    line-height: 2.05;
-    padding: 10px 12px;
+    font-size: clamp(1.2rem, 4.4vw, 1.38rem);
+    line-height: 2.1;
+    padding: 12px 13px;
+  }
+  .quote-footer {
+    gap: 8px;
+  }
+  .quote-footer > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .time-box {
-    padding: 8px 4px;
+    padding: 9px 5px;
   }
   .time-val {
-    font-size: 1.18rem;
+    font-size: 1.2rem;
   }
   .time-lbl {
-    font-size: 0.68rem;
+    font-size: 0.69rem;
   }
   .tasbih-ring-btn {
-    width: 192px;
-    height: 192px;
+    width: 204px;
+    height: 204px;
   }
   .tasbih-count-num {
-    font-size: 2.6rem;
+    font-size: 2.75rem;
   }
   .compass-dial {
-    width: 210px;
-    height: 210px;
+    width: 212px;
+    height: 212px;
+  }
+  #qiblaMap {
+    height: 240px;
+  }
+  .modal-sheet {
+    max-width: 100% !important;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+  }
+  .modal-sheet::before {
+    content: '';
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--border-strong);
+    margin: 9px auto 2px;
+    flex-shrink: 0;
   }
   .modal-head {
-    padding: 13px 14px;
+    padding: 10px 14px 12px;
+    flex-wrap: wrap;
   }
   .modal-body {
     padding: 14px;
   }
+  .modal-body:last-child {
+    padding-bottom: calc(16px + var(--safe-bottom));
+  }
   .modal-foot {
-    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 14px calc(12px + var(--safe-bottom));
+    justify-content: space-between;
+  }
+  .modal-foot .btn {
+    flex: 1 1 auto;
   }
   .flashcard-ar {
-    font-size: 2.15rem;
+    font-size: 2.2rem;
+  }
+  .flashcard-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .flashcard-controls .pill-tag {
+    justify-content: center;
   }
   .app-footer {
-    padding: 14px 12px;
+    padding: 14px calc(12px + var(--safe-right)) 14px calc(12px + var(--safe-left));
     justify-content: center;
     text-align: center;
   }
@@ -1885,63 +2147,70 @@ a {
     width: 100%;
     margin-bottom: 4px;
   }
+  .cal-dow {
+    font-size: 0.67rem;
+  }
   .cal-cell {
     min-height: 46px;
     padding: 2px;
   }
   .cal-h-day {
-    font-size: 0.84rem;
+    font-size: 0.85rem;
   }
   .cal-g-day {
     font-size: 0.6rem;
   }
   .salah-tracker-grid {
-    gap: 4px;
+    gap: 5px;
   }
   .salah-check-btn {
     padding: 8px 2px;
-    font-size: 0.7rem;
-    min-height: 56px;
+    font-size: 0.72rem;
+    min-height: 58px;
   }
   .week-strip {
-    gap: 3px;
+    gap: 4px;
   }
   .week-day-btn {
-    padding: 5px 1px;
-    font-size: 0.64rem;
+    padding: 6px 2px;
+    font-size: 0.66rem;
   }
   .quick-tools-grid {
     gap: 8px;
   }
   .quick-tool-btn {
-    padding: 10px 9px;
+    padding: 11px 10px;
     gap: 8px;
   }
   .quick-tool-ico {
-    width: 32px;
-    height: 32px;
-    font-size: 0.95rem;
+    width: 34px;
+    height: 34px;
+    font-size: 0.98rem;
   }
   .quick-tool-lbl {
     font-size: 0.8rem;
   }
   .names-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   .name-card {
-    padding: 11px 8px;
+    padding: 11px 9px;
   }
   .name-ar {
-    font-size: 1.45rem;
+    font-size: 1.5rem;
   }
 }
-@media (max-width: 375px) {
+@media (max-width: 360px) {
   .qada-grid, .sunnah-check-list {
     grid-template-columns: 1fr;
   }
-  .quick-tools-grid {
-    grid-template-columns: 1fr;
+  .brand-title {
+    font-size: 0.82rem;
+  }
+  .topbar-actions .icon-btn {
+    min-width: 33px;
+    height: 33px;
   }
 }
 @media (min-width: 768px) {
@@ -1966,6 +2235,15 @@ a {
   .grid-3 {
     grid-template-columns: repeat(3, 1fr);
   }
+  .offsets-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .hijri-conv-grid {
+    grid-template-columns: 1fr 1.5fr 0.85fr;
+  }
+  .hijri-conv-grid select {
+    grid-column: auto;
+  }
   .quick-tools-grid {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -1981,16 +2259,29 @@ a {
   .time-grid.cols-5 {
     grid-template-columns: repeat(5, 1fr);
   }
+  .time-grid.cols-5 .time-box:nth-child(n) {
+    grid-column: auto;
+  }
+  .tasbih-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tasbih-controls .btn {
+    width: auto;
+    padding: 0 12px;
+  }
   .modal-backdrop {
     align-items: center;
     padding: 20px;
   }
   .modal-sheet {
     border-radius: var(--radius-lg);
+    max-height: 88dvh;
   }
 }
 @media print {
-  .topbar, .bottom-nav, .modal-backdrop, .toast-stack, .btn, .icon-btn, .subtabs, .search-bar, .offline-banner {
+  .safe-top-shield, .topbar, .bottom-nav, .modal-backdrop, .toast-stack, .btn, .icon-btn, .subtabs, .search-bar, .offline-banner {
     display: none !important;
   }
   body {
@@ -2000,12 +2291,14 @@ a {
   }
   .card {
     border: 1px solid #CCCCCC;
+    box-shadow: none;
     break-inside: avoid;
   }
 }
 </style>
 </head>
 <body>
+<div class="safe-top-shield" aria-hidden="true"></div>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand" onclick="switchTab('home')">
@@ -2055,7 +2348,7 @@ a {
         <div class="date-primary" id="bannerHijriDate"></div>
         <div class="date-secondary" id="bannerGregorianDate"></div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      <div class="date-banner-actions">
         <span class="pill-tag accent" id="bannerNextEvent"></span>
         <button class="btn btn-soft btn-sm" onclick="switchTab('prayer'); switchSubtab('prayer','calendar')" data-i18n="openCalendar">کیلنڈر و کنورٹر</button>
       </div>
@@ -2482,7 +2775,7 @@ a {
           <hr style="border:none;border-top:1px solid var(--border);margin:14px 0"/>
           <div class="form-group">
             <label class="form-label" data-i18n="hijriDateLabel">ہجری تاریخ</label>
-            <div class="grid-3" style="gap:8px;margin-bottom:8px">
+            <div class="hijri-conv-grid">
               <input type="number" class="input" id="convHijriYear" min="1" max="2000" placeholder="1448"/>
               <select class="select" id="convHijriMonth"></select>
               <input type="number" class="input" id="convHijriDay" min="1" max="30" value="12"/>
@@ -2653,11 +2946,11 @@ a {
               <span class="tasbih-target-lbl tabular" id="tasbihTargetDisplay">/ 33</span>
             </button>
             <div class="tasbih-controls">
-              <button class="btn btn-outline btn-sm" onclick="setTasbihTarget(33)">33</button>
-              <button class="btn btn-outline btn-sm" onclick="setTasbihTarget(99)">99</button>
-              <button class="btn btn-outline btn-sm" onclick="setTasbihTarget(100)">100</button>
-              <button class="btn btn-outline btn-sm" onclick="setTasbihTarget(313)">313</button>
-              <button class="btn btn-outline btn-sm" onclick="setTasbihTarget(0)">∞</button>
+              <button class="btn btn-outline btn-sm" data-tasbih-target="33" onclick="setTasbihTarget(33)">33</button>
+              <button class="btn btn-outline btn-sm" data-tasbih-target="99" onclick="setTasbihTarget(99)">99</button>
+              <button class="btn btn-outline btn-sm" data-tasbih-target="100" onclick="setTasbihTarget(100)">100</button>
+              <button class="btn btn-outline btn-sm" data-tasbih-target="313" onclick="setTasbihTarget(313)">313</button>
+              <button class="btn btn-outline btn-sm" data-tasbih-target="0" onclick="setTasbihTarget(0)">∞</button>
               <button class="btn btn-outline btn-sm" onclick="promptCustomTasbihTarget()" data-i18n="customTargetBtn">ہدف</button>
               <button class="btn btn-outline btn-sm" onclick="decrementTasbih()">-1</button>
               <button class="btn btn-danger-soft btn-sm" onclick="confirmResetTasbih()" data-i18n="resetBtn">ری سیٹ</button>
@@ -2809,23 +3102,23 @@ a {
 
 <nav class="bottom-nav" aria-label="Mobile navigation">
   <button class="bottom-nav-btn active" data-tab="home" onclick="switchTab('home')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="bottom-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
     <span data-i18n="navHome">ہوم</span>
   </button>
   <button class="bottom-nav-btn" data-tab="seerah" onclick="switchTab('seerah')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    <span class="bottom-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
     <span data-i18n="navSeerah">سیرت</span>
   </button>
   <button class="bottom-nav-btn" data-tab="prayer" onclick="switchTab('prayer')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+    <span class="bottom-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
     <span data-i18n="navPrayer">نماز</span>
   </button>
   <button class="bottom-nav-btn" data-tab="dhikr" onclick="switchTab('dhikr')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <span class="bottom-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
     <span data-i18n="navDhikr">اذکار</span>
   </button>
   <button class="bottom-nav-btn" data-tab="names" onclick="switchTab('names')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    <span class="bottom-nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
     <span data-i18n="navNames">اسماء</span>
   </button>
 </nav>
@@ -2906,7 +3199,7 @@ a {
 
       <div class="form-group">
         <label class="form-label" data-i18n="prayerOffsetsLbl">اوقاتِ نماز کی منٹ ایڈجسٹمنٹ (± منٹ)</label>
-        <div class="grid-3" style="gap:8px">
+        <div class="offsets-grid">
           <div><label class="date-secondary" for="offsetFajr" data-i18n="prayerFajr">فجر</label><input type="number" class="input" id="offsetFajr" min="-30" max="30" onchange="savePrayerOffsets()"/></div>
           <div><label class="date-secondary" for="offsetDhuhr" data-i18n="prayerDhuhr">ظہر</label><input type="number" class="input" id="offsetDhuhr" min="-30" max="30" onchange="savePrayerOffsets()"/></div>
           <div><label class="date-secondary" for="offsetAsr" data-i18n="prayerAsr">عصر</label><input type="number" class="input" id="offsetAsr" min="-30" max="30" onchange="savePrayerOffsets()"/></div>
@@ -3021,19 +3314,19 @@ a {
   <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="flashcardTitle">
     <div class="modal-head">
       <h2 class="modal-title" id="flashcardTitle"></h2>
-      <div style="display:flex;gap:6px">
+      <div class="modal-head-actions">
         <button class="btn btn-outline btn-sm" id="flashcardStudyBtn" onclick="toggleFlashcardStudyMode()" data-i18n="studyModeBtn">حفظ موڈ</button>
         <button class="icon-btn" onclick="closeModal('flashcardModal')" aria-label="Close">✕</button>
       </div>
     </div>
     <div class="modal-body">
       <div class="flashcard-box" id="flashcardContent" onclick="revealFlashcardMeaning()"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="flashcard-controls">
         <button class="btn btn-outline btn-sm" onclick="stepFlashcard(-1)" data-i18n="prevBtn">پچھلا</button>
         <span class="pill-tag muted tabular" id="flashcardProgress">1 / 99</span>
-        <button class="btn btn-outline btn-sm" onclick="speakActiveFlashcard()">🔊</button>
-        <button class="btn btn-outline btn-sm" onclick="shuffleFlashcard()" data-i18n="shuffleBtn">بے ترتیب</button>
         <button class="btn btn-primary btn-sm" onclick="stepFlashcard(1)" data-i18n="nextBtn">اگلا</button>
+        <button class="btn btn-outline btn-sm" onclick="speakActiveFlashcard()">🔊</button>
+        <button class="btn btn-outline btn-sm" style="grid-column:span 2" onclick="shuffleFlashcard()" data-i18n="shuffleBtn">بے ترتیب</button>
       </div>
     </div>
   </div>
@@ -3046,7 +3339,7 @@ a {
         <h2 class="modal-title" id="monthlyPrayerTitle" data-i18n="monthlyScheduleTitle">30 روزہ اوقاتِ نماز کا جدول</h2>
         <div class="card-subtitle" id="monthlyPrayerSub"></div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <div class="modal-head-actions">
         <button class="btn btn-outline btn-sm" onclick="exportMonthlyCsv()" data-i18n="exportCsvBtn">CSV</button>
         <button class="btn btn-soft btn-sm" onclick="printMonthlySchedule()" data-i18n="printBtn">پرنٹ / PDF</button>
         <button class="icon-btn" onclick="closeModal('monthlyPrayerModal')" aria-label="Close">✕</button>
@@ -3141,6 +3434,13 @@ const HIJRI_MONTHS = {
 };
 
 const WEEKDAYS = {
+  ur: ['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'],
+  en: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+  ar: ['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],
+  id: ['Min','Sen','Sel','Rab','Kam','Jum','Sab']
+};
+
+const WEEKDAYS_SHORT = {
   ur: ['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'],
   en: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
   ar: ['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],
@@ -7297,6 +7597,9 @@ let activeQuranAudio = null;
 let activeQuranAudioId = null;
 let activeQuranAyahIndex = 0;
 let deferredInstallPrompt = null;
+let relatedAppInstalled = false;
+let handlingModalPop = false;
+let modalHistoryDepth = 0;
 
 function t(key) {
   return (I18N[state.language] && I18N[state.language][key]) || I18N.en[key] || key;
@@ -7701,18 +8004,50 @@ function showToast(message, type = '') {
 function openModal(id) {
   const m = document.getElementById(id);
   if (!m) return;
+  const wasOpen = m.classList.contains('open');
   m.classList.add('open');
   document.body.style.overflow = 'hidden';
+  showNavBars();
+  if (!wasOpen && window.history && typeof window.history.pushState === 'function') {
+    try {
+      window.history.pushState({ modal: id }, '');
+      modalHistoryDepth++;
+    } catch (e) {}
+  }
 }
 
-function closeModal(id) {
+function closeModal(id, fromPop = false) {
   const m = document.getElementById(id);
   if (!m) return;
+  const wasOpen = m.classList.contains('open');
   m.classList.remove('open');
   if (!document.querySelector('.modal-backdrop.open')) {
     document.body.style.overflow = '';
   }
+  if (wasOpen && !fromPop && modalHistoryDepth > 0 && window.history && window.history.state && window.history.state.modal === id) {
+    modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+    handlingModalPop = true;
+    try {
+      window.history.back();
+    } catch (e) {
+      handlingModalPop = false;
+    }
+    setTimeout(() => { handlingModalPop = false; }, 120);
+  }
 }
+
+window.addEventListener('popstate', () => {
+  if (handlingModalPop) {
+    handlingModalPop = false;
+    return;
+  }
+  const openModals = document.querySelectorAll('.modal-backdrop.open');
+  if (openModals.length) {
+    const topModal = openModals[openModals.length - 1];
+    modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+    closeModal(topModal.id, true);
+  }
+});
 
 function backdropClose(event, id) {
   if (event.target.id === id) closeModal(id);
@@ -7736,7 +8071,7 @@ function applyTheme() {
   }
   document.documentElement.setAttribute('data-theme', effective);
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', effective === 'dark' ? '#0B1120' : '#0F766E');
+  if (metaTheme) metaTheme.setAttribute('content', effective === 'dark' ? '#090F1D' : '#0F766E');
   document.getElementById('themeIconSun').style.display = effective === 'dark' ? 'block' : 'none';
   document.getElementById('themeIconMoon').style.display = effective === 'dark' ? 'none' : 'block';
   ['light','dark','system'].forEach(m => {
@@ -7818,10 +8153,11 @@ function showNavBars() {
   const bot = document.querySelector('.bottom-nav');
   if (top) top.classList.remove('nav-hidden');
   if (bot) bot.classList.remove('nav-hidden');
+  document.body.classList.remove('nav-hidden-state');
 }
 
 function initAutoHideNavBars() {
-  let lastY = window.scrollY || 0;
+  let lastY = Math.max(0, window.scrollY || 0);
   let ticking = false;
   const onScroll = () => {
     if (ticking) return;
@@ -7829,25 +8165,28 @@ function initAutoHideNavBars() {
     const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 16));
     raf(() => {
       ticking = false;
-      const curY = window.scrollY || 0;
+      const curY = Math.max(0, window.scrollY || 0);
       const top = document.querySelector('.topbar');
       const bot = document.querySelector('.bottom-nav');
       if (!top && !bot) return;
-      if (document.querySelector('.modal-backdrop.open') || curY <= 36) {
+      if (document.querySelector('.modal-backdrop.open') || document.body.classList.contains('kbd-open') || curY <= 36) {
         if (top) top.classList.remove('nav-hidden');
         if (bot) bot.classList.remove('nav-hidden');
+        document.body.classList.remove('nav-hidden-state');
         lastY = curY;
         return;
       }
       const delta = curY - lastY;
-      if (Math.abs(delta) < 10) return;
+      if (Math.abs(delta) < 12) return;
       const nearBottom = (window.innerHeight + curY) >= ((document.documentElement.scrollHeight || 0) - 48);
       if (delta > 0 && curY > 72 && !nearBottom) {
         if (top) top.classList.add('nav-hidden');
         if (bot) bot.classList.add('nav-hidden');
+        document.body.classList.add('nav-hidden-state');
       } else {
         if (top) top.classList.remove('nav-hidden');
         if (bot) bot.classList.remove('nav-hidden');
+        document.body.classList.remove('nav-hidden-state');
       }
       lastY = curY;
     });
@@ -7868,9 +8207,17 @@ function switchTab(tab) {
 }
 
 function switchSubtab(group, sub) {
+  let activeBtn = null;
   document.querySelectorAll(`.subtabs[data-group="${group}"] .subtab-btn`).forEach(b => {
-    b.classList.toggle('active', b.getAttribute('data-sub') === sub);
+    const isMatch = b.getAttribute('data-sub') === sub;
+    b.classList.toggle('active', isMatch);
+    if (isMatch) activeBtn = b;
   });
+  if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+    try {
+      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    } catch (e) {}
+  }
   document.querySelectorAll(`#view-${group} .subpanel`).forEach(p => {
     p.classList.toggle('active', p.id === `${group}-${sub}`);
   });
@@ -9755,7 +10102,7 @@ function renderSalahTracker() {
     `;
   }).join('');
 
-  const dows = WEEKDAYS[state.language] || WEEKDAYS.en;
+  const dows = WEEKDAYS_SHORT[state.language] || WEEKDAYS_SHORT.en;
   const weekHtml = [];
   const now = new Date();
   for (let offset = 6; offset >= 0; offset--) {
@@ -9765,7 +10112,7 @@ function renderSalahTracker() {
     const isSel = k === selectedSalahDayKey;
     weekHtml.push(`
       <button type="button" class="week-day-btn${isSel ? ' active-day' : ''}${cnt === 5 ? ' perfect-day' : ''}" onclick="selectSalahDay('${k}')">
-        <span>${escapeHtml(dows[dt.getDay()].slice(0, 3))}</span>
+        <span>${escapeHtml(dows[dt.getDay()])}</span>
         <strong>${cnt}/5</strong>
       </button>
     `);
@@ -9811,9 +10158,9 @@ function renderQadaTracker() {
     <div class="qada-item">
       <span style="font-weight:600;font-size:0.84rem">${escapeHtml(prayerKeyToLabel(p))}</span>
       <div class="qada-stepper">
-        <button type="button" class="btn-icon-sm" style="width:28px;height:28px" onclick="adjustQada('${p}',-1)">-</button>
+        <button type="button" class="btn-icon-sm qada-btn" onclick="adjustQada('${p}',-1)">-</button>
         <strong style="min-width:26px;text-align:center">${state.qadaLog[p] || 0}</strong>
-        <button type="button" class="btn-icon-sm" style="width:28px;height:28px" onclick="adjustQada('${p}',1)">+</button>
+        <button type="button" class="btn-icon-sm qada-btn" onclick="adjustQada('${p}',1)">+</button>
       </div>
     </div>
   `).join('');
@@ -10234,10 +10581,10 @@ function renderZakatCalculation() {
   if (!body) return;
   body.innerHTML = `
     <div class="info-list tabular">
-      <div class="info-item" style="display:flex;justify-content:space-between"><span>${escapeHtml(t('zakatTotalAssets'))}</span><strong>${fmt(m.totalAssets)}</strong></div>
-      <div class="info-item" style="display:flex;justify-content:space-between"><span>${escapeHtml(t('zakatTotalDebts'))}</span><strong>- ${fmt(m.debt)}</strong></div>
-      <div class="info-item" style="display:flex;justify-content:space-between"><span>${escapeHtml(t('zakatNetWealth'))}</span><strong>${fmt(m.netWealth)}</strong></div>
-      <div class="info-item" style="display:flex;justify-content:space-between"><span>${escapeHtml(t('zakatNisabThreshold'))}</span><strong>${fmt(m.nisab)}</strong></div>
+      <div class="info-item" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${escapeHtml(t('zakatTotalAssets'))}</span><strong>${fmt(m.totalAssets)}</strong></div>
+      <div class="info-item" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${escapeHtml(t('zakatTotalDebts'))}</span><strong>- ${fmt(m.debt)}</strong></div>
+      <div class="info-item" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${escapeHtml(t('zakatNetWealth'))}</span><strong>${fmt(m.netWealth)}</strong></div>
+      <div class="info-item" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${escapeHtml(t('zakatNisabThreshold'))}</span><strong>${fmt(m.nisab)}</strong></div>
     </div>
     <div class="zakat-result-box tabular">
       <div style="margin-bottom:8px">
@@ -10303,7 +10650,7 @@ function playSoftClick(accent = false) {
 function renderTasbihHistory() {
   const el = document.getElementById('tasbihHistoryBars');
   if (!el) return;
-  const dows = WEEKDAYS[state.language] || WEEKDAYS.en;
+  const dows = WEEKDAYS_SHORT[state.language] || WEEKDAYS_SHORT.en;
   const now = new Date();
   const days = [];
   let maxVal = 10;
@@ -10312,7 +10659,7 @@ function renderTasbihHistory() {
     const k = getDateKey(d);
     const val = offset === 0 ? Math.max(state.tasbih.todayCount, state.tasbihHistory[k] || 0) : (state.tasbihHistory[k] || 0);
     if (val > maxVal) maxVal = val;
-    days.push({ lbl: dows[d.getDay()].slice(0, 3), val });
+    days.push({ lbl: dows[d.getDay()], val });
   }
   el.innerHTML = days.map(day => {
     const hPct = Math.round((day.val / maxVal) * 100);
@@ -10353,6 +10700,10 @@ function renderTasbihUI() {
   document.getElementById('tasbihVibeBtn').classList.toggle('bookmarked', state.tasbih.vibrate);
   const fBtn = document.getElementById('tasbihFatimahBtn');
   if (fBtn) fBtn.classList.toggle('bookmarked', !!state.tasbih.fatimahMode);
+  document.querySelectorAll('[data-tasbih-target]').forEach(btn => {
+    const val = parseInt(btn.getAttribute('data-tasbih-target'), 10);
+    btn.classList.toggle('active-target', !state.tasbih.fatimahMode && state.tasbih.target === val);
+  });
   renderTasbihHistory();
 }
 
@@ -11190,8 +11541,8 @@ function renderNamesSection(type, list, searchId, gridId) {
         <div class="name-top">
           <span class="name-num tabular">#${num}</span>
           <div style="display:flex;gap:4px">
-            <button class="btn-icon-sm${bm ? ' bookmarked' : ''}" style="width:30px;height:30px" onclick="event.stopPropagation();toggleBookmark('${type}','${id}')" aria-label="Bookmark">★</button>
-            <button class="btn-icon-sm" style="width:30px;height:30px" onclick="event.stopPropagation();copyName('${type}',${num - 1})" aria-label="Copy">⎘</button>
+            <button class="btn-icon-sm name-action-btn${bm ? ' bookmarked' : ''}" onclick="event.stopPropagation();toggleBookmark('${type}','${id}')" aria-label="Bookmark">★</button>
+            <button class="btn-icon-sm name-action-btn" onclick="event.stopPropagation();copyName('${type}',${num - 1})" aria-label="Copy">⎘</button>
           </div>
         </div>
         <div class="name-ar">${escapeHtml(it[0])}</div>
@@ -11523,7 +11874,7 @@ function renderBookmarksModal() {
   }
   body.innerHTML = `<div class="info-list">${items.map(it => `
     <div class="info-item" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-      <div>
+      <div style="min-width:0;flex:1;overflow-wrap:anywhere">
         <span class="pill-tag" style="margin-bottom:4px">${escapeHtml(it.badge)}</span>
         <div class="info-item-title">${escapeHtml(it.title)}</div>
         <div class="info-item-body">${escapeHtml(it.sub)}</div>
@@ -11703,13 +12054,188 @@ function confirmResetAllData() {
   });
 }
 
+function isAndroidWebView() {
+  const ua = navigator.userAgent || '';
+  const isAndroid = /Android/i.test(ua);
+  const hasWvToken = /;\s*wv\)/i.test(ua) || (/\bVersion\/\d+\.\d+\b/i.test(ua) && /\bChrome\/\d+/i.test(ua) && isAndroid);
+  const hasAndroidRef = typeof document.referrer === 'string' && document.referrer.startsWith('android-app://');
+  const hasAssetLoader = location.hostname === 'appassets.androidplatform.net' || location.protocol === 'file:' || location.protocol === 'capacitor:' || location.protocol === 'app:';
+  const hasNativeBridge = !!(
+    window.Android ||
+    window.AndroidInterface ||
+    window.android ||
+    window.WebView ||
+    window.Capacitor ||
+    window.cordova ||
+    window.PhoneGap ||
+    window.ReactNativeWebView ||
+    window.flutter_inappwebview ||
+    window.Flutter ||
+    window.median ||
+    window.gonative ||
+    window.AppInventor ||
+    window.Website2APK ||
+    window.WebIntoApp
+  );
+  const isIOSWebView = /iPhone|iPad|iPod/i.test(ua) && !/Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+  const hasIOSHandler = !!(window.webkit && window.webkit.messageHandlers);
+  return hasWvToken || hasAndroidRef || hasAssetLoader || hasNativeBridge || isIOSWebView || hasIOSHandler;
+}
+
+function isStandalonePwa() {
+  const mq = q => !!(window.matchMedia && window.matchMedia(q).matches);
+  return (
+    mq('(display-mode: standalone)') ||
+    mq('(display-mode: fullscreen)') ||
+    mq('(display-mode: minimal-ui)') ||
+    mq('(display-mode: window-controls-overlay)') ||
+    window.navigator.standalone === true
+  );
+}
+
+function isInstalledAppShell() {
+  return isStandalonePwa() || isAndroidWebView();
+}
+
+function syncAppShellState() {
+  const inShell = isInstalledAppShell() || relatedAppInstalled;
+  document.documentElement.classList.toggle('is-app-shell', inShell);
+  const btn = document.getElementById('installPwaBtn');
+  if (inShell) {
+    deferredInstallPrompt = null;
+    if (btn) btn.style.display = 'none';
+  } else if (btn) {
+    btn.style.display = deferredInstallPrompt ? 'inline-flex' : 'none';
+  }
+}
+
+function checkInstalledRelatedApps() {
+  if (typeof navigator.getInstalledRelatedApps !== 'function') return;
+  navigator.getInstalledRelatedApps().then(apps => {
+    if (Array.isArray(apps) && apps.length > 0) {
+      relatedAppInstalled = true;
+      syncAppShellState();
+    }
+  }).catch(() => {});
+}
+
+function applySafeAreaFallbacks() {
+  if (!document.body || document.body.classList.contains('kbd-open')) return;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);';
+  document.body.appendChild(probe);
+  const cs = window.getComputedStyle(probe);
+  const envTop = parseFloat(cs.paddingTop) || 0;
+  const envRight = parseFloat(cs.paddingRight) || 0;
+  const envBottom = parseFloat(cs.paddingBottom) || 0;
+  const envLeft = parseFloat(cs.paddingLeft) || 0;
+  probe.remove();
+
+  const rootStyle = document.documentElement.style;
+  const ua = navigator.userAgent || '';
+  const isAndroid = /Android/i.test(ua);
+  const inShell = isInstalledAppShell();
+
+  if (envTop > 0) {
+    rootStyle.removeProperty('--safe-top');
+  } else if (isAndroid && inShell) {
+    const dpr = window.devicePixelRatio || 1;
+    const rawH = window.screen ? window.screen.height : 0;
+    const screenCssH = (rawH > window.innerHeight * 1.35 && dpr > 1) ? (rawH / dpr) : rawH;
+    const isLandscape = window.innerWidth > window.innerHeight;
+    if (screenCssH > 0 && (screenCssH - window.innerHeight) <= 20) {
+      rootStyle.setProperty('--safe-top', isLandscape ? '16px' : '36px');
+    } else {
+      rootStyle.removeProperty('--safe-top');
+    }
+  } else {
+    rootStyle.removeProperty('--safe-top');
+  }
+
+  if (envBottom > 0) {
+    rootStyle.removeProperty('--safe-bottom');
+  } else if (isAndroid && inShell) {
+    const dpr = window.devicePixelRatio || 1;
+    const rawH = window.screen ? window.screen.height : 0;
+    const screenCssH = (rawH > window.innerHeight * 1.35 && dpr > 1) ? (rawH / dpr) : rawH;
+    const isLandscape = window.innerWidth > window.innerHeight;
+    if (screenCssH > 0 && (screenCssH - window.innerHeight) <= 20) {
+      rootStyle.setProperty('--safe-bottom', isLandscape ? '12px' : '18px');
+    } else {
+      rootStyle.removeProperty('--safe-bottom');
+    }
+  } else {
+    rootStyle.removeProperty('--safe-bottom');
+  }
+
+  if (envLeft > 0 || envRight > 0) {
+    rootStyle.removeProperty('--safe-left');
+    rootStyle.removeProperty('--safe-right');
+  } else if (isAndroid && inShell && window.innerWidth > window.innerHeight) {
+    const dpr = window.devicePixelRatio || 1;
+    const rawW = window.screen ? window.screen.width : 0;
+    const screenCssW = (rawW > window.innerWidth * 1.35 && dpr > 1) ? (rawW / dpr) : rawW;
+    if (screenCssW > 0 && (screenCssW - window.innerWidth) <= 20) {
+      rootStyle.setProperty('--safe-left', '28px');
+      rootStyle.setProperty('--safe-right', '28px');
+    } else {
+      rootStyle.removeProperty('--safe-left');
+      rootStyle.removeProperty('--safe-right');
+    }
+  } else {
+    rootStyle.removeProperty('--safe-left');
+    rootStyle.removeProperty('--safe-right');
+  }
+}
+
+function initMobileKeyboardHandler() {
+  if (!window.visualViewport) return;
+  let baseHeight = window.innerHeight;
+  const checkKbd = () => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    if (window.innerWidth >= 768) {
+      document.body.classList.remove('kbd-open');
+      return;
+    }
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    const isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (!isEditable) {
+      baseHeight = Math.max(baseHeight, window.innerHeight);
+      document.body.classList.remove('kbd-open');
+      return;
+    }
+    const shrunk = (baseHeight - vv.height) > 130;
+    document.body.classList.toggle('kbd-open', shrunk);
+  };
+  window.visualViewport.addEventListener('resize', checkKbd);
+  document.addEventListener('focusin', () => setTimeout(checkKbd, 120));
+  document.addEventListener('focusout', () => {
+    setTimeout(() => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        document.body.classList.remove('kbd-open');
+      }
+    }, 150);
+  });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      baseHeight = window.innerHeight;
+      document.body.classList.remove('kbd-open');
+      applySafeAreaFallbacks();
+    }, 220);
+  });
+}
+
 function triggerPwaInstall() {
-  if (!deferredInstallPrompt) return;
+  if (isInstalledAppShell() || relatedAppInstalled || !deferredInstallPrompt) {
+    syncAppShellState();
+    return;
+  }
   deferredInstallPrompt.prompt();
   deferredInstallPrompt.userChoice.finally(() => {
     deferredInstallPrompt = null;
-    const btn = document.getElementById('installPwaBtn');
-    if (btn) btn.style.display = 'none';
+    syncAppShellState();
   });
 }
 
@@ -11764,7 +12290,8 @@ document.addEventListener('click', e => {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    document.querySelectorAll('.modal-backdrop.open').forEach(m => closeModal(m.id));
+    const openModals = document.querySelectorAll('.modal-backdrop.open');
+    if (openModals.length) closeModal(openModals[openModals.length - 1].id);
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
@@ -11784,18 +12311,35 @@ document.addEventListener('keydown', e => {
   }
 });
 
+syncAppShellState();
+
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
+  if (isInstalledAppShell() || relatedAppInstalled) {
+    deferredInstallPrompt = null;
+    syncAppShellState();
+    return;
+  }
   deferredInstallPrompt = e;
-  const btn = document.getElementById('installPwaBtn');
-  if (btn) btn.style.display = 'inline-flex';
+  syncAppShellState();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  relatedAppInstalled = true;
+  syncAppShellState();
 });
 
 window.addEventListener('online', updateOnlineBanner);
 window.addEventListener('offline', updateOnlineBanner);
+window.addEventListener('resize', () => { applySafeAreaFallbacks(); });
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('footerYear').textContent = new Date().getFullYear();
+  syncAppShellState();
+  checkInstalledRelatedApps();
+  applySafeAreaFallbacks();
+  initMobileKeyboardHandler();
   loadState();
   selectedSalahDayKey = getTodayKey();
   initQuizOrder('quick10');
@@ -11810,6 +12354,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (window.matchMedia) {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     if (mq.addEventListener) mq.addEventListener('change', () => { if (state.theme === 'system') applyTheme(); });
+    const dm = window.matchMedia('(display-mode: standalone)');
+    if (dm.addEventListener) dm.addEventListener('change', () => { syncAppShellState(); applySafeAreaFallbacks(); });
   }
   setInterval(updateLiveTimers, 1000);
 });
