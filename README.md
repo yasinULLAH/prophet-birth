@@ -27,8 +27,8 @@ Every push to this repository is built automatically by **GitHub Actions** and p
 
 | Platform | Direct download | Size | What you get |
 |---|---|---|---|
-| **Android 7.0+** | **[⬇ Prophet-Hub.apk](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk)** | ≈ 30 MB | Full-screen, immersive app. All 340 studio MP3s, all text and all calculations are inside the APK. |
-| **Windows 10/11 (64-bit)** | **[⬇ Prophet-Hub-portable-x64.exe](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub-portable-x64.exe)** | ≈ 110 MB | Portable single file — no installation, no admin rights, runs from a USB stick. Opens in full screen. |
+| **Android 7.0+** | **[⬇ Prophet-Hub.apk](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk)** | ≈ 18 MB | Full-screen, immersive app. All 340 studio MP3s, all text and all calculations are inside the APK. |
+| **Windows 10/11 (64-bit)** | **[⬇ Prophet-Hub-portable-x64.exe](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub-portable-x64.exe)** | ≈ 85 MB | Portable single file — no installation, no admin rights, runs from a USB stick. Opens in full screen. |
 
 - **All versions, release notes and SHA-256 checksums:** <https://github.com/yasinULLAH/prophet-birth/releases>
 - **Installable website version (PWA, always up to date):** <https://yasinullah.github.io/prophet-birth/>

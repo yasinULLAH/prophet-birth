@@ -22,8 +22,8 @@
 
 | پلیٹ فارم | ڈاؤن لوڈ لنک | سائز |
 |---|---|---|
-| **اینڈرائیڈ 7.0 یا نیا** | **[⬇ Prophet-Hub.apk](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk)** | تقریباً 30 MB |
-| **ونڈوز 10/11 (64-bit)** | **[⬇ Prophet-Hub-portable-x64.exe](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub-portable-x64.exe)** | تقریباً 110 MB |
+| **اینڈرائیڈ 7.0 یا نیا** | **[⬇ Prophet-Hub.apk](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk)** | تقریباً 18 MB |
+| **ونڈوز 10/11 (64-bit)** | **[⬇ Prophet-Hub-portable-x64.exe](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub-portable-x64.exe)** | تقریباً 85 MB |
 
 **اینڈرائیڈ:** فائل ڈاؤن لوڈ کریں → کھولیں → "نامعلوم ایپس کی تنصیب کی اجازت" دیں → **Install** → **Open**۔ ایپ فل اسکرین کھلتی ہے اور بغیر انٹرنیٹ چلتی ہے۔
 

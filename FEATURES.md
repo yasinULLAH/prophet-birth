@@ -14,8 +14,8 @@
 
 | Platform | Direct download | Size |
 |---|---|---|
-| **Android 7.0+** | **[Prophet-Hub.apk](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk)** | ≈ 30 MB |
-| **Windows 10/11 (64-bit)** | **[Prophet-Hub-portable-x64.exe](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub-portable-x64.exe)** | ≈ 110 MB |
+| **Android 7.0+** | **[Prophet-Hub.apk](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub.apk)** | ≈ 18 MB |
+| **Windows 10/11 (64-bit)** | **[Prophet-Hub-portable-x64.exe](https://github.com/yasinULLAH/prophet-birth/releases/latest/download/Prophet-Hub-portable-x64.exe)** | ≈ 85 MB |
 
 Both are **fully offline** and **full screen**: the APK is a native WebView shell (immersive mode, GPS, backup/restore, files saved to *Downloads*), the EXE is a portable Electron build (no installation, F11 = full screen, Esc = windowed). Every commit to `main` triggers `.github/workflows/build-release.yml`, which rebuilds both files, bumps the version (`v1.0.<run number>`) and publishes a release with notes and SHA-256 checksums. Live PWA: <https://yasinullah.github.io/prophet-birth/> · All releases: <https://github.com/yasinULLAH/prophet-birth/releases>
 

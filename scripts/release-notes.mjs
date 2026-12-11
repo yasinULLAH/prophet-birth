@@ -89,7 +89,7 @@ const downloads = [
   '| Platform | File | Size | How to install |',
   '|---|---|---|---|',
   `| **Android** (7.0 and newer) | ${apkLink} | ${formatSize(apk?.size)} | Download → tap the file → allow *Install unknown apps* → **Install** → open. |`,
-  `| **Windows** (10/11, 64-bit) | ${exeLink} | ${formatSize(exe?.size)} | Download → run the `.exe`. Nothing is installed; no admin rights are needed. |`,
+  `| **Windows** (10/11, 64-bit) | ${exeLink} | ${formatSize(exe?.size)} | Download → run the \`.exe\`. Nothing is installed; no admin rights are needed. |`,
 ].join('\n');
 
 const checksums = [apk, exe]
