@@ -116,6 +116,7 @@ See [§13](#13-build-and-release-workflow) for the full workflow reference.
 | **Audio engine** | New 4-tier fallback: studio MP3 → `cdn.islamic.network` → `everyayah.com` → device Arabic TTS. See [§5.8](#58-audio-engine--pronunciation). |
 | **Tasbih** | “Count in Tasbih” from a Name/Dua/Durood now adds a **★ entry to the preset dropdown** so the selector and Arabic text always match; generated Arabic wording corrected. |
 | **Mobile UX** | **Auto-hiding** top and bottom navigation, full **Android safe-area** handling with a fallback shield, keyboard-aware layout, haptics and a proper app-shell state. See [§5.9](#59-mobile-ui-safe-areas--app-shell). |
+| **Family tree (full screen)** | The family-tree toolbar can now be **collapsed and expanded**; it starts **collapsed** in full screen so the tree fills the whole display, and a slim strip keeps the *expand* and *exit* buttons within reach. |
 | **App shell / APK** | Install prompt is **hidden automatically** inside an installed PWA or Android WebView APK wrapper. |
 | **SEO** | Full SEO head block, canonical URL, **Open Graph + Twitter cards**, **JSON-LD `WebApplication`** schema, `robots.txt`, `sitemap.xml` and a 1200×630 social image. See [§5.10](#510-seo-link-previews--metadata). |
 | **Build** | Service worker now precaches all local audio; `version.json` bumped every build; docs updated to match. |

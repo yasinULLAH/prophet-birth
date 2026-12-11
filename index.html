@@ -2451,6 +2451,56 @@ body.kbd-open .toast-stack {
   background: var(--bg);
   box-shadow: none;
 }
+/* Slim, always-visible strip inside the full-screen tree: it collapses the
+   toolbar so the tree fills the whole screen (the default), and keeps an exit
+   button reachable while the toolbar is hidden. */
+.ft-fs-strip {
+  display: none;
+}
+.ft-shell.is-fullscreen .ft-fs-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 7;
+}
+.ft-shell.is-fullscreen.ft-toolbar-collapsed .ft-toolbar {
+  display: none;
+}
+.ft-fs-strip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.ft-fs-strip-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.ft-fs-strip-btn.icon {
+  padding: 4px 10px;
+  font-size: 0.9rem;
+}
+.ft-fs-strip-caret {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.ft-fs-strip-spacer {
+  flex: 1 1 auto;
+}
 .ft-toolbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -3413,7 +3463,15 @@ body.kbd-open .toast-stack {
 
       <div id="familyTreeView" style="display:none">
         <div class="ft-shell" id="familyTreeShell">
-          <div class="ft-toolbar">
+          <div class="ft-fs-strip" id="ftFsStrip">
+            <button type="button" class="ft-fs-strip-btn" id="ftFsToolbarBtn" onclick="toggleFamilyTreeToolbar()" aria-expanded="false" aria-controls="ftToolbar">
+              <span class="ft-fs-strip-caret" id="ftFsToolbarCaret" aria-hidden="true">⌄</span>
+              <span id="ftFsToolbarLabel">ٹول بار دکھائیں</span>
+            </button>
+            <span class="ft-fs-strip-spacer"></span>
+            <button type="button" class="ft-fs-strip-btn icon" onclick="exitFamilyTreeFullscreen(false)" aria-label="Exit full screen" title="Exit full screen">✕</button>
+          </div>
+          <div class="ft-toolbar" id="ftToolbar">
             <div class="ft-toolbar-top">
               <div class="ft-search-wrap">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -4713,6 +4771,8 @@ const I18N = {
     famModeTree: 'انٹرایکٹو شجرہ نسب',
     ftFullscreen: 'فل اسکرین',
     ftExitFullscreen: 'فل اسکرین بند',
+    ftToolbarShow: 'ٹول بار دکھائیں',
+    ftToolbarHide: 'ٹول بار چھپائیں',
     ftSearchPlaceholder: 'شجرہ نسب میں نام تلاش کریں (خدیجہ، فاطمہ، حسن، حمزہ...)',
     ftFit: 'فٹ',
     ftExpandAll: 'سب کھولیں',
@@ -5107,6 +5167,8 @@ const I18N = {
     famModeTree: 'Interactive Family Tree',
     ftFullscreen: 'Full Screen',
     ftExitFullscreen: 'Exit Full Screen',
+    ftToolbarShow: 'Show Controls',
+    ftToolbarHide: 'Hide Controls',
     ftSearchPlaceholder: 'Search family tree (Khadijah, Fatimah, Hasan, Hamzah...)',
     ftFit: 'Fit',
     ftExpandAll: 'Expand All',
@@ -5501,6 +5563,8 @@ const I18N = {
     famModeTree: 'شجرة النسب التفاعلية',
     ftFullscreen: 'ملء الشاشة',
     ftExitFullscreen: 'إنهاء ملء الشاشة',
+    ftToolbarShow: 'إظهار الأدوات',
+    ftToolbarHide: 'إخفاء الأدوات',
     ftSearchPlaceholder: 'ابحث في الشجرة (خديجة، فاطمة، الحسن، حمزة...)',
     ftFit: 'ملاءمة',
     ftExpandAll: 'توسيع الكل',
@@ -5895,6 +5959,8 @@ const I18N = {
     famModeTree: 'Pohon Keluarga Interaktif',
     ftFullscreen: 'Layar Penuh',
     ftExitFullscreen: 'Keluar Layar Penuh',
+    ftToolbarShow: 'Tampilkan Kontrol',
+    ftToolbarHide: 'Sembunyikan Kontrol',
     ftSearchPlaceholder: 'Cari di pohon keluarga (Khadijah, Fatimah, Hasan, Hamzah...)',
     ftFit: 'Pas',
     ftExpandAll: 'Buka Semua',
@@ -9163,6 +9229,7 @@ let familyTreeChart = null;
 let familyTreeLayout = 'top';
 let familyTreeCompact = true;
 let familyTreeFullscreen = false;
+let familyTreeToolbarOpen = false;
 let familyTreeHighlightedId = null;
 let familyTreeNeedsRender = false;
 let familyTreeResizeTimer = null;
@@ -11404,7 +11471,36 @@ function syncFamilyViewModeUI() {
   if (layBtn) layBtn.classList.toggle('active', familyTreeLayout !== 'top');
   const clrBtn = document.getElementById('ftClearHlBtn');
   if (clrBtn) clrBtn.style.display = familyTreeHighlightedId ? 'inline-flex' : 'none';
+  const tbBtn = document.getElementById('ftFsToolbarBtn');
+  if (tbBtn) {
+    tbBtn.setAttribute('aria-expanded', familyTreeToolbarOpen ? 'true' : 'false');
+    const caret = document.getElementById('ftFsToolbarCaret');
+    if (caret) caret.textContent = familyTreeToolbarOpen ? '⌃' : '⌄';
+    const label = document.getElementById('ftFsToolbarLabel');
+    if (label) label.textContent = t(familyTreeToolbarOpen ? 'ftToolbarHide' : 'ftToolbarShow');
+  }
   scheduleScrollRailsRefresh();
+}
+
+/* Full-screen tree: the toolbar starts collapsed so the tree gets the whole
+   display; the slim strip above the canvas expands it again (and stays
+   visible with the exit button while it is hidden). */
+function setFamilyTreeToolbarOpen(open, skipResize = false) {
+  familyTreeToolbarOpen = !!open;
+  const shell = document.getElementById('familyTreeShell');
+  if (shell) shell.classList.toggle('ft-toolbar-collapsed', !familyTreeToolbarOpen);
+  if (!familyTreeToolbarOpen) {
+    const results = document.getElementById('ftSearchResults');
+    if (results) results.classList.remove('open');
+    const input = document.getElementById('ftSearchInput');
+    if (input && document.activeElement === input) input.blur();
+  }
+  syncFamilyViewModeUI();
+  if (!skipResize) setTimeout(() => resizeFamilyTreeCanvas(true), 70);
+}
+
+function toggleFamilyTreeToolbar() {
+  setFamilyTreeToolbarOpen(!familyTreeToolbarOpen);
 }
 
 function setFamilyViewMode(mode) {
@@ -11840,6 +11936,7 @@ function enterFamilyTreeFullscreen() {
   if (shell.requestFullscreen && !isAndroidWebView()) {
     shell.requestFullscreen().catch(() => {});
   }
+  setFamilyTreeToolbarOpen(false, true);
   syncFamilyViewModeUI();
   setTimeout(() => resizeFamilyTreeCanvas(true), 160);
 }
@@ -11849,6 +11946,8 @@ function exitFamilyTreeFullscreen(fromPop = false) {
   if (!familyTreeFullscreen) return;
   familyTreeFullscreen = false;
   if (shell) shell.classList.remove('is-fullscreen');
+  if (shell) shell.classList.remove('ft-toolbar-collapsed');
+  familyTreeToolbarOpen = true;
   if (!document.querySelector('.modal-backdrop.open')) {
     document.body.style.overflow = '';
   }
