@@ -21,6 +21,8 @@ Single-file app · 4 languages · 100% client-side · installable · works offli
 
 ## Table of Contents
 
+- [What's new in this update](#whats-new-in-this-update)
+
 1. [Overview](#1-overview)
 2. [Two editions in this repository](#2-two-editions-in-this-repository)
 3. [Quick start](#3-quick-start)
@@ -33,6 +35,9 @@ Single-file app · 4 languages · 100% client-side · installable · works offli
    - [5.5 Names of Allah & of the Prophet ﷺ](#55-names-of-allah--of-the-prophet-)
    - [5.6 Settings & data management](#56-settings--data-management)
    - [5.7 Global behaviours](#57-global-behaviours)
+   - [5.8 Audio engine & pronunciation](#58-audio-engine--pronunciation)
+   - [5.9 Mobile UI, safe areas & app shell](#59-mobile-ui-safe-areas--app-shell)
+   - [5.10 SEO, link previews & metadata](#510-seo-link-previews--metadata)
 6. [Content inventory](#6-content-inventory)
 7. [How the modules connect](#7-how-the-modules-connect)
 8. [Settings reference](#8-settings-reference)
@@ -48,6 +53,26 @@ Single-file app · 4 languages · 100% client-side · installable · works offli
 18. [Developer FAQ](#18-developer-faq)
 19. [Credits, licence and contact](#19-credits-licence-and-contact)
 20. [اردو میں مکمل رہنمائی](#20-اردو-میں-مکمل-رہنمائی)
+
+---
+
+## What's new in this update
+
+**Update of 11 December 2026** — the app has grown well beyond the first build. Everything below is already implemented and documented further in this README.
+
+| Area | What changed |
+|---|---|
+| **Seerah** | Timeline expanded from 24 to **50 events** — Before Prophethood (13), Makkah (17), Madinah (20) — with prev/next navigation inside the event modal. |
+| **Hadith** | Library expanded from 40 to **65 authentic hadiths** in **8 categories**, each with narrator, grade, explanatory note and studio audio. |
+| **Adhkar** | Expanded from 20 to **58 unabridged Hisn al-Muslim adhkar** in **5 categories** — Morning (18), Evening (15), After Salah (10), Sleep (9), Waking & Daily (6) — with virtues and studio audio. |
+| **Scholarly dates** | **15 birth/passing narrations** (Birth 7, Passing 4, Age & Milestones 4) plus **8 consensus statements**, selectable in Settings and viewable in a dedicated modal. |
+| **Audio** | **340 bundled studio male Arabic MP3s** (~9.2 MB) now cover Names, Hadiths, Duas, Kalimas, Durood, Adhkar and Tasbih. All clips are **precached for offline use**. |
+| **Audio engine** | New 4-tier fallback: studio MP3 → `cdn.islamic.network` → `everyayah.com` → device Arabic TTS. See [§5.8](#58-audio-engine--pronunciation). |
+| **Tasbih** | “Count in Tasbih” from a Name/Dua/Durood now adds a **★ entry to the preset dropdown** so the selector and Arabic text always match; generated Arabic wording corrected. |
+| **Mobile UX** | **Auto-hiding** top and bottom navigation, full **Android safe-area** handling with a fallback shield, keyboard-aware layout, haptics and a proper app-shell state. See [§5.9](#59-mobile-ui-safe-areas--app-shell). |
+| **App shell / APK** | Install prompt is **hidden automatically** inside an installed PWA or Android WebView APK wrapper. |
+| **SEO** | Full SEO head block, canonical URL, **Open Graph + Twitter cards**, **JSON-LD `WebApplication`** schema, `robots.txt`, `sitemap.xml` and a 1200×630 social image. See [§5.10](#510-seo-link-previews--metadata). |
+| **Build** | Service worker now precaches all local audio; `version.json` bumped every build; docs updated to match. |
 
 ---
 
@@ -73,7 +98,7 @@ The app is **not** a school system, a mosque management platform or a multi-user
 
 | Principle | How it is implemented |
 |---|---|
-| **Offline first** | Every verse, hadith, dua, name and event is embedded in `index.html`. Prayer times and Hijri dates are calculated on the device. A service worker caches the whole shell. |
+| **Offline first** | Every verse, hadith, dua, name and event is embedded in `index.html`. Prayer times and Hijri dates are calculated on the device. A service worker caches the whole shell **and all 340 studio audio clips**. |
 | **Privacy first** | No account, no analytics, no advertising, no tracking. Personal state stays in the browser. Only optional online lookups (city search, map tiles, Quran audio, fonts) leave the device. |
 | **Low-friction** | One HTML file, no framework, no database, no installation required to start using it. |
 | **Respectful presentation** | Four languages with proper RTL, Islamic visual theme (teal/gold), Arabic calligraphy fonts, no images of the Prophet ﷺ. |
@@ -340,12 +365,12 @@ Seven sub-tabs: **Tasbih & Durood**, **Morning & Evening Adhkar**, **Quran verse
 - Reaching the target completes a **round**: count resets to 0, rounds increment, a success toast appears, and a distinctive tone/vibration plays.
 - Statistics: **today's total**, **completed rounds**, **lifetime total**, and a **7-day bar chart** of daily dhikr. The "today" figure resets automatically at local midnight; rounds, lifetime and the 7-day history persist.
 
-#### b) Morning, evening, after-Salah & sleep Adhkar — 20 entries
-- Four category pills: **Morning** (6), **Evening** (5), **After Salah** (5) and **Before Sleep** (4).
-- Each card shows the Arabic text, translation, source and a required repeat count (for example 3×, 7×, 33× or 34×).
+#### b) Morning, evening, after-Salah, sleep & waking Adhkar — 58 entries
+- Five category pills: **Morning** (18), **Evening** (15), **After Salah** (10), **Before Sleep** (9) and **Waking & Daily** (6).
+- Each card shows the Arabic text, transliteration, translation, virtue and source, plus a required repeat count (for example 3×, 7×, 33× or 34×), with a 🔊 studio MP3 on every card.
 - Tap the counter button to advance; reaching the required repeat marks the card complete, plays the accent tone/vibration and shows a toast. Tapping a completed card resets that item.
-- A progress bar and `completed / total` line show the current category; the four Home quick-tool values show overall Adhkar completion.
-- **Reset** clears the current category's counts; **search** filters by text. Progress resets automatically at local midnight and is saved in the backup.
+- A progress bar and `completed / total` line show the current category; the Home quick-tool value shows overall Adhkar completion (`completed / 58`).
+- **Reset** clears the current category's counts; **search** filters across all categories. Progress resets automatically at local midnight and is saved in the backup.
 
 #### c) Durood collection — 6 authentic forms
 Durood-e-Ibrahimi, the short Salawat, a concise daily Salawat, Salawat on the Unlettered Prophet, the Salawat for entering a mosque, and the Quranic command (33:56). Each entry shows Arabic, transliteration, translation, source, and three actions:
@@ -437,6 +462,46 @@ Open the gear icon in the top bar.
 - **Day rollover:** at local midnight the daily counters, "on this day" content, calendar and daily verse/hadith refresh automatically.
 - **Last-known location:** defaults to Makkah until the user picks a city or grants GPS.
 
+### 5.8 Audio engine & pronunciation
+
+Every 🔊 button in the app goes through one resolver, `speakArabic()`, which tries the best available source in order:
+
+1. **Bundled studio clip** — `assets/audio/ar/*.mp3`. This covers **340 recordings**: 99 Names of Allah, 99 Names of the Prophet ﷺ, 65 Hadiths (`h1`–`h65`), 24 Duas (`d3`–`d24`), 6 Kalimas (`k1`–`k6`), Durood, Adhkar (`az_*`, `subah_*`, `shaam_*`, named files) and Tasbih presets. These work **100% offline**.
+2. **Quran ayah CDN** — `cdn.islamic.network` with the selected reciter (Ayah codes are mapped for the Quran module and any Adhkar that quote ayahs).
+3. **Secondary ayah CDN** — `everyayah.com` with the same reciter, used if the primary source fails.
+4. **Device Arabic TTS** — `speechSynthesis`, preferring a **male Arabic voice**, at 0.86 rate, splitting long passages into chunks with a keep-alive timer. If no Arabic voice is installed, the app shows an informative toast instead of failing silently.
+
+Behavioural details:
+
+- Only **one** recitation plays at a time. Tapping the same 🔊 again stops it; tapping a different item cancels the previous clip/TTS.
+- Studio clips are short single-word or single-phrase recitations, so names and adhkar play instantly even in airplane mode.
+- The service worker precaches every local clip, so offline audio is available right after the first successful load.
+- Quran verses that contain several ayahs play them in sequence.
+- The tasbih speaker reads injected names/duas/durood; the Reciter selector only affects Quran audio.
+
+### 5.9 Mobile UI, safe areas & app shell
+
+The interface is tuned for phones first:
+
+- **Auto-hiding navigation** (`initAutoHideNavBars`): scrolling down slides the top bar and the bottom navigation away; scrolling up — or reaching the page top/bottom — brings them back. The check is throttled with `requestAnimationFrame` and is disabled while a modal is open or the keyboard is visible.
+- **Keyboard-aware layout**: a `visualViewport` watcher adds `body.kbd-open`, which hides the bottom navigation and re-pads the page so form fields and buttons stay visible above the keyboard.
+- **Safe-area insets**: `viewport-fit=cover` plus `env(safe-area-inset-top/right/bottom/left)` variables pad the top bar, content and bottom navigation for notches, status bars and gesture bars.
+- **Android WebView fallback shield**: `applySafeAreaFallbacks()` probes the environment; when an edge-to-edge APK WebView reports no inset, it supplies a sensible top inset instead of letting content slip under the status bar.
+- **App-shell detection**: `isAndroidWebView()` recognises `; wv`, `android-app://` referrers, `appassets.androidplatform.net`, `file:`/`capacitor:`/`app:` protocols and common native bridges. Combined with standalone-PWA detection and `navigator.getInstalledRelatedApps()`, the app sets `html.is-app-shell`, hides the install button and avoids duplicate “Install” prompts inside the APK.
+- **Touch feedback**: icon buttons scale slightly on press; the Tasbih/vibration toggles use the device vibrator where available.
+
+### 5.10 SEO, link previews & metadata
+
+The app ships complete static metadata so it can be discovered and shared properly:
+
+- **Head tags:** `title`, `description`, `keywords`, `author`, `robots`, `application-name`, Apple mobile-web-app tags, `color-scheme` and `theme-color`.
+- **Canonical URL:** `https://yasinullah.github.io/prophet-birth/`.
+- **Open Graph:** `og:type`, `og:site_name`, `og:url`, `og:title`, `og:description`, `og:image` (1200×630 `assets/images/og-image.png`), image dimensions/alt and four locale alternates (`en_US`, `ur_PK`, `ar_SA`, `id_ID`).
+- **Twitter card:** `summary_large_image` with title, description and image.
+- **JSON-LD:** a `WebApplication` object with `applicationCategory`, `operatingSystem`, `browserRequirements`, `inLanguage`, `isAccessibleForFree`, an `Offer` (price 0 USD), `featureList`, author and publisher.
+- **Crawler files:** `robots.txt` (allow + sitemap reference) and `sitemap.xml` (single public URL, last-modified date).
+- **No tracking:** none of this adds analytics, cookies or third-party scripts.
+
 ---
 
 ## 6. Content inventory
@@ -463,7 +528,7 @@ Open the gear icon in the top bar.
 | Names of the Prophet ﷺ | **99** | With transliteration and 4-language meanings |
 | Built-in cities | **70** | With coordinates, method and school |
 | Recurring Islamic dates | **12** | Hijri month/day based |
-| UI strings | **305** | Translated into 4 languages |
+| UI strings | **324** | Translated into 4 languages |
 | Daily Sunnah checklist | **6 habits** | Daily toggle list on Home |
 | Qada categories | **6** | Fajr, Dhuhr, Asr, Maghrib, Isha, Witr |
 | Zakat currencies | **9** | PKR, USD, SAR, AED, GBP, EUR, INR, IDR, BDT |
@@ -478,7 +543,7 @@ Open the gear icon in the top bar.
 
 - **Settings → everything.** Language re-renders every view. Hijri adjustment shifts the banner, calendar, upcoming dates and Mawlid/death-anniversary countdowns. Clock format changes every time display. Theme and font scale apply globally. Custom birth/passing dates drive both Home counters. Per-prayer minute offsets shift the times used by the Home next-prayer card, countdown, monthly table and Adhan alert.
 - **Zakat inputs → backup and reset.** Zakat and Fitrana inputs are saved immediately and travel with the backup; "Reset all data" restores their defaults.
-- **Adhkar → Home quick tool.** Completing Adhkar updates the Home quick-tool progress (`completed / 20`).
+- **Adhkar → Home quick tool.** Completing Adhkar updates the Home quick-tool progress (`completed / 58`).
 - **Daily Sunnahs → Home card.** The six-item checklist resets at local midnight and its badge/progress bar update on every tap.
 - **Global search → every module.** Search results jump straight into the Seerah event modal, Quran list, Hadith card, Dua card, name detail modal or Kalimas section.
 - **Prayer location → Prayer times, Qibla, monthly timetable, Home next-prayer card.** Changing city, method or school updates all of them at once. A saved city chip restores its own method/school.
@@ -546,10 +611,15 @@ Open the gear icon in the top bar.
 | Map tiles | ❌ | Leaflet needs internet; compass still works |
 | Quran recitation audio | ✅ / 🌐 | Offline studio MP3s for short Surahs; dual-CDN (`cdn.islamic.network` + `everyayah.com`) for full list |
 | Arabic audio recitations (340 MP3s) | ✅ | Bundled studio male Saudi Arabic MP3s (`assets/audio/ar/`) work fully offline |
+| Studio audio after the first successful load | ✅ | The service worker precaches all 340 clips (~9.2 MB) so they play without any network |
+| Device Arabic TTS fallback | ✅ | Works offline when an Arabic voice is installed; otherwise an explanatory toast appears |
+| Link previews / SEO metadata | ✅ | Static OG, Twitter and JSON-LD tags in `index.html` |
 | Google Fonts | ❌ (falls back) | System/Arabic fallback fonts are used |
 | Update check | ❌ | Periodic when online |
 
 The bundled file `assets/js/adhan.umd.min.js` is the Adhan prayer-time library and is precached, so prayer calculations never depend on the network.
+
+> **First-load size:** the app shell is small (~900 KB including the single HTML file), but the service worker also downloads all 340 studio MP3s (~9.2 MB) so audio works offline. On a slow connection the first install or update may take a little while; afterwards everything is instant and local.
 
 ---
 
@@ -564,7 +634,14 @@ Serve the app over **HTTPS or localhost**, open it, then:
 Installed mode opens standalone (no browser chrome) with the app icon, splash colours and portrait orientation.
 
 ### Offline
-On first successful load the service worker precaches the app shell (`index.html`, icons, logos, scripts, data JSON, manifest, offline page). Unvisited content is still available because everything is inside `index.html`. If a navigation fails offline, the cached page or `offline.html` is shown with a Retry button.
+On first successful load the service worker precaches the app shell (`index.html`, icons, logos, scripts, data JSON, manifest, offline page) **and all 340 studio audio clips** (~9.2 MB). Unvisited content is still available because everything is inside `index.html`. If a navigation fails offline, the cached page or `offline.html` is shown with a Retry button.
+
+### Inside a native Android APK / WebView
+If the same page is wrapped in a native Android shell (Capacitor, Cordova, a custom WebView or the bundled APK), the app detects the shell and:
+
+- hides the browser **Install** button (it would be redundant),
+- applies the **safe-area** padding needed on edge-to-edge devices,
+- keeps the auto-hiding navigation and keyboard handling active.
 
 ### Updates
 The service worker uses a versioned cache (`pwa-cache-<version>`). When a new build is published:
@@ -591,7 +668,7 @@ To publish changes, rebuild and upload all generated files — see §13.
 ├── assets/
 │   ├── icons/                      # favicon, apple-touch, 72–512 px, maskable 192/512
 │   ├── images/                     # logo.jpg, logo2.jpg, og-image.png
-│   ├── audio/ar/                   # Bundled Arabic pronunciation clips
+│   ├── audio/ar/                   # 340 bundled studio Arabic clips (names, hadiths, duas, kalimas, durood, adhkar, tasbih)
 │   └── js/
 │       ├── adhan.umd.min.js        # Prayer-time calculation library (offline)
 │       ├── pwa-register.js         # Safe service-worker registration/update logic
@@ -621,7 +698,7 @@ The PWA files are generated. After editing `index.html` or content:
 2. Double-click **`build pwa make html app offline and installable yasin best working re-run this for updates best for html only.pyw`** (or run it with Python).
 3. The builder:
    - regenerates favicon and all PWA icons (72, 96, 128, 144, 152, 192, 384, 512, maskable 192/512),
-   - discovers and hashes local files for precaching,
+   - discovers and hashes local files for precaching — **including all 340 audio clips**,
    - rewrites `manifest.json` (keeping the existing name, using the page title as fallback),
    - regenerates `sw.js` with a new cache version,
    - writes `version.json`,
@@ -658,7 +735,8 @@ The `php/` folder is a separate, server-backed edition of the same idea.
 
 - **Recommended:** current Chrome, Edge, Firefox and Safari (desktop and mobile).
 - **Installable PWA:** Chromium browsers on desktop/Android, Safari on iOS/iPadOS 16.4+.
-- **Required browser APIs:** local storage, `Intl` with Islamic calendar (fallback arithmetic exists), CSS custom properties, service workers for offline, Web Audio for Tasbih clicks, geolocation and device orientation (optional, permission-based), Web Share (optional).
+- **Required browser APIs:** local storage, `Intl` with Islamic calendar (fallback arithmetic exists), CSS custom properties, service workers for offline, Web Audio for Tasbih clicks, geolocation and device orientation (optional, permission-based), Web Share (optional), `env(safe-area-inset-*)` where available.
+- **Android:** Chrome/Edge/Samsung Internet install as a PWA; the same page also runs inside a native **APK/WebView** wrapper, where the install button hides itself and safe-area padding is applied for notched, edge-to-edge screens.
 - **iOS notes:** live compass needs an explicit permission tap; installation is via Safari's Share menu; background vibration is not available.
 - **Older browsers:** the app still opens, but offline caching, installation, share sheet and compass may not work.
 
@@ -672,7 +750,9 @@ The `php/` folder is a separate, server-backed edition of the same idea.
 - **Translations and meanings** are presented for understanding; for rulings and worship details, consult qualified scholars.
 - **The quiz is educational**, not an assessment or certification.
 - **No push notifications.** The prayer alert works only while the app is open; closing the browser stops it.
-- **Quran audio** is streamed from a third-party CDN and is unavailable offline unless the browser has cached it.
+- **Quran audio** is streamed from a third-party CDN and is unavailable offline unless the browser has cached it. The **340 bundled studio clips** (names, hadiths, duas, kalimas, durood, adhkar, tasbih) are separate and always work offline after the first load.
+- **First install is heavier.** The service worker precaches all studio audio (~9.2 MB) for offline use; a slow connection will take longer on the very first load or after a version change.
+- **Pronunciation is a best-effort chain.** Studio clips are preferred; text without a clip falls back to the device's Arabic voice, which may be missing, female or low quality depending on the OS.
 - **Not a multi-user system.** Anyone with access to the same browser profile sees the same data. Use separate browser profiles/devices for separate people, and do not treat the app as private if the device is shared.
 - **Licence:** the repository is proprietary — see `LICENSE`. All rights are reserved; contact the author before redistributing, rebranding or selling the app.
 
@@ -699,6 +779,11 @@ The `php/` folder is a separate, server-backed edition of the same idea.
 | Zakat shows zero | Net wealth is below Nisab, or rates are empty/zero | Enter current gold/silver rates and all assets; check the Nisab badge |
 | No pronunciation audio | Device has no Arabic speech voice installed | Install an Arabic voice in the OS settings, or use the written transliteration |
 | Adhkar counter reset | Local midnight rollover (by design) | This is expected; each new day starts fresh |
+| Navigation bars disappeared | Auto-hide is working: you scrolled down | Scroll up, or tap near the top/bottom edge, to bring them back |
+| Install button missing in an APK/WebView build | The app detected an installed shell and hid the redundant button | Expected behaviour; install the APK itself instead |
+| First load feels slow | The service worker is precaching all 340 studio MP3s (~9.2 MB) | Wait for the first install/update to finish; later launches are instant |
+| Tasbih dropdown shows a “★” item | A name, dua or durood was loaded via “تسبیح میں پڑھیں” | Expected; it keeps the selector in sync with the Arabic text |
+| Studio audio plays but Quran does not | Quran recitation streams from a CDN | Connect to the internet, or choose a short Surah that has a bundled clip |
 
 ---
 
@@ -736,6 +821,21 @@ A: No. Use the backup file to move data manually.
 
 **Q: Does it work without a build?**
 A: Yes. The build only regenerates PWA metadata/icons/service worker. You can edit `index.html` and reload.
+
+**Q: How does the audio fallback work?**
+A: `speakArabic()` tries, in order: the bundled studio MP3 in `assets/audio/ar/`, then the Quran ayah audio from `cdn.islamic.network`, then `everyayah.com`, then the device's Arabic TTS. Any failure moves to the next tier, and a toast explains if nothing can play. Only one clip or TTS utterance plays at a time.
+
+**Q: Why does the preset dropdown show a “★” item in the Tasbih?**
+A: When you use “تسبیح میں پڑھیں” on a name, dua or durood, the tasbih stores that text under a `__custom__` id with a short label. The dropdown renders it as `★ <label>` so the selector always matches the Arabic line; choosing a built-in preset clears it.
+
+**Q: How is the install button hidden inside the APK/WebView?**
+A: `isAndroidWebView()` checks the user agent (`; wv`), `android-app://` referrers, `appassets.androidplatform.net`, `file:`/`capacitor:`/`app:` protocols and native bridges. `syncAppShellState()` then adds `html.is-app-shell` and hides `#installPwaBtn`. Standalone PWA mode and `navigator.getInstalledRelatedApps()` are also treated as installed.
+
+**Q: Why do the navigation bars auto-hide?**
+A: To give more reading space on phones. They hide on scroll-down and return on scroll-up or near the page edges; they stay visible while a modal is open or the keyboard is up.
+
+**Q: Where is the SEO metadata?**
+A: In the `<head>` of `index.html` (title, description, keywords, canonical, Open Graph, Twitter, JSON-LD) plus `robots.txt`, `sitemap.xml` and `assets/images/og-image.png`. No analytics or tracking is added.
 
 ---
 
@@ -820,7 +920,7 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 
 ### 20.7 سیرت
 
-- **ٹائم لائن:** 24 اہم واقعات — قبل از نبوت، مکی دور اور مدنی دور۔ ہر واقعے کا عنوان چار زبانوں میں، ہجری اور عیسوی تاریخ، مقام، تفصیل، سبق (جہاں موجود ہو) اور ماخذ۔ تلاش تمام زبانوں کے متن، تاریخ اور مقام پر کام کرتی ہے۔ دور کے فلٹر بٹن الگ کرتے ہیں۔ کسی کارڈ پر ٹیپ کرنے سے تفصیلی ونڈو کھلتی ہے، جہاں سے محفوظ (★) اور شیئر کیا جا سکتا ہے۔
+- **ٹائم لائن:** 50 اہم واقعات (قبل از نبوت 13، مکی دور 17، مدنی دور 20) — ہر واقعے کا عنوان چار زبانوں میں، ہجری اور عیسوی تاریخ، مقام، تفصیل، سبق (جہاں موجود ہو) اور ماخذ۔ تلاش تمام زبانوں کے متن، تاریخ اور مقام پر کام کرتی ہے۔ دور کے فلٹر بٹن الگ کرتے ہیں۔ کسی کارڈ پر ٹیپ کرنے سے تفصیلی ونڈو کھلتی ہے، جہاں سے محفوظ (★)، شیئر اور اگلا/پچھلا واقعہ دیکھا جا سکتا ہے۔
 - **اہلِ بیت و شمائل:** چار حصے — نسبِ مبارک و والدین، اولادِ اطہار، امہات المؤمنین، شمائلِ نبوی اور روزمرہ سنتیں۔ یہ معلوماتی حصہ ہے، اس میں تبدیلی محفوظ نہیں ہوتی۔
 - **سنتیں اور معجزات:** دو فلٹر — **سنتیں** (10 روزمرہ نبوی سنتیں، ماخذ کے ساتھ) اور **معجزات** (6 معجزات)۔ ہر کارڈ پر عنوان، چار زبانوں میں تفصیل اور حوالہ؛ یہ صرف پڑھنے کا حصہ ہے۔
 - **سیرت کوئز:** 30 سوالوں کا ذخیرہ، دو طریقے — **فوری 10** (اتفاق سے 10 سوال) اور **مکمل 30**۔ ہر سوال کے چار جواب، ترتیب ہر بار بدلتی ہے۔ جواب دینے پر صحیح جواب نمایاں، غلط جواب نشان زد اور وضاحت ظاہر ہوتی ہے۔ سکور، بہترین سکور اور پیش رفت دکھائی جاتی ہے؛ بہترین سکور محفوظ رہتا ہے۔ آخر میں نتیجہ، فیصد، **غلط سوالوں کی دہرائی** (صحیح جواب و وضاحت کے ساتھ) اور دوبارہ کھیلنے کا بٹن۔
@@ -874,12 +974,12 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 - ہدف پورا ہونے پر چکر مکمل: گنتی صفر، چکر +1، مبارکباد کا پیغام اور خاص آواز/وائبریشن۔
 - اعداد: **آج کا کل**، **چکر مکمل**، **مجموعی اذکار**، اور **گزشتہ 7 دنوں کے اذکار** کا نقشہ (بار چارٹ)۔ "آج کا" رات بارہ بجے خود صفر ہو جاتا ہے؛ باقی اور سات دن کی تاریخ محفوظ رہتی ہے۔
 
-**صبح و شام اذکار (20)**
-- چار گروہ: **صبح** (6)، **شام** (5)، **بعد از نماز** (5)، **سونے سے پہلے** (4)۔
-- ہر کارڈ پر عربی متن، ترجمہ، ماخذ اور مطلوبہ تکرار (مثلاً 3، 7، 33 یا 34 بار)۔
+**صبح و شام اذکار (58)**
+- پانچ گروہ: **صبح** (18)، **شام** (15)، **بعد از نماز** (10)، **سونے سے پہلے** (9)، **بیداری و روزمرہ** (6)۔
+- ہر کارڈ پر عربی متن، تلفظ، ترجمہ، فضیلت، ماخذ، مطلوبہ تکرار (مثلاً 3، 7، 33 یا 34 بار) اور ہر کارڈ پر 🔊 اسٹوڈیو آڈیو۔
 - گنتی کے بٹن پر ٹیپ کریں؛ مطلوبہ تعداد پوری ہونے پر کارڈ مکمل، خاص آواز/کمپن اور پیغام۔ مکمل کارڈ دوبارہ ٹیپ کرنے سے اس کی گنتی صفر ہو جاتی ہے۔
-- پیش رفت کی پٹی اور `مکمل / کل` قطار؛ ہوم کے فوری اوزار پر مجموعی پیش رفت (0 / 20)۔
-- **ری سیٹ** موجودہ گروہ صفر کرتا ہے؛ **تلاش** سے ذکر ڈھونڈیں۔ رات بارہ بجے سب نئے دن کے لیے صفر ہو جاتا ہے اور بیک اپ میں شامل ہے۔
+- پیش رفت کی پٹی اور `مکمل / کل` قطار؛ ہوم کے فوری اوزار پر مجموعی پیش رفت (0 / 58)۔
+- **ری سیٹ** موجودہ گروہ صفر کرتا ہے؛ **تلاش** تمام گروہوں میں ذکر ڈھونڈتی ہے۔ رات بارہ بجے سب نئے دن کے لیے صفر ہو جاتا ہے اور بیک اپ میں شامل ہے۔
 
 **درود و صلوٰۃ شریف (6)**
 درودِ ابراہیمی، مختصر درود، روزانہ کا مختصر درود، نبیِ اُمّی پر درود، مسجد میں داخلے کا درود، اور قرآنی حکمِ درود (الاحزاب 56)۔ ہر ایک پر عربی، تلفظ، ترجمہ، ماخذ؛ اور تین بٹن: **تسبیح میں پڑھیں**، **کاپی**، **شیئر**۔
@@ -938,24 +1038,25 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 
 | مواد | تعداد |
 |---|---|
-| سیرت کے واقعات | 24 |
+| سیرت کے واقعات | 50 (قبل از نبوت 13 / مکی 17 / مدنی 20) |
 | اہلِ بیت و شمائل کے حصے | 4 (13 معلومات) |
 | سنتیں | 10 |
 | معجزات | 6 |
 | سیرت کوئز | 30 سوال (فوری 10 / مکمل 30) |
 | ماخذ و کتابیات | 8 |
 | قرآنی آیات | 20 (4 قاری) |
-| احادیث | 40 |
+| احادیث | 65 (8 موضوعات، ناظر و درجہ کے ساتھ) |
 | مسنون دعائیں | 24 |
-| صبح و شام اذکار | 20 |
+| صبح و شام اذکار | 58 (5 گروہ) |
 | چھ کلمے | 6 (+ 5 ارکانِ اسلام، 6 ایمان، وضو و رکعات) |
 | درود | 6 |
 | تسبیح کے presets | 8 (+ ذاتی دعائیں) |
 | اسمائے حسنیٰ | 99 |
 | اسمائے نبی ﷺ | 99 |
+| اسٹوڈیو عربی MP3 | 340 (آف لائن، تقریباً 9.2 MB) |
 | بلٹ اِن شہر | 70 |
 | اسلامی تاریخیں | 12 |
-| انٹرفیس کے متن | 305 (چار زبانوں میں) |
+| انٹرفیس کے متن | 324 (چار زبانوں میں) |
 | روزمرہ سنتوں کی چیک لسٹ | 6 |
 | قضا کی اقسام | 6 (فجر، ظہر، عصر، مغرب، عشاء، وتر) |
 | زکوٰۃ کی کرنسیاں | 9 |
@@ -1026,11 +1127,32 @@ A: Yes. The build only regenerates PWA metadata/icons/service worker. You can ed
 | زکوٰۃ صفر دکھاتی ہے | مال نصاب سے کم ہے یا سونے/چاندی کی قیمت خالی ہے | موجودہ نرخ اور تمام اموال درج کریں؛ نصاب کا بیج دیکھیں |
 | عربی تلفظ کی آواز نہیں | ڈیوائس میں عربی آواز نصب نہیں | سسٹم میں عربی voice نصب کریں، ورنہ تلفظ لکھا ہوا پڑھیں |
 | اذکار کی گنتی صفر | رات بارہ بجے کی تبدیلی (ارادے کے مطابق) | یہ معمول ہے؛ ہر نئے دن نئی گنتی |
+| اوپر/نیچے کی پٹیاں غائب | نیچے اسکرول کرنے پر نیویگیشن خود چھپ جاتی ہے | اوپر اسکرول کریں یا صفحے کے کنارے کے قریب لے جائیں؛ پٹیاں واپس آ جائیں گی |
+| APK/ویب ویو میں انسٹال بٹن نہیں | ایپ کو نصب شدہ شیل میں چلتی پہچان کر بٹن چھپا دیا جاتا ہے | یہ درست رویہ ہے؛ APK خود نصب کریں |
+| پہلی بار کھلنے میں وقت | سروس ورکر تمام 340 اسٹوڈیو MP3 (تقریباً 9.2 MB) پیشگی محفوظ کرتا ہے | پہلی بار مکمل ہونے دیں؛ بعد میں فوری کھلے گی |
+| تسبیح میں ★ آئٹم | نام/دعا/درود "تسبیح میں پڑھیں" سے بھیجا گیا | یہ درست ہے؛ اس سے فہرست اور عربی متن ہم آہنگ رہتے ہیں |
+| اسٹوڈیو آڈیو چلتی ہے مگر تلاوت نہیں | قرآنی تلاوت CDN سے آتی ہے | انٹرنیٹ سے جڑیں یا مختصر سورت منتخب کریں جس کی آف لائن کلپ موجود ہے |
 
 ### 20.19 رابطہ
 
 **یاسین اللہ** — بنوں سافٹ ویئر سلوشنز، پاکستان
 واٹس ایپ: **0336-1593533**
+
+### 20.20 نئی بہتریاں — دسمبر 2026 کی اپ ڈیٹ
+
+پہلی اشاعت کے بعد ایپ میں یہ اضافے اور بہتریاں کی گئی ہیں (سب پہلے سے `index.html` میں موجود ہیں):
+
+- **سیرت:** ٹائم لائن 24 سے بڑھا کر **50 واقعات** (قبل از نبوت 13، مکی 17، مدنی 20)۔
+- **حدیث:** 40 سے بڑھا کر **65 مستند احادیث**، **8 موضوعات**، ناظر اور درجہ کے ساتھ۔
+- **اذکار:** 20 سے بڑھا کر **58 مسنون اذکار**، **5 گروہ** (صبح 18، شام 15، بعد از نماز 10، سونے سے پہلے 9، بیداری و روزمرہ 6)۔
+- **علمی تاریخیں:** ولادت و وصال کے **15 اقوال** (ولادت 7، وصال 4، عمر و واقعات 4) اور **8 اجماعی بیانات**؛ ترتیبات سے قابل انتخاب۔
+- **آڈیو:** **340 اسٹوڈیو مرد عربی MP3** (~9.2 MB) — اسمائے مبارکہ، احادیث، دعائیں، کلمے، درود، اذکار اور تسبیح؛ سب **آف لائن** کے لیے پیشگی محفوظ۔
+- **آڈیو انجن:** چار درجے — اسٹوڈیو کلپ → `cdn.islamic.network` → `everyayah.com` → ڈیوائس عربی TTS؛ ایک وقت میں صرف ایک تلاوت۔
+- **تسبیح:** نام/دعا/درود "تسبیح میں پڑھیں" کرنے پر فہرست میں **★ اندراج** بنتا ہے، اس لیے منتخب آئٹم اور عربی متن ہمیشہ مطابق رہتے ہیں؛ عربی الفاظ کی درستی بھی کی گئی۔
+- **موبائل:** اوپر/نیچے کی نیویگیشن **اسکرول پر خود چھپتی/واپس آتی** ہے، **Android safe-area** (ناٹچ/اسٹیٹس بار) کا مکمل خیال، کی بورڈ کھلنے پر نیچے کی پٹی چھپ جاتی ہے۔
+- **APK/ویب ویو:** نصب شدہ ایپ میں **انسٹال بٹن خود چھپ جاتا ہے**۔
+- **SEO:** عنوان، تفصیل، کلیدی الفاظ، canonical، **Open Graph/Twitter** پری ویو، **JSON-LD** اسکیما، `robots.txt`، `sitemap.xml` اور 1200×630 سوشل تصویر۔
+- **بلڈ:** سروس ورکر اب تمام مقامی آڈیو پیشگی محفوظ کرتا ہے؛ ہر بلڈ پر `version.json` اپ ڈیٹ ہوتا ہے۔
 
 ---
 
