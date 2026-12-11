@@ -16,7 +16,7 @@
   var script = document.currentScript;
   var base;
   try {
-    base = script && script.src ? new URL('.', script.src) : new URL('./', location.href);
+    base = script && script.src ? new URL('../../', script.src) : new URL('./', location.href);
   } catch (error) {
     base = new URL('./', location.href);
   }

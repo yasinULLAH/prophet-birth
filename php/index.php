@@ -1524,8 +1524,8 @@ if (isset($_GET['api'])) {
             --bs-popover-arrow-border: #0f4c75;
         }
     </style>
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" type="image/x-icon" href="../assets/icons/favicon.ico">
 </head>
 
 <body>
@@ -2247,7 +2247,7 @@ if (isset($_GET['api'])) {
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-    <script src="adhan.umd.min.js"></script>
+    <script src="../assets/js/adhan.umd.min.js"></script>
     <script>
         let prophetMuhammadBirthDateGregorian, prophetMuhammadDeathDateGregorian;
         let currentTheme = 'light';
@@ -4785,7 +4785,7 @@ if (isset($_GET['api'])) {
         import {
             Workbox
         } from 'https://storage.googleapis.com/workbox-cdn/releases/7.0.0/workbox-window.prod.mjs';
-        const swUrl = './sw.js';
+        const swUrl = '../sw.js';
         const wb = new Workbox(swUrl);
         wb.addEventListener('waiting', () => {
             console.log('A new service worker is waiting to activate.');
