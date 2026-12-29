@@ -5,10 +5,7 @@ name: Build APK + Windows EXE and publish release
 # Nothing is built on your own computer - the runners do all the work.
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: write
 
